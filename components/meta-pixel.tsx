@@ -10,6 +10,10 @@ import {
   trackPageView,
 } from "@/lib/meta-pixel";
 
+// Pixel antigo: a campanha "[BATATOP] Vendas Site" otimiza compra nele e o Meta trava o Pixel
+// dos conjuntos em andamento. Dispara junto com o novo até a campanha acabar (06/12/2026); depois remover.
+const LEGACY_PIXEL_ID = "2434353287337404";
+
 function MetaPixelRouteTracker() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -82,7 +86,9 @@ export function MetaPixel({ nonce }: { nonce?: string }) {
           s.parentNode.insertBefore(t,s)}(window, document,'script',
           'https://connect.facebook.net/en_US/fbevents.js');
           fbq('consent', 'grant');
-          fbq('init', '${META_PIXEL_ID}');
+          fbq('init', '${META_PIXEL_ID}');${
+            LEGACY_PIXEL_ID !== META_PIXEL_ID ? `\n          fbq('init', '${LEGACY_PIXEL_ID}');` : ""
+          }
           fbq('track', 'PageView');
         `}
       </Script>
