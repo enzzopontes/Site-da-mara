@@ -14,6 +14,7 @@ import { getSupabaseBrowserClient } from "@/lib/supabase/client"
 import { PixPaymentBox } from "@/components/pix-payment-box"
 import { triggerPixConfettiCannons } from "@/lib/pix-confetti"
 import { trackPurchase } from "@/lib/meta-pixel"
+import { reportOrderToMeta } from "@/lib/meta-capi-client"
 import { FeedbackModal } from "@/components/feedback-modal"
 import { PedidoDetalheSkeleton } from "@/components/skeletons/pedido-detalhe-skeleton"
 import {
@@ -302,6 +303,7 @@ export default function DetalhesPedidoPage() {
           contentIds,
           numItems,
         })
+        reportOrderToMeta(String(currentOrder.id))
       }
     }
     loadOrderRef.current(true)

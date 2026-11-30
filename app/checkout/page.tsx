@@ -18,6 +18,7 @@ import { getSupabaseBrowserClient } from "@/lib/supabase/client"
 import { usePaymentCards } from "@/hooks/use-payment-cards"
 import { tokenizeSavedCardCvv, isValidCpf } from "@/lib/mercado-pago-client"
 import { trackInitiateCheckout, trackPurchase } from "@/lib/meta-pixel"
+import { reportOrderToMeta } from "@/lib/meta-capi-client"
 
 import { CartHeader, type CheckoutStep } from "@/components/checkout/cart-header"
 import { CartFooter } from "@/components/checkout/cart-footer"
@@ -1194,6 +1195,7 @@ export default function CheckoutPage() {
             numItems: totalItemCount,
           })
         }
+        reportOrderToMeta(orderId)
         persistUserPhone()
         pendingOrderIdRef.current = null
         pendingOrderTotalRef.current = null
@@ -1240,6 +1242,8 @@ export default function CheckoutPage() {
           setIsSubmitting(false)
           return
         }
+        // Pix pendente: só guarda fbp/fbc no pedido; o webhook envia a compra quando pagar
+        reportOrderToMeta(orderId)
       } else {
         trackPurchase({
           orderId: String(orderId),
@@ -1247,6 +1251,7 @@ export default function CheckoutPage() {
           contentIds: items.map((i) => String(i.id)),
           numItems: totalItemCount,
         })
+        reportOrderToMeta(orderId)
         // Dispara notificação push para os administradores
         getSupabaseBrowserClient()
           .auth.getSession()

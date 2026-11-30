@@ -7,6 +7,7 @@ import {
 } from '@/lib/push-notifications';
 import { sendBarkNotification } from '@/lib/bark-service';
 import { validateWebhookSignature } from '@/lib/security-transport';
+import { sendPurchaseToMeta } from '@/lib/meta-capi';
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -160,6 +161,11 @@ export async function POST(req: NextRequest) {
 
     const needsReview = !!result.needs_review || action.startsWith('flagged_') || action.startsWith('held_');
     const isApproved = action === 'order_approved' || (action === 'already_processed' && mpStatus === 'approved');
+
+    if (isApproved) {
+      // Conversions API: registra a compra no Meta mesmo se o cliente fechou a aba (idempotente, nunca lança)
+      await sendPurchaseToMeta(supabase, externalRef);
+    }
 
     if (isApproved || needsReview) {
       try {

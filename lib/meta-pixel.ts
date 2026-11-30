@@ -1,5 +1,5 @@
 const rawPixelId = (
-  process.env.NEXT_PUBLIC_META_PIXEL_ID || "2434353287337404"
+  process.env.NEXT_PUBLIC_META_PIXEL_ID || "1143312478493401"
 ).trim();
 
 export const META_PIXEL_ID = /^\d{5,25}$/.test(rawPixelId) ? rawPixelId : "";
