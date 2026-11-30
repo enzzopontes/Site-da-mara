@@ -310,30 +310,30 @@ export default function AdminCaixaPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8FAFC]">
-      <main className="flex-1 py-8 px-4 md:px-8">
-        <div className="max-w-6xl mx-auto space-y-8">
+      <main className="flex-1 py-3 px-3 md:px-8 lg:py-8">
+        <div className="max-w-6xl mx-auto space-y-4 lg:space-y-8">
           
           {/* Header Superior Estilo iFood Financeiro */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 md:gap-6">
             <div className="space-y-1">
               <div 
-                className="inline-flex items-center gap-2 text-slate-500 hover:text-amber-600 transition-colors cursor-pointer mb-2 font-medium" 
+                className="hidden lg:inline-flex items-center gap-2 text-slate-500 hover:text-amber-600 transition-colors cursor-pointer mb-2 font-medium" 
                 onClick={() => router.push('/admin')}
               >
                 <ArrowLeft className="h-4 w-4" />
                 <span className="text-sm font-semibold">Voltar ao painel</span>
               </div>
               <div className="flex items-center gap-3">
-                <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">Caixa & Financeiro</h1>
+                <h1 className="text-lg lg:text-3xl font-extrabold text-slate-900 tracking-tight">Caixa & Financeiro</h1>
               </div>
-              <p className="text-slate-500 text-sm">Controle de faturamento, conciliação e fechamento diário</p>
+              <p className="hidden lg:block text-slate-500 text-sm">Controle de faturamento, conciliação e fechamento diário</p>
             </div>
             
-            <div className="flex items-center gap-3 flex-wrap">
+            <div className="flex items-center gap-2 lg:gap-3 flex-wrap">
               <Button
                 variant="outline"
                 onClick={handleExportCSV}
-                className="bg-white hover:bg-slate-50 text-slate-700 font-bold rounded-2xl px-4 h-11 border-slate-200 shadow-sm"
+                className="bg-white hover:bg-slate-50 text-slate-700 font-bold rounded-xl lg:rounded-2xl px-3 lg:px-4 h-10 lg:h-11 flex-1 lg:flex-none border-slate-200 shadow-none lg:shadow-sm"
               >
                 <Download className="h-4 w-4 mr-2 text-slate-500" />
                 Exportar CSV
@@ -341,16 +341,17 @@ export default function AdminCaixaPage() {
               <Button 
                 onClick={handleRefresh} 
                 disabled={refreshing}
-                className="bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-2xl px-6 h-11 shadow-lg shadow-amber-200/50 transition-all active:scale-95"
+                className="bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl lg:rounded-2xl px-3 lg:px-6 h-10 lg:h-11 flex-1 lg:flex-none shadow-none lg:shadow-lg shadow-amber-200/50 transition-all active:scale-95"
               >
                 {refreshing ? <Clock className="h-4 w-4 animate-spin mr-2" /> : <TrendingUp className="h-4 w-4 mr-2" />}
-                {refreshing ? "Sincronizando..." : "Atualizar Dados"}
+                <span className="lg:hidden">{refreshing ? "Sincronizando..." : "Atualizar"}</span>
+                <span className="hidden lg:inline">{refreshing ? "Sincronizando..." : "Atualizar Dados"}</span>
               </Button>
             </div>
           </div>
 
           {loadError && (
-            <div className="bg-red-50 border border-red-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="bg-red-50 border border-red-200 rounded-xl lg:rounded-2xl p-3 lg:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <div className="p-2 bg-red-100 rounded-xl text-red-600 shrink-0">
                   <AlertTriangle className="h-5 w-5" />
@@ -372,7 +373,7 @@ export default function AdminCaixaPage() {
           )}
 
           {/* Cards Principais de Faturamento Diário (Hoje) */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 lg:gap-4">
             {[
               { 
                 label: "Pedidos Hoje", 
@@ -409,41 +410,42 @@ export default function AdminCaixaPage() {
                 isRevenue: true 
               },
             ].map((stat, i) => (
-              <Card key={i} className="border-none shadow-sm rounded-3xl bg-white overflow-hidden hover:shadow-md transition-shadow">
-                <CardContent className="p-5">
-                  <div className="flex items-center justify-between mb-3">
-                    <div className={`p-2.5 ${stat.bg} rounded-2xl`}>
-                      <stat.icon className={`h-5 w-5 ${stat.color}`} />
+              <Card key={i} className="border border-slate-200 lg:border-none py-0 lg:py-6 shadow-none lg:shadow-sm rounded-xl lg:rounded-3xl bg-white overflow-hidden hover:shadow-md transition-shadow">
+                <CardContent className="p-3 lg:p-5">
+                  <div className="flex items-center justify-between mb-1.5 lg:mb-3">
+                    <div className={`p-1.5 lg:p-2.5 ${stat.bg} rounded-lg lg:rounded-2xl`}>
+                      <stat.icon className={`h-4 w-4 lg:h-5 lg:w-5 ${stat.color}`} />
                     </div>
                     {stat.isRevenue && (
                       <button 
                         onClick={() => setShowRevenue(!showRevenue)} 
-                        className="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-50 transition-colors"
+                        className="text-slate-400 hover:text-slate-600 p-2 -m-1.5 lg:p-1 lg:m-0 rounded-lg hover:bg-slate-50 transition-colors"
+                        aria-label={showRevenue ? "Ocultar valores" : "Mostrar valores"}
                         title={showRevenue ? "Ocultar valores" : "Mostrar valores"}
                       >
                         {showRevenue ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                       </button>
                     )}
                   </div>
-                  <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{stat.label}</p>
-                  <p className="text-2xl font-black text-slate-900 mt-1">{stat.value}</p>
-                  <p className="text-[11px] font-medium text-slate-400 mt-1">{stat.sub}</p>
+                  <p className="text-[11px] lg:text-xs font-semibold text-slate-500 uppercase tracking-wider truncate lg:overflow-visible lg:whitespace-normal">{stat.label}</p>
+                  <p className="text-lg lg:text-2xl font-black text-slate-900 mt-0.5 lg:mt-1 tabular-nums">{stat.value}</p>
+                  <p className="text-[11px] font-medium text-slate-500 lg:text-slate-400 mt-0.5 lg:mt-1 truncate lg:overflow-visible lg:whitespace-normal">{stat.sub}</p>
                 </CardContent>
               </Card>
             ))}
           </div>
 
           {/* Seletor de Período & Resumo Consolidado */}
-          <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="bg-white rounded-xl lg:rounded-3xl p-3 lg:p-6 shadow-none lg:shadow-sm border border-slate-200 lg:border-slate-100 space-y-3 lg:space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
               <div className="flex items-center gap-2">
                 <Filter className="h-4 w-4 text-amber-500" />
-                <h3 className="text-base font-bold text-slate-900">Período de Análise</h3>
+                <h3 className="text-sm lg:text-base font-bold text-slate-900">Período de Análise</h3>
               </div>
-              <div className="flex items-center gap-1.5 bg-slate-100/80 p-1 rounded-2xl self-start sm:self-auto">
+              <div className="flex items-center gap-1 sm:gap-1.5 bg-slate-100/80 p-1 rounded-xl lg:rounded-2xl w-full sm:w-auto self-start sm:self-auto">
                 <button
                   onClick={() => setDateFilter("today")}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                  className={`flex-1 sm:flex-none px-2 sm:px-3 py-2 sm:py-1.5 rounded-lg lg:rounded-xl text-xs font-bold transition-all ${
                     dateFilter === "today" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-800"
                   }`}
                 >
@@ -451,63 +453,66 @@ export default function AdminCaixaPage() {
                 </button>
                 <button
                   onClick={() => setDateFilter("7d")}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                  className={`flex-1 sm:flex-none px-2 sm:px-3 py-2 sm:py-1.5 rounded-lg lg:rounded-xl text-xs font-bold transition-all ${
                     dateFilter === "7d" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-800"
                   }`}
                 >
-                  Últimos 7 dias
+                  <span className="sm:hidden">7 dias</span>
+                  <span className="hidden sm:inline">Últimos 7 dias</span>
                 </button>
                 <button
                   onClick={() => setDateFilter("30d")}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                  className={`flex-1 sm:flex-none px-2 sm:px-3 py-2 sm:py-1.5 rounded-lg lg:rounded-xl text-xs font-bold transition-all ${
                     dateFilter === "30d" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-800"
                   }`}
                 >
-                  Últimos 30 dias
+                  <span className="sm:hidden">30 dias</span>
+                  <span className="hidden sm:inline">Últimos 30 dias</span>
                 </button>
                 <button
                   onClick={() => setDateFilter("all")}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                  className={`flex-1 sm:flex-none px-2 sm:px-3 py-2 sm:py-1.5 rounded-lg lg:rounded-xl text-xs font-bold transition-all ${
                     dateFilter === "all" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-800"
                   }`}
                 >
-                  Todo o período
+                  <span className="sm:hidden">Tudo</span>
+                  <span className="hidden sm:inline">Todo o período</span>
                 </button>
               </div>
             </div>
 
             {/* Banner com Fechamento do Período */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 rounded-2xl bg-gradient-to-br from-amber-50/60 via-orange-50/30 to-amber-100/40 border border-amber-200/60">
-              <div className="space-y-1">
+            <div className="grid grid-cols-3 gap-2 md:gap-4 p-3 md:p-4 rounded-lg lg:rounded-2xl bg-amber-50/60 md:bg-transparent bg-none md:bg-gradient-to-br from-amber-50/60 via-orange-50/30 to-amber-100/40 border border-amber-200/60">
+              <div className="space-y-1 min-w-0">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800/80">Receita Acumulada</span>
-                <p className="text-2xl font-black text-amber-900">
+                <p className="text-base md:text-2xl font-black text-amber-900 tabular-nums">
                   {showRevenue ? `R$ ${financialMetrics.totalRevenue.toFixed(2).replace('.', ',')}` : "••••"}
                 </p>
-                <p className="text-xs text-amber-700/80">Total apurado no intervalo selecionado</p>
+                <p className="hidden md:block text-xs text-amber-700/80">Total apurado no intervalo selecionado</p>
               </div>
-              <div className="space-y-1 border-t md:border-t-0 md:border-l border-amber-200/60 pt-3 md:pt-0 md:pl-4">
+              <div className="space-y-1 min-w-0 border-l border-amber-200/60 pl-2 md:pl-4">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800/80">Volume Entregue</span>
-                <p className="text-2xl font-black text-slate-900">
-                  {financialMetrics.totalCompleted} <span className="text-sm font-semibold text-slate-500">pedidos</span>
+                <p className="text-base md:text-2xl font-black text-slate-900 tabular-nums">
+                  {financialMetrics.totalCompleted} <span className="text-[11px] md:text-sm font-semibold text-slate-500">pedidos</span>
                 </p>
-                <p className="text-xs text-slate-500">Concluídos com sucesso</p>
+                <p className="hidden md:block text-xs text-slate-500">Concluídos com sucesso</p>
               </div>
-              <div className="space-y-1 border-t md:border-t-0 md:border-l border-amber-200/60 pt-3 md:pt-0 md:pl-4">
+              <div className="space-y-1 min-w-0 border-l border-amber-200/60 pl-2 md:pl-4">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800/80">Ticket Médio Consolidado</span>
-                <p className="text-2xl font-black text-slate-900">
+                <p className="text-base md:text-2xl font-black text-slate-900 tabular-nums">
                   {showRevenue ? `R$ ${financialMetrics.avgTicket.toFixed(2).replace('.', ',')}` : "••••"}
                 </p>
-                <p className="text-xs text-slate-500">Média geral por pedido</p>
+                <p className="hidden md:block text-xs text-slate-500">Média geral por pedido</p>
               </div>
             </div>
           </div>
 
           {/* Histórico e Fechamentos Diários */}
-          <div className="space-y-4">
+          <div className="space-y-2 lg:space-y-4">
             <div className="flex items-center justify-between px-1">
               <div className="flex items-center gap-2">
-                <Calendar className="h-5 w-5 text-amber-500" />
-                <h2 className="text-xl font-bold text-slate-900">Fechamentos Diários de Caixa</h2>
+                <Calendar className="h-4 w-4 lg:h-5 lg:w-5 text-amber-500" />
+                <h2 className="text-base lg:text-xl font-bold text-slate-900">Fechamentos Diários de Caixa</h2>
               </div>
               <span className="text-xs font-bold text-slate-400">
                 {filteredSalesHistory.length} {filteredSalesHistory.length === 1 ? 'dia listado' : 'dias listados'}
@@ -515,17 +520,17 @@ export default function AdminCaixaPage() {
             </div>
 
             {filteredSalesHistory.length === 0 ? (
-              <div className="bg-white rounded-3xl p-12 text-center border-2 border-dashed border-slate-200">
-                <div className="bg-slate-50 h-16 w-16 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Receipt className="h-8 w-8 text-slate-300" />
+              <div className="bg-white rounded-xl lg:rounded-3xl p-6 lg:p-12 text-center border lg:border-2 border-dashed border-slate-200">
+                <div className="bg-slate-50 h-10 w-10 lg:h-16 lg:w-16 rounded-full flex items-center justify-center mx-auto mb-2 lg:mb-4">
+                  <Receipt className="h-5 w-5 lg:h-8 lg:w-8 text-slate-300" />
                 </div>
-                <h3 className="text-slate-900 font-bold text-lg">Nenhum fechamento no período</h3>
-                <p className="text-slate-500 max-w-xs mx-auto mt-1 text-sm">
+                <h3 className="text-slate-900 font-bold text-sm lg:text-lg">Nenhum fechamento no período</h3>
+                <p className="text-slate-500 max-w-xs mx-auto mt-1 text-xs lg:text-sm">
                   Altere os filtros acima ou aguarde novos pedidos serem marcados como entregues.
                 </p>
               </div>
             ) : (
-              <div className="grid gap-3">
+              <div className="grid gap-2 lg:gap-3">
                 {filteredSalesHistory.map((day) => {
                   const isExpanded = expandedDate === day.date
                   const isToday = day.date === getBrtDateKey()
@@ -534,23 +539,23 @@ export default function AdminCaixaPage() {
                   return (
                     <Card 
                       key={day.date} 
-                      className={`border border-slate-100 shadow-sm rounded-3xl transition-all duration-200 overflow-hidden ${
+                      className={`border border-slate-200 lg:border-slate-100 py-0 gap-0 lg:py-6 lg:gap-6 shadow-none lg:shadow-sm rounded-xl lg:rounded-3xl transition-all duration-200 overflow-hidden ${
                         isExpanded ? 'ring-2 ring-amber-400 bg-white shadow-md' : 'bg-white hover:bg-slate-50/60'
                       }`}
                     >
                       <div 
-                        className="p-5 cursor-pointer flex flex-col md:flex-row md:items-center justify-between gap-4"
+                        className="p-3 md:p-5 cursor-pointer flex flex-col md:flex-row md:items-center justify-between gap-2 md:gap-4"
                         onClick={() => toggleDate(day.date)}
                       >
-                        <div className="flex items-center gap-4">
-                          <div className={`h-12 w-12 rounded-2xl flex items-center justify-center transition-colors shrink-0 ${
+                        <div className="flex items-center gap-3 md:gap-4 min-w-0">
+                          <div className={`h-9 w-9 md:h-12 md:w-12 rounded-lg md:rounded-2xl flex items-center justify-center transition-colors shrink-0 ${
                             isExpanded ? 'bg-amber-500 text-white' : 'bg-amber-50 text-amber-600'
                           }`}>
-                            <Calendar className="h-6 w-6" />
+                            <Calendar className="h-4 w-4 md:h-6 md:w-6" />
                           </div>
-                          <div>
+                          <div className="min-w-0">
                             <div className="flex items-center gap-2">
-                              <p className="font-bold text-slate-900 capitalize text-base">
+                              <p className="font-bold text-slate-900 capitalize text-sm md:text-base truncate md:overflow-visible md:whitespace-normal">
                                 {new Date(day.date + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}
                               </p>
                               {isToday && (
@@ -559,7 +564,7 @@ export default function AdminCaixaPage() {
                                 </Badge>
                               )}
                             </div>
-                            <div className="flex items-center gap-3 text-xs text-slate-500 font-medium mt-0.5">
+                            <div className="flex flex-wrap items-center gap-x-2 md:gap-3 text-xs text-slate-500 font-medium mt-0.5">
                               <span>{day.count} {day.count === 1 ? 'pedido finalizado' : 'pedidos finalizados'}</span>
                               <span>•</span>
                               <span>Ticket Médio: {showRevenue ? `R$ ${dayTicket.toFixed(2).replace('.', ',')}` : '••••'}</span>
@@ -570,7 +575,7 @@ export default function AdminCaixaPage() {
                         <div className="flex items-center justify-between md:justify-end gap-6 pt-2 md:pt-0 border-t md:border-t-0 border-slate-100">
                           <div className="text-left md:text-right">
                             <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Fechamento do Dia</p>
-                            <p className="text-xl font-black text-slate-900">
+                            <p className="text-lg md:text-xl font-black text-slate-900 tabular-nums">
                               {showRevenue ? `R$ ${day.total.toFixed(2).replace('.', ',')}` : "••••"}
                             </p>
                           </div>
@@ -582,18 +587,18 @@ export default function AdminCaixaPage() {
 
                       {/* Visão Detalhada com Statement / Conciliação */}
                       {isExpanded && (
-                        <div className="px-5 pb-5 pt-1 border-t border-slate-100 bg-slate-50/40 animate-in slide-in-from-top-2 duration-200 space-y-4">
+                        <div className="px-3 pb-3 md:px-5 md:pb-5 pt-1 border-t border-slate-100 bg-slate-50/40 animate-in slide-in-from-top-2 duration-200 space-y-4">
                           
                           {/* Card de Resumo de Caixa e Meios de Pagamento */}
                           {expandedBreakdown && (
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 p-4 bg-white rounded-2xl border border-slate-100 shadow-sm mt-3">
+                            <div className="grid grid-cols-3 gap-2 md:gap-3 p-2.5 md:p-4 bg-white rounded-lg md:rounded-2xl border border-slate-100 shadow-none md:shadow-sm mt-3">
                               <div className="flex items-center gap-3">
-                                <div className="h-10 w-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
+                                <div className="hidden md:flex h-10 w-10 rounded-xl bg-teal-50 text-teal-600 items-center justify-center shrink-0">
                                   <QrCode className="h-5 w-5" />
                                 </div>
                                 <div>
                                   <p className="text-[10px] font-bold uppercase text-slate-400">Total PIX</p>
-                                  <p className="text-base font-extrabold text-slate-900">
+                                  <p className="text-sm md:text-base font-extrabold text-slate-900 tabular-nums">
                                     {showRevenue ? `R$ ${expandedBreakdown.pix.toFixed(2).replace('.', ',')}` : '••••'}
                                   </p>
                                   <p className="text-[10px] font-bold text-teal-600">{expandedBreakdown.pixPercent.toFixed(0)}% das vendas</p>
@@ -601,12 +606,12 @@ export default function AdminCaixaPage() {
                               </div>
 
                               <div className="flex items-center gap-3">
-                                <div className="h-10 w-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                                <div className="hidden md:flex h-10 w-10 rounded-xl bg-emerald-50 text-emerald-600 items-center justify-center shrink-0">
                                   <Banknote className="h-5 w-5" />
                                 </div>
                                 <div>
                                   <p className="text-[10px] font-bold uppercase text-slate-400">Total Dinheiro</p>
-                                  <p className="text-base font-extrabold text-slate-900">
+                                  <p className="text-sm md:text-base font-extrabold text-slate-900 tabular-nums">
                                     {showRevenue ? `R$ ${expandedBreakdown.dinheiro.toFixed(2).replace('.', ',')}` : '••••'}
                                   </p>
                                   <p className="text-[10px] font-bold text-emerald-600">{expandedBreakdown.dinheiroPercent.toFixed(0)}% das vendas</p>
@@ -614,12 +619,12 @@ export default function AdminCaixaPage() {
                               </div>
 
                               <div className="flex items-center gap-3">
-                                <div className="h-10 w-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                                <div className="hidden md:flex h-10 w-10 rounded-xl bg-blue-50 text-blue-600 items-center justify-center shrink-0">
                                   <CreditCard className="h-5 w-5" />
                                 </div>
                                 <div>
                                   <p className="text-[10px] font-bold uppercase text-slate-400">Cartão & Outros</p>
-                                  <p className="text-base font-extrabold text-slate-900">
+                                  <p className="text-sm md:text-base font-extrabold text-slate-900 tabular-nums">
                                     {showRevenue ? `R$ ${(expandedBreakdown.cartao + expandedBreakdown.outros).toFixed(2).replace('.', ',')}` : '••••'}
                                   </p>
                                   <p className="text-[10px] font-bold text-slate-500">Conciliação direta</p>
@@ -642,7 +647,7 @@ export default function AdminCaixaPage() {
                                 <div 
                                   key={order.id} 
                                   onClick={() => handleOrderClick(order)}
-                                  className="flex items-center justify-between p-3.5 rounded-2xl bg-white hover:shadow-md border border-slate-100 hover:border-amber-200 transition-all cursor-pointer group"
+                                  className="flex items-center justify-between gap-2 p-2.5 md:p-3.5 rounded-lg md:rounded-2xl bg-white hover:shadow-md border border-slate-100 hover:border-amber-200 transition-all cursor-pointer group"
                                 >
                                   <div className="flex items-center gap-3">
                                     <div className="h-10 w-10 rounded-xl bg-slate-50 flex items-center justify-center font-black text-slate-500 border border-slate-100 group-hover:text-amber-600 group-hover:border-amber-200 transition-colors">
@@ -671,7 +676,8 @@ export default function AdminCaixaPage() {
                                     <Button 
                                       variant="ghost" 
                                       size="icon" 
-                                      className="h-8 w-8 text-slate-300 hover:text-red-500 hover:bg-red-50 rounded-xl"
+                                      className="h-10 w-10 md:h-8 md:w-8 text-slate-400 md:text-slate-300 hover:text-red-500 hover:bg-red-50 rounded-lg md:rounded-xl"
+                                      aria-label="Excluir pedido"
                                       onClick={(e) => handleDeleteClick(e, order)}
                                       title="Excluir pedido"
                                     >
@@ -695,11 +701,11 @@ export default function AdminCaixaPage() {
 
       {/* Modal de Detalhes do Pedido iFood Style */}
       <Dialog open={isOrderDialogOpen} onOpenChange={setIsOrderDialogOpen}>
-        <DialogContent className="max-w-md rounded-3xl border-none p-0 overflow-hidden shadow-2xl">
-          <DialogHeader className="bg-gradient-to-r from-amber-500 to-amber-600 p-6 text-white">
+        <DialogContent className="max-w-md rounded-xl lg:rounded-3xl border-none p-0 overflow-hidden shadow-2xl">
+          <DialogHeader className="bg-gradient-to-r from-amber-500 to-amber-600 p-4 lg:p-6 text-white">
             <div className="flex items-center justify-between">
               <div>
-                <DialogTitle className="text-2xl font-black">Pedido #{selectedOrder?.orderNumber}</DialogTitle>
+                <DialogTitle className="text-xl lg:text-2xl font-black">Pedido #{selectedOrder?.orderNumber}</DialogTitle>
                 <p className="text-xs font-semibold text-amber-100 mt-1">
                   {selectedOrder?.deliveryType === 'delivery' ? 'Entrega em domicílio' : 'Retirada no balcão'}
                 </p>
@@ -711,7 +717,7 @@ export default function AdminCaixaPage() {
           </DialogHeader>
           
           <ScrollArea className="max-h-[70vh]">
-            <div className="p-6 space-y-6">
+            <div className="p-4 lg:p-6 space-y-4 lg:space-y-6">
               <div className="space-y-3">
                 <div className="flex items-center gap-3">
                   <div className="h-9 w-9 rounded-xl bg-slate-100 flex items-center justify-center text-slate-500">
@@ -811,7 +817,7 @@ export default function AdminCaixaPage() {
 
       {/* Modal de Confirmação de Exclusão */}
       <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-        <DialogContent className="max-w-sm rounded-3xl border-none p-6 shadow-2xl">
+        <DialogContent className="max-w-sm rounded-xl lg:rounded-3xl border-none p-4 lg:p-6 shadow-2xl">
           <div className="flex flex-col items-center text-center space-y-4">
             <div className="h-14 w-14 bg-red-50 rounded-2xl flex items-center justify-center text-red-500">
               <AlertTriangle className="h-7 w-7" />

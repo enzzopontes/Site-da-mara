@@ -230,11 +230,11 @@ export default function AdminAdministradoresPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F9FA]">
-      <main className="flex-1 py-8 px-4 md:px-6">
+      <main className="flex-1 py-3 px-3 md:px-6 lg:py-8">
         <div className="container mx-auto max-w-5xl">
           {/* Top Bar Navigation */}
-          <div className="mb-6">
-            <Link href="/admin">
+          <div className="mb-3 lg:mb-6">
+            <Link href="/admin" className="hidden lg:inline-block">
               <Button
                 variant="ghost"
                 className="mb-4 text-gray-600 hover:text-[#C1440E] hover:bg-amber-50 font-semibold gap-2 -ml-2"
@@ -244,38 +244,38 @@ export default function AdminAdministradoresPage() {
               </Button>
             </Link>
 
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-gray-200">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 md:gap-4 pb-3 md:pb-4 border-b border-gray-200">
               <div className="flex items-center gap-3.5">
-                <div className="h-12 w-12 bg-gradient-to-br from-amber-500 to-[#C1440E] rounded-2xl flex items-center justify-center shadow-sm">
+                <div className="hidden md:flex h-12 w-12 bg-gradient-to-br from-amber-500 to-[#C1440E] rounded-2xl items-center justify-center shadow-sm">
                   <ShieldCheck className="h-6 w-6 text-white" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h1 className="text-2xl md:text-3xl font-black text-gray-900 tracking-tight">
+                    <h1 className="text-lg md:text-3xl font-black text-gray-900 tracking-tight">
                       Gestão de Acessos
                     </h1>
-                    <Badge variant="outline" className="border-amber-300 text-amber-800 bg-amber-50 text-xs font-bold px-2 py-0.5">
+                    <Badge variant="outline" className="hidden md:inline-flex border-amber-300 text-amber-800 bg-amber-50 text-xs font-bold px-2 py-0.5">
                       Portal Parceiro
                     </Badge>
                   </div>
-                  <p className="text-gray-500 text-xs md:text-sm mt-0.5">
+                  <p className="hidden md:block text-gray-500 text-xs md:text-sm mt-0.5">
                     Controle de usuários, perfis de acesso e privilégios da equipe
                   </p>
                 </div>
               </div>
 
               {/* Status Counters */}
-              <div className="flex items-center gap-2">
-                <div className="bg-white border border-gray-200 rounded-xl px-3.5 py-2 text-center shadow-xs">
-                  <span className="text-xs font-semibold text-gray-400 block uppercase tracking-wider">Total</span>
+              <div className="grid grid-cols-3 md:flex items-center gap-2">
+                <div className="bg-white border border-gray-200 rounded-lg md:rounded-xl px-2 py-1.5 md:px-3.5 md:py-2 text-center shadow-none md:shadow-xs">
+                  <span className="text-[11px] md:text-xs font-semibold text-gray-500 md:text-gray-400 block uppercase tracking-wider">Total</span>
                   <span className="text-base font-extrabold text-gray-900">{admins.length}</span>
                 </div>
-                <div className="bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2 text-center shadow-xs">
-                  <span className="text-xs font-semibold text-amber-700 block uppercase tracking-wider">Donos</span>
+                <div className="bg-amber-50 border border-amber-200 rounded-lg md:rounded-xl px-2 py-1.5 md:px-3.5 md:py-2 text-center shadow-none md:shadow-xs">
+                  <span className="text-[11px] md:text-xs font-semibold text-amber-700 block uppercase tracking-wider">Donos</span>
                   <span className="text-base font-extrabold text-amber-900">{ownersCount}</span>
                 </div>
-                <div className="bg-white border border-gray-200 rounded-xl px-3.5 py-2 text-center shadow-xs">
-                  <span className="text-xs font-semibold text-gray-400 block uppercase tracking-wider">Admins</span>
+                <div className="bg-white border border-gray-200 rounded-lg md:rounded-xl px-2 py-1.5 md:px-3.5 md:py-2 text-center shadow-none md:shadow-xs">
+                  <span className="text-[11px] md:text-xs font-semibold text-gray-500 md:text-gray-400 block uppercase tracking-wider">Admins</span>
                   <span className="text-base font-extrabold text-gray-900">{teamCount}</span>
                 </div>
               </div>
@@ -284,14 +284,14 @@ export default function AdminAdministradoresPage() {
 
           {/* Feedback Banners */}
           {errorMessage && (
-            <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-2xl flex items-center gap-3 text-red-800 text-sm font-semibold shadow-xs">
+            <div className="mb-3 lg:mb-6 p-3 lg:p-4 bg-red-50 border border-red-200 rounded-xl lg:rounded-2xl flex items-center gap-3 text-red-800 text-sm font-semibold shadow-xs">
               <AlertCircle className="h-5 w-5 text-red-600 shrink-0" />
               <div className="flex-1">{errorMessage}</div>
             </div>
           )}
 
           {successMessage && (
-            <div className="mb-6 p-4 bg-emerald-50 border border-emerald-200 rounded-2xl flex items-center gap-3 text-emerald-800 text-sm font-semibold shadow-xs">
+            <div className="mb-3 lg:mb-6 p-3 lg:p-4 bg-emerald-50 border border-emerald-200 rounded-xl lg:rounded-2xl flex items-center gap-3 text-emerald-800 text-sm font-semibold shadow-xs">
               <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" />
               <div className="flex-1">{successMessage}</div>
             </div>
@@ -299,18 +299,18 @@ export default function AdminAdministradoresPage() {
 
           {/* Card: Adicionar Administrador (Apenas Donos) */}
           {isCurrentUserOwner ? (
-            <Card className="mb-8 border border-amber-100 shadow-sm bg-white rounded-2xl overflow-hidden">
-              <CardHeader className="bg-gradient-to-r from-amber-50/70 via-orange-50/30 to-white border-b border-amber-100/60 p-5">
-                <CardTitle className="text-base font-bold text-gray-900 flex items-center gap-2">
-                  <Plus className="h-5 w-5 text-[#C1440E]" />
+            <Card className="mb-3 lg:mb-8 border border-amber-100 py-0 gap-0 lg:py-6 lg:gap-6 shadow-none lg:shadow-sm bg-white rounded-xl lg:rounded-2xl overflow-hidden">
+              <CardHeader className="bg-gradient-to-r from-amber-50/70 via-orange-50/30 to-white border-b border-amber-100/60 p-3 [.border-b]:pb-3 lg:p-5 lg:[.border-b]:pb-6">
+                <CardTitle className="text-sm lg:text-base font-bold text-gray-900 flex items-center gap-2">
+                  <Plus className="h-4 w-4 lg:h-5 lg:w-5 text-[#C1440E]" />
                   Convidar Novo Administrador
                 </CardTitle>
-                <p className="text-xs text-gray-500 mt-0.5">
+                <p className="hidden lg:block text-xs text-gray-500 mt-0.5">
                   Insira o e-mail cadastrado na plataforma para conceder acesso às ferramentas de gestão.
                 </p>
               </CardHeader>
-              <CardContent className="p-5">
-                <form onSubmit={handleAddAdmin} className="flex flex-col sm:flex-row gap-3">
+              <CardContent className="p-3 lg:p-5">
+                <form onSubmit={handleAddAdmin} className="flex flex-col sm:flex-row gap-2 sm:gap-3">
                   <div className="flex-1">
                     <Label htmlFor="admin-email" className="sr-only">E-mail do administrador</Label>
                     <div className="relative">
@@ -321,7 +321,7 @@ export default function AdminAdministradoresPage() {
                         value={newEmail}
                         onChange={(e) => setNewEmail(e.target.value)}
                         placeholder="exemplo@gestor.com"
-                        className="pl-10 h-11 text-sm border-gray-200 focus:border-amber-400 rounded-xl"
+                        className="pl-10 h-10 lg:h-11 text-sm border-gray-200 focus:border-amber-400 rounded-xl"
                         disabled={submitting}
                         required
                       />
@@ -330,7 +330,7 @@ export default function AdminAdministradoresPage() {
                   <Button
                     type="submit"
                     disabled={submitting || !newEmail.trim()}
-                    className="bg-[#C1440E] hover:bg-[#a93a0a] text-white font-bold h-11 px-6 rounded-xl shadow-xs transition-colors gap-2"
+                    className="bg-[#C1440E] hover:bg-[#a93a0a] text-white font-bold h-10 lg:h-11 px-6 rounded-lg lg:rounded-xl shadow-xs transition-colors gap-2"
                   >
                     {submitting ? "Concedendo..." : "Conceder Acesso"}
                   </Button>
@@ -338,7 +338,7 @@ export default function AdminAdministradoresPage() {
               </CardContent>
             </Card>
           ) : (
-            <div className="mb-8 p-4 bg-amber-50/80 border border-amber-200 rounded-2xl flex items-center gap-3 text-amber-900 text-xs md:text-sm font-medium">
+            <div className="mb-3 lg:mb-8 p-3 lg:p-4 bg-amber-50/80 border border-amber-200 rounded-xl lg:rounded-2xl flex items-center gap-3 text-amber-900 text-xs md:text-sm font-medium">
               <Crown className="h-5 w-5 text-amber-600 shrink-0" />
               <span>
                 Visualização protegida: apenas proprietários principais podem delegar ou revogar permissões administrativas.
@@ -347,10 +347,10 @@ export default function AdminAdministradoresPage() {
           )}
 
           {/* Card: Lista de Administradores */}
-          <Card className="border border-gray-200 shadow-sm bg-white rounded-2xl overflow-hidden">
-            <CardHeader className="bg-white border-b border-gray-100 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <Card className="border border-gray-200 py-0 gap-0 lg:py-6 lg:gap-6 shadow-none lg:shadow-sm bg-white rounded-xl lg:rounded-2xl overflow-hidden">
+            <CardHeader className="bg-white border-b border-gray-100 p-3 [.border-b]:pb-3 lg:p-5 lg:[.border-b]:pb-6 flex flex-row items-center justify-between gap-3">
               <div>
-                <CardTitle className="text-base font-bold text-gray-900 flex items-center gap-2">
+                <CardTitle className="text-sm lg:text-base font-bold text-gray-900 flex items-center gap-2">
                   <Users className="h-4 w-4 text-gray-500" />
                   Membros com Acesso
                 </CardTitle>
@@ -365,7 +365,8 @@ export default function AdminAdministradoresPage() {
                   size="sm"
                   onClick={loadAdmins}
                   disabled={loadingAdmins}
-                  className="rounded-lg border-gray-200 text-gray-700 hover:text-gray-900 h-9 px-3 gap-1.5 shrink-0"
+                  className="rounded-lg border-gray-200 text-gray-700 hover:text-gray-900 h-10 lg:h-9 px-3 gap-1.5 shrink-0"
+                  aria-label="Atualizar lista"
                 >
                   <RefreshCw className={`h-3.5 w-3.5 ${loadingAdmins ? "animate-spin" : ""}`} />
                   <span className="hidden sm:inline text-xs">Atualizar</span>
@@ -375,13 +376,13 @@ export default function AdminAdministradoresPage() {
 
             <CardContent className="p-0">
               {loadingAdmins ? (
-                <div className="py-14 text-center">
+                <div className="py-8 lg:py-14 text-center">
                   <div className="animate-spin rounded-full h-8 w-8 border-2 border-amber-200 border-t-[#C1440E] mx-auto mb-3" />
                   <p className="text-gray-500 text-xs">Sincronizando lista de administradores...</p>
                 </div>
               ) : filteredAdmins.length === 0 ? (
-                <div className="py-14 text-center px-4">
-                  <KeyRound className="h-10 w-10 mx-auto text-gray-300 mb-2" />
+                <div className="py-8 lg:py-14 text-center px-4">
+                  <KeyRound className="h-8 w-8 lg:h-10 lg:w-10 mx-auto text-gray-300 mb-2" />
                   <p className="font-bold text-gray-700 text-sm">
                     {searchTerm ? "Nenhum resultado para a busca" : "Nenhum administrador cadastrado"}
                   </p>
@@ -401,12 +402,12 @@ export default function AdminAdministradoresPage() {
                     return (
                       <div
                         key={adm.user_id || adm.email}
-                        className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-gray-50/70 transition-colors"
+                        className="p-3 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 hover:bg-gray-50/70 transition-colors"
                       >
-                        <div className="flex items-start sm:items-center gap-3.5">
+                        <div className="flex items-start sm:items-center gap-3 sm:gap-3.5 min-w-0">
                           {/* Avatar Initials Badge */}
                           <div
-                            className={`h-11 w-11 rounded-xl flex items-center justify-center text-sm font-black shadow-xs shrink-0 ${
+                            className={`h-9 w-9 md:h-11 md:w-11 rounded-lg md:rounded-xl flex items-center justify-center text-sm font-black shadow-xs shrink-0 ${
                               isOwner
                                 ? "bg-gradient-to-br from-amber-400 to-[#C1440E] text-white"
                                 : "bg-gradient-to-br from-gray-100 to-gray-200 text-gray-700 border border-gray-200"
@@ -415,9 +416,9 @@ export default function AdminAdministradoresPage() {
                             {initials}
                           </div>
 
-                          <div className="space-y-1">
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <span className="font-bold text-gray-900 text-sm md:text-base">
+                          <div className="space-y-1 min-w-0">
+                            <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                              <span className="font-bold text-gray-900 text-sm md:text-base break-all">
                                 {adm.email}
                               </span>
 
@@ -438,7 +439,7 @@ export default function AdminAdministradoresPage() {
                                 </Badge>
                               )}
 
-                              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                              <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
                                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
                                 Ativo
                               </span>
@@ -469,7 +470,7 @@ export default function AdminAdministradoresPage() {
                               size="sm"
                               onClick={() => setConfirmRemoveEmail(adm.email)}
                               disabled={removingEmail === adm.email}
-                              className="text-red-600 hover:text-red-700 hover:bg-red-50 font-bold rounded-lg text-xs gap-1.5 h-8 px-3 transition-colors"
+                              className="text-red-600 hover:text-red-700 hover:bg-red-50 font-bold rounded-lg text-xs gap-1.5 h-10 sm:h-8 px-3 transition-colors"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                               {removingEmail === adm.email ? "Revogando..." : "Revogar Acesso"}

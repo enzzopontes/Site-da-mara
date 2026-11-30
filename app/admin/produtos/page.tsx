@@ -682,7 +682,7 @@ export default function AdminProdutosPage() {
 
   return (
     <div className="min-h-screen bg-[#F7F7F8] flex flex-col">
-      <main className="container mx-auto px-4 py-6 max-w-6xl flex-1">
+      <main className="container mx-auto px-3 py-3 lg:px-4 lg:py-6 max-w-6xl flex-1">
         {isOffline && (
           <div
             role="status"
@@ -697,57 +697,60 @@ export default function AdminProdutosPage() {
         )}
 
         {/* Top Header Bar */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 md:gap-4 mb-3 lg:mb-6">
           <div>
             <Link
               href="/admin"
-              className="inline-flex items-center text-xs font-bold text-gray-500 hover:text-amber-600 transition-colors mb-1.5"
+              className="hidden lg:inline-flex items-center text-xs font-bold text-gray-500 hover:text-amber-600 transition-colors mb-1.5"
             >
               <ArrowLeft className="h-3.5 w-3.5 mr-1" />
               Painel Geral
             </Link>
-            <div className="flex items-center gap-3">
-              <h1 className="text-2xl font-black text-gray-900 tracking-tight">Gestor de Cardápio</h1>
+            <div className="flex items-center gap-2 lg:gap-3">
+              <h1 className="text-lg lg:text-2xl font-black text-gray-900 tracking-tight">Gestor de Cardápio</h1>
               <span className="text-xs bg-amber-100 text-amber-800 font-bold px-2.5 py-0.5 rounded-full">
                 {products.length} itens ativos
               </span>
             </div>
-            <p className="text-xs text-gray-500 mt-0.5">
+            <p className="hidden lg:block text-xs text-gray-500 mt-0.5">
               Altere preços, pause itens esgotados e gerencie adicionais em tempo real.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex lg:flex-wrap items-center gap-2">
             <Button
               onClick={() => setIsCategoryModalOpen(true)}
               disabled={isOffline}
               title={isOffline ? "Sem conexão com a internet" : undefined}
               variant="outline"
-              className="bg-[#FEF8EC] border-[#E3A008]/50 hover:bg-[#FCEFC7] text-[#8A6100] font-bold rounded-xl text-xs h-10 px-4 shadow-sm"
+              className="bg-[#FEF8EC] border-[#E3A008]/50 hover:bg-[#FCEFC7] text-[#8A6100] font-bold rounded-lg lg:rounded-xl text-xs h-10 px-2.5 lg:px-4 flex-1 lg:flex-none shadow-none lg:shadow-sm"
             >
-              <FolderPlus className="h-4 w-4 mr-1.5 text-[#C1440E]" />
-              + Nova Categoria
+              <FolderPlus className="h-4 w-4 mr-1 lg:mr-1.5 text-[#C1440E]" />
+              <span className="lg:hidden">Categoria</span>
+              <span className="hidden lg:inline">+ Nova Categoria</span>
             </Button>
             <Button
               onClick={() => handleOpenAdicionalDialog()}
               variant="outline"
-              className="bg-white border-gray-200 hover:bg-gray-50 text-gray-700 font-bold rounded-xl text-xs h-10 px-4 shadow-sm"
+              className="bg-white border-gray-200 hover:bg-gray-50 text-gray-700 font-bold rounded-lg lg:rounded-xl text-xs h-10 px-2.5 lg:px-4 flex-1 lg:flex-none shadow-none lg:shadow-sm"
             >
-              <Plus className="h-4 w-4 mr-1.5 text-purple-600" />
-              Novo Adicional
+              <Plus className="h-4 w-4 mr-1 lg:mr-1.5 text-purple-600" />
+              <span className="lg:hidden">Adicional</span>
+              <span className="hidden lg:inline">Novo Adicional</span>
             </Button>
             <Button
               onClick={() => handleOpenDialog()}
-              className="bg-[#EA1D2C] hover:bg-[#d01826] text-white font-bold rounded-xl text-xs h-10 px-5 shadow-sm"
+              className="bg-[#EA1D2C] hover:bg-[#d01826] text-white font-bold rounded-lg lg:rounded-xl text-xs h-10 px-2.5 lg:px-5 flex-1 lg:flex-none shadow-none lg:shadow-sm"
             >
-              <Plus className="h-4 w-4 mr-1.5" />
-              Novo Produto
+              <Plus className="h-4 w-4 mr-1 lg:mr-1.5" />
+              <span className="lg:hidden">Produto</span>
+              <span className="hidden lg:inline">Novo Produto</span>
             </Button>
           </div>
         </div>
 
         {/* Sticky iFood Category Pills Bar */}
-        <div className="sticky top-0 z-20 bg-[#F7F7F8]/95 backdrop-blur-md py-3 -mx-4 px-4 border-b border-gray-200/80 mb-6">
+        <div className="sticky top-0 z-20 bg-[#F7F7F8]/95 backdrop-blur-md py-2 -mx-3 px-3 lg:py-3 lg:-mx-4 lg:px-4 border-b border-gray-200/80 mb-3 lg:mb-6">
           {/* Category Pills */}
           <div className="min-w-0 w-full flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none md:flex-wrap md:overflow-visible md:pb-0">
             <button
@@ -841,10 +844,10 @@ export default function AdminProdutosPage() {
         {/* Content Area */}
         {activeTab === "adicionais" ? (
           /* Adicionais Manager Standard View */
-          <div className="space-y-6">
+          <div className="space-y-3 lg:space-y-6">
             {filteredAdicionais.length === 0 ? (
-              <div className="text-center py-16 bg-white rounded-2xl border border-dashed border-gray-200 p-8">
-                <Layers className="h-10 w-10 text-gray-300 mx-auto mb-3" />
+              <div className="text-center px-4 py-8 lg:py-16 lg:p-8 bg-white rounded-xl lg:rounded-2xl border border-dashed border-gray-200">
+                <Layers className="h-8 w-8 lg:h-10 lg:w-10 text-gray-300 mx-auto mb-2 lg:mb-3" />
                 <p className="text-sm font-bold text-gray-700">Nenhum adicional encontrado</p>
                 <p className="text-xs text-gray-400 mt-1">Clique em "Novo Adicional" para cadastrar complementos.</p>
               </div>
@@ -855,8 +858,8 @@ export default function AdminProdutosPage() {
 
                 const CatIcon = cat.icon
                 return (
-                  <div key={cat.key} className="bg-white rounded-2xl border border-gray-200/90 shadow-sm overflow-hidden">
-                    <div className="px-5 py-3.5 bg-gray-50/70 border-b border-gray-100 flex items-center justify-between">
+                  <div key={cat.key} className="bg-white rounded-xl lg:rounded-2xl border border-gray-200/90 shadow-none lg:shadow-sm overflow-hidden">
+                    <div className="px-3 py-2.5 lg:px-5 lg:py-3.5 bg-gray-50/70 border-b border-gray-100 flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <span className={`p-1.5 rounded-lg border text-xs ${cat.color}`}>
                           <CatIcon className="h-3.5 w-3.5" />
@@ -870,7 +873,7 @@ export default function AdminProdutosPage() {
                       {groupItems.map((adicional) => (
                         <div
                           key={adicional.id}
-                          className="px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-gray-50/50 transition-colors"
+                          className="px-3 py-1.5 lg:px-5 lg:py-3.5 flex items-center justify-between gap-3 lg:gap-4 hover:bg-gray-50/50 transition-colors"
                         >
                           <div className="min-w-0 flex-1">
                             <p className="font-bold text-sm text-gray-900 truncate">{adicional.name}</p>
@@ -879,11 +882,11 @@ export default function AdminProdutosPage() {
                             </span>
                           </div>
 
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-1 lg:gap-2">
                             <Button
                               variant="ghost"
                               size="sm"
-                              className="h-8 px-2.5 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 text-xs font-semibold"
+                              className="h-10 lg:h-8 px-2.5 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 text-xs font-semibold"
                               onClick={() => handleOpenAdicionalDialog(adicional)}
                             >
                               <Edit className="h-3.5 w-3.5 mr-1" />
@@ -892,7 +895,8 @@ export default function AdminProdutosPage() {
                             <Button
                               variant="ghost"
                               size="sm"
-                              className="h-8 px-2 rounded-lg text-red-500 hover:text-red-700 hover:bg-red-50 text-xs"
+                              className="h-10 w-10 lg:h-8 lg:w-auto px-2 rounded-lg text-red-500 hover:text-red-700 hover:bg-red-50 text-xs"
+                              aria-label="Excluir adicional"
                               onClick={() => handleDeleteAdicional(adicional.id)}
                             >
                               <Trash2 className="h-3.5 w-3.5" />
@@ -910,29 +914,29 @@ export default function AdminProdutosPage() {
           /* Products List Standard View */
           <div>
             {filteredProducts.length === 0 ? (
-              <div className="text-center py-16 bg-white rounded-2xl border border-dashed border-gray-200 p-8">
-                <Package className="h-10 w-10 text-gray-300 mx-auto mb-3" />
+              <div className="text-center px-4 py-8 lg:py-16 lg:p-8 bg-white rounded-xl lg:rounded-2xl border border-dashed border-gray-200">
+                <Package className="h-8 w-8 lg:h-10 lg:w-10 text-gray-300 mx-auto mb-2 lg:mb-3" />
                 <p className="text-sm font-bold text-gray-700">Nenhum produto nesta categoria</p>
                 <p className="text-xs text-gray-400 mt-1">Clique em "Novo Produto" para adicionar itens ao cardápio.</p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2 lg:gap-4">
                 {filteredProducts.map((product) => {
                   const isAvailable = product.available !== false
                   const productCategory = findProductCategory(product)
                   return (
                     <Card
                       key={product.id}
-                      className={`border rounded-2xl shadow-sm transition-all overflow-hidden ${
+                      className={`border py-0 gap-0 lg:py-6 lg:gap-6 rounded-xl lg:rounded-2xl shadow-none lg:shadow-sm transition-all overflow-hidden ${
                         isAvailable
                           ? "bg-white border-gray-200/90 hover:border-gray-300 hover:shadow-md"
                           : "bg-gray-50/70 border-gray-200 opacity-80"
                       }`}
                     >
-                      <CardContent className="p-4 flex flex-col justify-between h-full">
-                        <div className="flex gap-3.5 items-start">
+                      <CardContent className="p-3 lg:p-4 flex flex-col justify-between h-full">
+                        <div className="flex gap-3 lg:gap-3.5 items-start">
                           {/* Photo Thumbnail */}
-                          <div className="relative w-20 h-20 rounded-xl bg-gray-100 overflow-hidden flex-shrink-0 border border-gray-100">
+                          <div className="relative w-14 h-14 lg:w-20 lg:h-20 rounded-lg lg:rounded-xl bg-gray-100 overflow-hidden flex-shrink-0 border border-gray-100">
                             {product.image ? (
                               <img
                                 src={product.image}
@@ -963,11 +967,11 @@ export default function AdminProdutosPage() {
                               </h3>
                             </div>
 
-                            <p className="text-xs text-gray-500 line-clamp-2 mt-0.5 leading-relaxed">
+                            <p className="text-xs text-gray-500 line-clamp-1 lg:line-clamp-2 mt-0.5 leading-relaxed">
                               {product.description || "Sem descrição informada."}
                             </p>
 
-                            <div className="mt-2 flex flex-wrap items-baseline gap-1.5 sm:gap-2">
+                            <div className="mt-1.5 lg:mt-2 flex flex-wrap items-baseline gap-1.5 sm:gap-2">
                               {(product.originalPrice ?? product.original_price) &&
                                 (product.originalPrice ?? product.original_price)! > product.price && (
                                   <span className="text-xs text-gray-400 line-through font-medium">
@@ -1023,7 +1027,7 @@ export default function AdminProdutosPage() {
                         </div>
 
                         {/* Card Bottom Controls: Quick Stock Pause & Actions */}
-                        <div className="mt-3.5 pt-3 border-t border-gray-100 flex items-center justify-between gap-3">
+                        <div className="mt-2.5 pt-2 lg:mt-3.5 lg:pt-3 border-t border-gray-100 flex items-center justify-between gap-3">
                           {/* Quick Pause Switch */}
                           <div className="flex items-center gap-2">
                             <Switch
@@ -1047,7 +1051,7 @@ export default function AdminProdutosPage() {
                             <Button
                               variant="outline"
                               size="sm"
-                              className="h-8 px-3 rounded-xl border-gray-200 text-xs font-bold text-gray-700 hover:bg-gray-50 shadow-none"
+                              className="h-10 lg:h-8 px-3 rounded-lg lg:rounded-xl border-gray-200 text-xs font-bold text-gray-700 hover:bg-gray-50 shadow-none"
                               onClick={() => handleOpenDialog(product)}
                             >
                               <Edit className="h-3.5 w-3.5 mr-1 text-gray-500" />
@@ -1056,7 +1060,8 @@ export default function AdminProdutosPage() {
                             <Button
                               variant="ghost"
                               size="sm"
-                              className="h-8 px-2 rounded-xl text-red-500 hover:text-red-700 hover:bg-red-50"
+                              className="h-10 w-10 lg:h-8 lg:w-auto px-2 rounded-lg lg:rounded-xl text-red-500 hover:text-red-700 hover:bg-red-50"
+                              aria-label="Excluir produto"
                               onClick={() => handleDeleteProduct(product.id)}
                             >
                               <Trash2 className="h-3.5 w-3.5" />
@@ -1075,7 +1080,7 @@ export default function AdminProdutosPage() {
 
       {/* Dialog para Produtos */}
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="sm:max-w-2xl rounded-3xl p-6 max-h-[90vh] overflow-y-auto">
+        <DialogContent className="sm:max-w-2xl rounded-xl lg:rounded-3xl p-4 lg:p-6 max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-xl font-black text-gray-900">
               {editingProduct ? "Editar Produto" : "Novo Produto no Cardápio"}
@@ -1429,7 +1434,7 @@ export default function AdminProdutosPage() {
 
       {/* Dialog para Adicionais */}
       <Dialog open={isAdicionalDialogOpen} onOpenChange={setIsAdicionalDialogOpen}>
-        <DialogContent className="max-w-md rounded-3xl p-6">
+        <DialogContent className="max-w-md rounded-xl lg:rounded-3xl p-4 lg:p-6">
           <DialogHeader>
             <DialogTitle className="text-xl font-black text-gray-900">
               {editingAdicional ? "Editar Adicional" : "Novo Adicional"}

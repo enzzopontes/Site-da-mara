@@ -1029,12 +1029,12 @@ export default function AdminCategoriasPage() {
   }
 
   return (
-    <div className="space-y-5 pb-12">
+    <div className="space-y-3 lg:space-y-5 pb-6 lg:pb-12">
       {/* Offline Banner */}
       {isOffline && (
         <div
           role="status"
-          className="flex items-center gap-3 rounded-2xl border border-[#C1440E]/35 bg-[#FFF4EE] px-4 py-3 text-sm text-[#8F2E07]"
+          className="flex items-center gap-3 rounded-xl lg:rounded-2xl border border-[#C1440E]/35 bg-[#FFF4EE] px-3 py-2.5 lg:px-4 lg:py-3 text-sm text-[#8F2E07]"
         >
           <WifiOff className="size-4 shrink-0 text-[#C1440E]" />
           <div className="flex-1">
@@ -1049,7 +1049,7 @@ export default function AdminCategoriasPage() {
       {migrationPending && (
         <div
           role="alert"
-          className="flex flex-col sm:flex-row sm:items-center gap-3 rounded-2xl border border-[#E3A008]/50 bg-[#FEF8EC] px-4 py-3.5 text-sm text-[#6E4D00]"
+          className="flex flex-col sm:flex-row sm:items-center gap-2.5 lg:gap-3 rounded-xl lg:rounded-2xl border border-[#E3A008]/50 bg-[#FEF8EC] px-3 py-3 lg:px-4 lg:py-3.5 text-sm text-[#6E4D00]"
         >
           <Database className="size-5 shrink-0 text-[#E3A008]" />
           <div className="flex-1 space-y-0.5">
@@ -1080,18 +1080,18 @@ export default function AdminCategoriasPage() {
       )}
 
       {/* Page Header */}
-      <header className="rounded-2xl border border-[#ECE7E0] bg-white p-4 sm:p-5 shadow-xs space-y-4">
+      <header className="rounded-xl lg:rounded-2xl border border-[#ECE7E0] bg-white p-3 sm:p-5 lg:shadow-xs space-y-3 lg:space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="inline-flex size-9 items-center justify-center rounded-xl bg-[#FEF8EC] border border-[#E3A008]/35 text-[#E3A008]">
+              <span className="hidden lg:inline-flex size-9 items-center justify-center rounded-xl bg-[#FEF8EC] border border-[#E3A008]/35 text-[#E3A008]">
                 <Layers className="size-5" />
               </span>
               <div>
-                <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#1F1A17]">
+                <h1 className="text-lg sm:text-2xl font-extrabold tracking-tight text-[#1F1A17]">
                   Vitrine, Ícones 3D &amp; Categorias
                 </h1>
-                <p className="text-xs sm:text-sm text-[#6E6258]">
+                <p className="hidden lg:block text-xs sm:text-sm text-[#6E6258]">
                   Organize a Vitrine da Home, faça upload de ícones 3D e arraste
                   a ordem na Prévia ao Vivo. Novas categorias de produtos podem
                   ser criadas em Produtos ou aqui.
@@ -1177,7 +1177,7 @@ export default function AdminCategoriasPage() {
               <Skeleton className="h-7 w-24 rounded-full" />
             </div>
           ) : (
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="-mx-3 px-3 sm:mx-0 sm:px-0 flex flex-nowrap lg:flex-wrap items-center gap-2 overflow-x-auto lg:overflow-visible [scrollbar-width:none] [&>span]:shrink-0">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ECE7E0] bg-[#F7F5F0] px-3 py-1 text-xs font-medium text-[#5C5248]">
                 Total
                 <strong className="font-bold text-[#1F1A17]">{kpis.total}</strong>
@@ -1224,7 +1224,7 @@ export default function AdminCategoriasPage() {
                   onClick={() => setKindFilter(opt.value)}
                   aria-pressed={kindFilter === opt.value}
                   className={cn(
-                    "rounded-md px-2.5 py-1 text-xs font-semibold transition-colors",
+                    "rounded-md px-2.5 py-2 lg:py-1 text-xs font-semibold transition-colors",
                     kindFilter === opt.value
                       ? "bg-white text-[#1F1A17] shadow-xs"
                       : "text-[#6E6258] hover:text-[#1F1A17]"
@@ -1240,13 +1240,13 @@ export default function AdminCategoriasPage() {
 
       {/* Main Content States */}
       {loading ? (
-        <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_430px] gap-6 items-start">
+        <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_430px] gap-3 lg:gap-6 items-start">
           <div className="space-y-3">
             <Skeleton className="h-10 w-full max-w-md rounded-xl" />
             {Array.from({ length: 5 }).map((_, i) => (
               <div
                 key={i}
-                className="flex items-center gap-3 rounded-2xl border border-[#ECE7E0] bg-white p-4"
+                className="flex items-center gap-3 rounded-xl lg:rounded-2xl border border-[#ECE7E0] bg-white p-3 lg:p-4"
               >
                 <Skeleton className="size-11 rounded-xl shrink-0" />
                 <div className="flex-1 space-y-2">
@@ -1272,10 +1272,10 @@ export default function AdminCategoriasPage() {
       ) : errorMessage ? (
         <div
           role="alert"
-          className="rounded-2xl border border-[#C1440E]/30 bg-white p-8 text-center shadow-xs"
+          className="rounded-xl lg:rounded-2xl border border-[#C1440E]/30 bg-white p-5 lg:p-8 text-center lg:shadow-xs"
         >
-          <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-2xl bg-[#FFF4EE] text-[#C1440E]">
-            <AlertTriangle className="size-6" />
+          <div className="mx-auto mb-2 lg:mb-3 flex size-10 lg:size-12 items-center justify-center rounded-xl lg:rounded-2xl bg-[#FFF4EE] text-[#C1440E]">
+            <AlertTriangle className="size-5 lg:size-6" />
           </div>
           <h2 className="text-base font-bold text-[#1F1A17]">
             Não foi possível carregar as categorias
@@ -1293,11 +1293,11 @@ export default function AdminCategoriasPage() {
           </Button>
         </div>
       ) : categories.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#DFD7CC] bg-white p-10 text-center shadow-xs">
-          <div className="mx-auto mb-3 flex size-14 items-center justify-center rounded-2xl bg-[#FEF8EC] border border-[#E3A008]/35 text-[#E3A008]">
-            <Layers className="size-7" />
+        <div className="rounded-xl lg:rounded-2xl border border-dashed border-[#DFD7CC] bg-white p-5 lg:p-10 text-center lg:shadow-xs">
+          <div className="mx-auto mb-2 lg:mb-3 flex size-10 lg:size-14 items-center justify-center rounded-xl lg:rounded-2xl bg-[#FEF8EC] border border-[#E3A008]/35 text-[#E3A008]">
+            <Layers className="size-5 lg:size-7" />
           </div>
-          <h2 className="text-lg font-bold text-[#1F1A17]">
+          <h2 className="text-base lg:text-lg font-bold text-[#1F1A17]">
             Nenhuma categoria encontrada
           </h2>
           <p className="mx-auto mt-1 max-w-md text-sm text-[#6E6258]">
@@ -1308,20 +1308,20 @@ export default function AdminCategoriasPage() {
             type="button"
             onClick={openCreateModal}
             disabled={writesDisabled}
-            className="mt-5 bg-[#E3A008] hover:bg-[#B5860A] text-white font-semibold"
+            className="mt-3 lg:mt-5 bg-[#E3A008] hover:bg-[#B5860A] text-white font-semibold"
           >
             <Plus className="size-4 mr-1.5" />
             Nova Categoria
           </Button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_430px] gap-6 items-start">
+        <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_430px] gap-3 lg:gap-6 items-start">
           {/* Left Column: Tabs & Interactive Lists */}
           <div className="min-w-0">
             <Tabs
               value={activeTab}
               onValueChange={(v) => setActiveTab(v as TabKey)}
-              className="gap-4"
+              className="gap-3 lg:gap-4"
             >
               <TabsList className="h-auto w-full flex-wrap justify-start gap-1 rounded-xl border border-[#ECE7E0] bg-[#F7F5F0] p-1">
                 <TabsTrigger
@@ -1362,7 +1362,7 @@ export default function AdminCategoriasPage() {
               {/* TAB 1: TODAS */}
               <TabsContent value="todas" className="space-y-3 mt-0">
                 {filteredAllCategories.length === 0 ? (
-                  <div className="rounded-2xl border border-dashed border-[#DFD7CC] bg-white p-8 text-center">
+                  <div className="rounded-xl lg:rounded-2xl border border-dashed border-[#DFD7CC] bg-white p-5 lg:p-8 text-center">
                     <p className="text-sm font-semibold text-[#1F1A17]">
                       Nenhuma categoria encontrada para o filtro atual
                     </p>
@@ -1404,7 +1404,7 @@ export default function AdminCategoriasPage() {
                       <article
                         key={cat.id}
                         className={cn(
-                          "rounded-2xl border bg-white p-3.5 sm:p-4 shadow-xs transition-all",
+                          "rounded-xl lg:rounded-2xl border bg-white p-3 sm:p-4 lg:shadow-xs transition-all",
                           !cat.is_active
                             ? "border-[#ECE7E0]/80 bg-[#FAF9F7] opacity-80"
                             : "border-[#ECE7E0] hover:border-[#E3A008]/50"
@@ -1571,7 +1571,7 @@ export default function AdminCategoriasPage() {
                                         : `Fora do ${opt.label} — clique para ativar`
                                     }
                                     className={cn(
-                                      "inline-flex h-7 items-center gap-1 rounded-md border px-2 text-[11px] font-semibold transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-45",
+                                      "inline-flex h-9 lg:h-7 items-center gap-1 rounded-md border px-2 text-[11px] font-semibold transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-45",
                                       isOn
                                         ? activeBg
                                         : "border-transparent bg-transparent text-[#6E6258] hover:bg-white hover:text-[#1F1A17]",
@@ -1623,7 +1623,7 @@ export default function AdminCategoriasPage() {
                                 onClick={() => openEditModal(cat)}
                                 aria-label={`Editar ${cat.name}`}
                                 title="Editar"
-                                className="size-8 border-[#ECE7E0] text-[#5C5248] hover:border-[#E3A008] hover:text-[#1F1A17]"
+                                className="size-10 lg:size-8 border-[#ECE7E0] text-[#5C5248] hover:border-[#E3A008] hover:text-[#1F1A17]"
                               >
                                 <Pencil className="size-3.5" />
                               </Button>
@@ -1636,7 +1636,7 @@ export default function AdminCategoriasPage() {
                                 onClick={() => handleDuplicate(cat)}
                                 aria-label={`Duplicar ${cat.name}`}
                                 title="Duplicar"
-                                className="size-8 border-[#ECE7E0] text-[#5C5248] hover:border-[#E3A008] hover:text-[#1F1A17]"
+                                className="size-10 lg:size-8 border-[#ECE7E0] text-[#5C5248] hover:border-[#E3A008] hover:text-[#1F1A17]"
                               >
                                 {isDuplicating ? (
                                   <Loader2 className="size-3.5 animate-spin" />
@@ -1653,7 +1653,7 @@ export default function AdminCategoriasPage() {
                                 onClick={() => handleRequestDelete(cat)}
                                 aria-label={`Excluir ${cat.name}`}
                                 title="Excluir"
-                                className="size-8 border-[#ECE7E0] text-[#C1440E] hover:border-[#C1440E]/50 hover:bg-[#FFF4EE]"
+                                className="size-10 lg:size-8 border-[#ECE7E0] text-[#C1440E] hover:border-[#C1440E]/50 hover:bg-[#FFF4EE]"
                               >
                                 <Trash2 className="size-3.5" />
                               </Button>
@@ -1706,7 +1706,7 @@ export default function AdminCategoriasPage() {
                           onClick={() => setPreviewViewport(opt.value)}
                           aria-pressed={selected}
                           className={cn(
-                            "inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer",
+                            "inline-flex items-center gap-1 rounded-md px-2.5 py-2 lg:py-1 text-xs font-semibold transition-colors cursor-pointer",
                             selected
                               ? opt.value === "app"
                                 ? "bg-[#C1440E] text-white shadow-xs"
@@ -1749,7 +1749,7 @@ export default function AdminCategoriasPage() {
                       }
                       onDragEnd={handleDragEnd}
                       className={cn(
-                        "flex flex-wrap sm:flex-nowrap items-center gap-3 rounded-2xl border bg-white p-3 transition-all",
+                        "flex flex-wrap sm:flex-nowrap items-center gap-2.5 lg:gap-3 rounded-xl lg:rounded-2xl border bg-white p-2.5 lg:p-3 transition-all",
                         draggedId === cat.id && "opacity-50 scale-[0.99]",
                         dragOverId === cat.id && draggedId !== cat.id
                           ? "border-[#E3A008] ring-2 ring-[#E3A008]/25 bg-[#FEF8EC]/50"
@@ -1890,7 +1890,7 @@ export default function AdminCategoriasPage() {
                 />
 
                 {homeFeaturedList.length === 0 ? (
-                  <div className="rounded-2xl border border-dashed border-[#DFD7CC] bg-white p-8 text-center text-sm text-[#6E6258]">
+                  <div className="rounded-xl lg:rounded-2xl border border-dashed border-[#DFD7CC] bg-white p-5 lg:p-8 text-center text-sm text-[#6E6258]">
                     Nenhuma categoria de produto cadastrada para destacar na
                     Home.
                   </div>
@@ -1912,7 +1912,7 @@ export default function AdminCategoriasPage() {
                         }
                         onDragEnd={handleDragEnd}
                         className={cn(
-                          "flex flex-wrap sm:flex-nowrap items-center gap-3 rounded-2xl border bg-white p-3 transition-all",
+                          "flex flex-wrap sm:flex-nowrap items-center gap-2.5 lg:gap-3 rounded-xl lg:rounded-2xl border bg-white p-2.5 lg:p-3 transition-all",
                           draggedId === cat.id && "opacity-50 scale-[0.99]",
                           dragOverId === cat.id && draggedId !== cat.id
                             ? "border-[#E3A008] ring-2 ring-[#E3A008]/25 bg-[#FEF8EC]/50"
@@ -2095,7 +2095,7 @@ export default function AdminCategoriasPage() {
                 />
 
                 {menuList.length === 0 ? (
-                  <div className="rounded-2xl border border-dashed border-[#DFD7CC] bg-white p-8 text-center text-sm text-[#6E6258]">
+                  <div className="rounded-xl lg:rounded-2xl border border-dashed border-[#DFD7CC] bg-white p-5 lg:p-8 text-center text-sm text-[#6E6258]">
                     Nenhuma categoria de produto cadastrada para o Cardápio.
                   </div>
                 ) : (
@@ -2109,7 +2109,7 @@ export default function AdminCategoriasPage() {
                         onDrop={(e) => handleDrop(e, "menu", menuList, cat.id)}
                         onDragEnd={handleDragEnd}
                         className={cn(
-                          "flex flex-wrap sm:flex-nowrap items-center gap-3 rounded-2xl border bg-white p-3 transition-all",
+                          "flex flex-wrap sm:flex-nowrap items-center gap-2.5 lg:gap-3 rounded-xl lg:rounded-2xl border bg-white p-2.5 lg:p-3 transition-all",
                           draggedId === cat.id && "opacity-50 scale-[0.99]",
                           dragOverId === cat.id && draggedId !== cat.id
                             ? "border-[#E3A008] ring-2 ring-[#E3A008]/25 bg-[#FEF8EC]/50"
@@ -2357,7 +2357,7 @@ function OrderTabToolbar({
   return (
     <div
       className={cn(
-        "flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border p-3.5 transition-colors",
+        "flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 lg:gap-3 rounded-xl lg:rounded-2xl border p-3 lg:p-3.5 transition-colors",
         dirty
           ? "border-[#E3A008] bg-[#FEF8EC]"
           : "border-[#ECE7E0] bg-white"
@@ -2442,7 +2442,7 @@ function ReorderArrowControls({
         disabled={disabled || index === 0}
         onClick={onMoveUp}
         aria-label={`Mover ${itemName} para cima`}
-        className="size-7 border-[#ECE7E0] text-[#5C5248] hover:border-[#E3A008] hover:text-[#1F1A17]"
+        className="size-9 lg:size-7 border-[#ECE7E0] text-[#5C5248] hover:border-[#E3A008] hover:text-[#1F1A17]"
       >
         <ArrowUp className="size-3.5" />
       </Button>
@@ -2453,7 +2453,7 @@ function ReorderArrowControls({
         disabled={disabled || index >= total - 1}
         onClick={onMoveDown}
         aria-label={`Mover ${itemName} para baixo`}
-        className="size-7 border-[#ECE7E0] text-[#5C5248] hover:border-[#E3A008] hover:text-[#1F1A17]"
+        className="size-9 lg:size-7 border-[#ECE7E0] text-[#5C5248] hover:border-[#E3A008] hover:text-[#1F1A17]"
       >
         <ArrowDown className="size-3.5" />
       </Button>

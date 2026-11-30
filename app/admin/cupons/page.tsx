@@ -869,14 +869,14 @@ export default function AdminCuponsPage() {
     return (
       <div
         key={c.id}
-        className={`bg-white rounded-2xl border border-[#ECE7E0] p-4 flex flex-col gap-3 transition-shadow hover:shadow-xs ${
+        className={`bg-white rounded-xl lg:rounded-2xl border border-[#ECE7E0] p-3 lg:p-4 flex flex-col gap-2.5 lg:gap-3 transition-shadow hover:shadow-xs ${
           !c.isActive ? "opacity-75" : ""
         }`}
       >
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-start gap-3.5">
-            <div className="w-12 h-12 rounded-xl bg-[#FEF8EC] border border-[#FCE8C3] flex items-center justify-center shrink-0">
-              <img src="/assets/cuponverde.png" alt="Cupom" className="w-7 h-7 object-contain" />
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 md:gap-4">
+          <div className="flex items-start gap-2.5 lg:gap-3.5">
+            <div className="w-10 h-10 lg:w-12 lg:h-12 rounded-lg lg:rounded-xl bg-[#FEF8EC] border border-[#FCE8C3] flex items-center justify-center shrink-0">
+              <img src="/assets/cuponverde.png" alt="Cupom" className="w-6 h-6 lg:w-7 lg:h-7 object-contain" />
             </div>
 
             <div className="space-y-1">
@@ -967,7 +967,7 @@ export default function AdminCuponsPage() {
               onClick={() => handleToggleBannerHighlight(c)}
               variant="outline"
               size="sm"
-              className={`h-8 px-2.5 text-xs font-bold rounded-lg cursor-pointer ${
+              className={`h-10 lg:h-8 px-2.5 text-xs font-bold rounded-lg cursor-pointer ${
                 c.isBannerHighlight
                   ? "bg-[#DCFCE7] border-[#86EFAC] text-[#15803D]"
                   : "border-stone-200 text-stone-600 hover:bg-stone-100"
@@ -982,7 +982,7 @@ export default function AdminCuponsPage() {
               onClick={() => handleToggleHome(c)}
               variant="outline"
               size="sm"
-              className={`h-8 px-2.5 text-xs font-bold rounded-lg cursor-pointer ${
+              className={`h-10 lg:h-8 px-2.5 text-xs font-bold rounded-lg cursor-pointer ${
                 c.showOnHome
                   ? "bg-[#FEF8EC] border-[#E3A008] text-[#8A6100]"
                   : "border-stone-200 text-stone-600 hover:bg-stone-100"
@@ -996,7 +996,7 @@ export default function AdminCuponsPage() {
               onClick={() => handleToggleActive(c)}
               variant="outline"
               size="sm"
-              className={`h-8 px-2 text-xs font-bold rounded-lg cursor-pointer ${
+              className={`h-10 lg:h-8 px-2 text-xs font-bold rounded-lg cursor-pointer ${
                 c.isActive
                   ? "border-emerald-200 text-emerald-700 hover:bg-emerald-50"
                   : "border-stone-200 text-stone-500 hover:bg-stone-100"
@@ -1010,7 +1010,7 @@ export default function AdminCuponsPage() {
               onClick={() => handleOpenEdit(c)}
               variant="ghost"
               size="sm"
-              className="h-8 w-8 p-0 text-stone-600 hover:text-[#1F1B16] rounded-lg cursor-pointer"
+              className="h-10 w-10 lg:h-8 lg:w-8 p-0 text-stone-600 hover:text-[#1F1B16] rounded-lg cursor-pointer"
             >
               <Edit className="h-4 w-4" />
             </Button>
@@ -1019,7 +1019,7 @@ export default function AdminCuponsPage() {
               onClick={() => handleDelete(c)}
               variant="ghost"
               size="sm"
-              className="h-8 w-8 p-0 text-stone-400 hover:text-red-600 rounded-lg cursor-pointer"
+              className="h-10 w-10 lg:h-8 lg:w-8 p-0 text-stone-400 hover:text-red-600 rounded-lg cursor-pointer"
             >
               <Trash2 className="h-4 w-4" />
             </Button>
@@ -1065,26 +1065,26 @@ export default function AdminCuponsPage() {
   }
 
   return (
-    <div className="p-4 md:p-8 max-w-6xl mx-auto space-y-6">
+    <div className="p-3 md:p-8 max-w-6xl mx-auto space-y-3 lg:space-y-6">
       {/* Header Gestão de Cupons (Idêntico ao App) */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#ECE7E0]">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-black text-[#1F1B16] tracking-tight">
+      <div className="flex flex-row items-center justify-between gap-2 md:gap-4 pb-2 lg:pb-4 border-b border-[#ECE7E0]">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <h1 className="text-lg lg:text-2xl font-black text-[#1F1B16] tracking-tight">
               Gestão de Cupons
             </h1>
-            <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-[#FEF8EC] text-[#8A6100] border border-[#FCE8C3]">
+            <span className="text-[11px] lg:text-xs font-extrabold px-2 lg:px-2.5 py-0.5 rounded-full bg-[#FEF8EC] text-[#8A6100] border border-[#FCE8C3]">
               {activeCoupons.length} ativo(s) · {activeBannersCount} banner(s) no ar
             </span>
           </div>
-          <p className="text-xs text-[#6B6157] mt-1 font-medium">
+          <p className="hidden lg:block text-xs text-[#6B6157] mt-1 font-medium">
             Crie cupons promocionais, vincule banners 16:9 no carrossel da Home e sincronize com o App e Site.
           </p>
         </div>
 
         <Button
           onClick={handleStartCreation}
-          className="bg-[#C1440E] hover:bg-[#A33608] text-white font-bold h-10 px-4 rounded-xl shadow-xs flex items-center gap-2 cursor-pointer transition-transform active:scale-95"
+          className="shrink-0 bg-[#C1440E] hover:bg-[#A33608] text-white font-bold h-10 px-3 lg:px-4 rounded-xl shadow-xs flex items-center gap-2 cursor-pointer transition-transform active:scale-95"
         >
           <Plus className="h-4 w-4" />
           <span>Novo Cupom</span>
@@ -1132,7 +1132,7 @@ export default function AdminCuponsPage() {
       </div>
 
       {loadError && (
-        <div className="bg-[#FEF2F2] border border-[#FECACA] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="bg-[#FEF2F2] border border-[#FECACA] rounded-xl lg:rounded-2xl p-3 lg:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 text-sm font-bold text-[#C1440E]">
             <Ticket className="h-4 w-4 shrink-0 text-[#C1440E]" />
             <span>Não foi possível carregar os cupons. Verifique sua conexão.</span>
@@ -1142,7 +1142,7 @@ export default function AdminCuponsPage() {
             onClick={loadCoupons}
             variant="outline"
             size="sm"
-            className="h-8 px-3 text-xs font-bold rounded-lg border-[#FECACA] bg-white text-[#C1440E] hover:bg-[#FEE2E2] cursor-pointer shrink-0 self-start sm:self-center"
+            className="h-10 lg:h-8 px-3 text-xs font-bold rounded-lg border-[#FECACA] bg-white text-[#C1440E] hover:bg-[#FEE2E2] cursor-pointer shrink-0 self-start sm:self-center"
           >
             Tentar novamente
           </Button>
@@ -1150,7 +1150,7 @@ export default function AdminCuponsPage() {
       )}
 
       {/* Lista de Cupons Filtrada por Aba */}
-      <div className="space-y-4">
+      <div className="space-y-3 lg:space-y-4">
         {filterTab === "banners" ? (
           <>
             <div className="flex items-center gap-2">
@@ -1162,8 +1162,8 @@ export default function AdminCuponsPage() {
               </span>
             </div>
             {bannerCoupons.length === 0 ? (
-              <div className="bg-white rounded-2xl border border-dashed border-[#ECE7E0] p-12 text-center">
-                <ImageIcon className="h-10 w-10 text-stone-300 mx-auto mb-2" />
+              <div className="bg-white rounded-xl lg:rounded-2xl border border-dashed border-[#ECE7E0] p-5 lg:p-12 text-center">
+                <ImageIcon className="h-8 w-8 lg:h-10 lg:w-10 text-stone-300 mx-auto mb-2" />
                 <p className="text-sm font-bold text-[#1F1B16]">Nenhum banner cadastrado</p>
                 <p className="text-xs text-[#6B6157] mt-1">
                   Edite ou crie um cupom e ative a opção &quot;Destacar como Banner no Carrossel&quot;.
@@ -1184,8 +1184,8 @@ export default function AdminCuponsPage() {
               </span>
             </div>
             {activeCoupons.length === 0 ? (
-              <div className="bg-white rounded-2xl border border-dashed border-[#ECE7E0] p-12 text-center">
-                <Ticket className="h-10 w-10 text-stone-300 mx-auto mb-2" />
+              <div className="bg-white rounded-xl lg:rounded-2xl border border-dashed border-[#ECE7E0] p-5 lg:p-12 text-center">
+                <Ticket className="h-8 w-8 lg:h-10 lg:w-10 text-stone-300 mx-auto mb-2" />
                 <p className="text-sm font-bold text-[#1F1B16]">Nenhum cupom ativo no momento</p>
               </div>
             ) : (
@@ -1205,8 +1205,8 @@ export default function AdminCuponsPage() {
                 </span>
               </div>
               {activeCoupons.length === 0 ? (
-                <div className="bg-white rounded-2xl border border-dashed border-[#ECE7E0] p-10 text-center">
-                  <Ticket className="h-9 w-9 text-stone-300 mx-auto mb-2" />
+                <div className="bg-white rounded-xl lg:rounded-2xl border border-dashed border-[#ECE7E0] p-5 lg:p-10 text-center">
+                  <Ticket className="h-8 w-8 lg:h-9 lg:w-9 text-stone-300 mx-auto mb-2" />
                   <p className="text-sm font-bold text-[#1F1B16]">Nenhum cupom ativo no momento</p>
                 </div>
               ) : (
@@ -1216,7 +1216,7 @@ export default function AdminCuponsPage() {
 
             {/* Seção: Inativos / Pausados */}
             {inactiveCoupons.length > 0 && (
-              <div className="space-y-3 pt-4">
+              <div className="space-y-3 pt-2 lg:pt-4">
                 <div className="flex items-center gap-2">
                   <h2 className="text-sm font-black text-stone-500 uppercase tracking-wider">
                     Inativos / Pausados
@@ -1234,7 +1234,7 @@ export default function AdminCuponsPage() {
 
       {/* Modal 1: Seletor de Template de Cupons (Idêntico ao CouponTemplateSelectorModal do App) */}
       <Dialog open={isTemplateModalOpen} onOpenChange={setIsTemplateModalOpen}>
-        <DialogContent className="max-w-xl rounded-2xl p-6 bg-white max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-xl rounded-xl lg:rounded-2xl p-4 lg:p-6 bg-white max-h-[90vh] overflow-y-auto">
           <DialogHeader className="pb-3 border-b border-[#ECE7E0]">
             <DialogTitle className="text-lg font-black text-[#1F1B16]">
               Como quer criar o cupom?
@@ -1332,7 +1332,7 @@ export default function AdminCuponsPage() {
 
       {/* Modal 2: Formulário Completo com Banner Carrossel e Live Ticket Preview (Idêntico ao AdminCupons do App) */}
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <DialogContent className="max-w-xl rounded-2xl p-6 bg-white max-h-[92vh] overflow-y-auto">
+        <DialogContent className="max-w-xl rounded-xl lg:rounded-2xl p-4 lg:p-6 bg-white max-h-[92vh] overflow-y-auto">
           <DialogHeader className="pb-3 border-b border-[#ECE7E0]">
             <DialogTitle className="text-lg font-black text-[#1F1B16]">
               {editingCoupon ? `Editar Cupom (${editingCoupon.code})` : "Novo Cupom"}
@@ -1778,7 +1778,7 @@ export default function AdminCuponsPage() {
 
       {/* Modal 3: Seletor do Banco de Imagens do App (Idêntico ao libraryModalVisible do App) */}
       <Dialog open={libraryModalVisible} onOpenChange={setLibraryModalVisible}>
-        <DialogContent className="max-w-2xl rounded-2xl p-6 bg-white max-h-[88vh] flex flex-col">
+        <DialogContent className="max-w-2xl rounded-xl lg:rounded-2xl p-4 lg:p-6 bg-white max-h-[88vh] flex flex-col">
           <DialogHeader className="pb-3 border-b border-[#ECE7E0]">
             <DialogTitle className="text-base font-black text-[#1F1B16]">
               Banco de Imagens do App & Site

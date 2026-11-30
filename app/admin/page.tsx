@@ -201,19 +201,19 @@ export default function AdminPage() {
   ]
 
   return (
-    <div className="p-4 md:p-8 space-y-8 max-w-7xl mx-auto">
+    <div className="p-3 md:p-8 space-y-4 md:space-y-8 max-w-7xl mx-auto">
       {/* CABEÇALHO DO DASHBOARD */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-stone-200">
+      <div className="flex flex-row items-center justify-between gap-2 lg:gap-4 pb-2 border-b border-stone-200">
         <div>
-          <div className="flex items-center gap-2 mb-1">
+          <div className="hidden lg:flex items-center gap-2 mb-1">
             <span className="text-xs font-bold uppercase tracking-wider text-[#C1440E] bg-amber-100/70 px-2.5 py-0.5 rounded-full border border-amber-200">
               Operação de Hoje
             </span>
           </div>
-          <h1 className="text-2xl md:text-3xl font-black text-stone-900 tracking-tight">
+          <h1 className="text-lg md:text-3xl font-black leading-tight text-stone-900 tracking-tight">
             Painel do Parceiro Batata Top
           </h1>
-          <p className="text-sm text-stone-500">
+          <p className="hidden lg:block text-sm text-stone-500">
             Resumo consolidado de vendas, pedidos e atalhos operacionais
           </p>
         </div>
@@ -224,20 +224,21 @@ export default function AdminPage() {
             size="sm"
             onClick={handleManualRefresh}
             disabled={refreshing}
-            className="h-10 rounded-xl border-stone-300 font-semibold text-stone-700 hover:bg-stone-50 flex items-center gap-2 shadow-sm"
+            className="h-10 w-10 p-0 lg:w-auto lg:px-3 rounded-lg lg:rounded-xl border-stone-300 font-semibold text-stone-700 hover:bg-stone-50 flex items-center justify-center gap-2 shadow-none lg:shadow-sm"
           >
             <RefreshCw
               className={`h-4 w-4 text-[#E3A008] ${
                 refreshing ? "animate-spin" : ""
               }`}
             />
-            <span>{refreshing ? "Atualizando..." : "Atualizar Dados"}</span>
+            <span className="sr-only lg:not-sr-only">{refreshing ? "Atualizando..." : "Atualizar Dados"}</span>
           </Button>
 
           <Link href="/admin/pedidos">
-            <Button className="h-10 rounded-xl bg-[#E3A008] hover:bg-[#C98B07] text-[#1F1B16] font-bold flex items-center gap-2 shadow-sm shadow-amber-900/10">
+            <Button className="h-10 px-3 lg:px-4 rounded-lg lg:rounded-xl bg-[#E3A008] hover:bg-[#C98B07] text-[#1F1B16] font-bold flex items-center gap-2 shadow-none lg:shadow-sm shadow-amber-900/10">
               <ShoppingBag className="h-4 w-4" />
-              <span>Gestor de Pedidos</span>
+              <span className="lg:hidden">Pedidos</span>
+              <span className="hidden lg:inline">Gestor de Pedidos</span>
             </Button>
           </Link>
         </div>
@@ -245,11 +246,11 @@ export default function AdminPage() {
 
       {/* 1. CARDS DE MÉTRICAS MODERNOS (iFood Partner Style) */}
       <section>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-2 lg:gap-4">
           {/* Card 1: Vendas Hoje */}
-          <Card className="border border-stone-200 bg-white rounded-2xl shadow-sm hover:shadow-md transition-shadow">
-            <CardContent className="p-5">
-              <div className="flex items-center justify-between mb-3">
+          <Card className="border border-stone-200 bg-white rounded-xl lg:rounded-2xl py-0 lg:py-6 shadow-none lg:shadow-sm hover:shadow-md transition-shadow">
+            <CardContent className="p-3 lg:p-5">
+              <div className="hidden lg:flex items-center justify-between mb-3">
                 <span className="text-xs font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
                   Faturamento
                 </span>
@@ -257,13 +258,13 @@ export default function AdminPage() {
                   <DollarSign className="h-5 w-5" />
                 </div>
               </div>
-              <p className="text-xs font-semibold text-stone-500 uppercase tracking-wide">
+              <p className="text-[11px] lg:text-xs font-semibold text-stone-500 uppercase tracking-wide">
                 Total Hoje
               </p>
-              <p className="text-2xl font-black text-stone-900 mt-1">
+              <p className="text-lg lg:text-2xl font-black text-stone-900 mt-0.5 lg:mt-1 tabular-nums">
                 R$ {stats.totalSales.toFixed(2).replace(".", ",")}
               </p>
-              <p className="text-[11px] text-stone-500 mt-1 flex items-center gap-1">
+              <p className="text-[11px] text-stone-500 mt-0.5 lg:mt-1 truncate lg:overflow-visible lg:whitespace-normal flex items-center gap-1">
                 <TrendingUp className="h-3 w-3 text-emerald-600" />
                 <span>{stats.completedOrders} pedido(s) concluído(s)</span>
               </p>
@@ -271,9 +272,9 @@ export default function AdminPage() {
           </Card>
 
           {/* Card 2: Pedidos Pendentes */}
-          <Card className="border border-stone-200 bg-white rounded-2xl shadow-sm hover:shadow-md transition-shadow">
-            <CardContent className="p-5">
-              <div className="flex items-center justify-between mb-3">
+          <Card className="border border-stone-200 bg-white rounded-xl lg:rounded-2xl py-0 lg:py-6 shadow-none lg:shadow-sm hover:shadow-md transition-shadow">
+            <CardContent className="p-3 lg:p-5">
+              <div className="hidden lg:flex items-center justify-between mb-3">
                 <span className="text-xs font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
                   Ação Imediata
                 </span>
@@ -281,22 +282,22 @@ export default function AdminPage() {
                   <Clock className="h-5 w-5" />
                 </div>
               </div>
-              <p className="text-xs font-semibold text-stone-500 uppercase tracking-wide">
+              <p className="text-[11px] lg:text-xs font-semibold text-stone-500 uppercase tracking-wide">
                 Pendentes
               </p>
-              <p className="text-2xl font-black text-[#C1440E] mt-1">
+              <p className="text-lg lg:text-2xl font-black text-[#C1440E] mt-0.5 lg:mt-1 tabular-nums">
                 {stats.pendingOrders}
               </p>
-              <p className="text-[11px] text-stone-500 mt-1">
+              <p className="text-[11px] text-stone-500 mt-0.5 lg:mt-1 truncate lg:overflow-visible lg:whitespace-normal">
                 Aguardando confirmação
               </p>
             </CardContent>
           </Card>
 
           {/* Card 3: Em Preparo */}
-          <Card className="border border-stone-200 bg-white rounded-2xl shadow-sm hover:shadow-md transition-shadow">
-            <CardContent className="p-5">
-              <div className="flex items-center justify-between mb-3">
+          <Card className="border border-stone-200 bg-white rounded-xl lg:rounded-2xl py-0 lg:py-6 shadow-none lg:shadow-sm hover:shadow-md transition-shadow">
+            <CardContent className="p-3 lg:p-5">
+              <div className="hidden lg:flex items-center justify-between mb-3">
                 <span className="text-xs font-bold text-blue-800 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200">
                   Na Cozinha
                 </span>
@@ -304,22 +305,22 @@ export default function AdminPage() {
                   <ChefHat className="h-5 w-5" />
                 </div>
               </div>
-              <p className="text-xs font-semibold text-stone-500 uppercase tracking-wide">
+              <p className="text-[11px] lg:text-xs font-semibold text-stone-500 uppercase tracking-wide">
                 Em Produção
               </p>
-              <p className="text-2xl font-black text-blue-700 mt-1">
+              <p className="text-lg lg:text-2xl font-black text-blue-700 mt-0.5 lg:mt-1 tabular-nums">
                 {stats.preparingOrders}
               </p>
-              <p className="text-[11px] text-stone-500 mt-1">
+              <p className="text-[11px] text-stone-500 mt-0.5 lg:mt-1 truncate lg:overflow-visible lg:whitespace-normal">
                 Sendo preparados agora
               </p>
             </CardContent>
           </Card>
 
           {/* Card 4: Pedidos Concluídos */}
-          <Card className="border border-stone-200 bg-white rounded-2xl shadow-sm hover:shadow-md transition-shadow">
-            <CardContent className="p-5">
-              <div className="flex items-center justify-between mb-3">
+          <Card className="border border-stone-200 bg-white rounded-xl lg:rounded-2xl py-0 lg:py-6 shadow-none lg:shadow-sm hover:shadow-md transition-shadow">
+            <CardContent className="p-3 lg:p-5">
+              <div className="hidden lg:flex items-center justify-between mb-3">
                 <span className="text-xs font-bold text-teal-800 bg-teal-50 px-2 py-0.5 rounded-md border border-teal-200">
                   Finalizados
                 </span>
@@ -327,22 +328,22 @@ export default function AdminPage() {
                   <CheckCircle2 className="h-5 w-5" />
                 </div>
               </div>
-              <p className="text-xs font-semibold text-stone-500 uppercase tracking-wide">
+              <p className="text-[11px] lg:text-xs font-semibold text-stone-500 uppercase tracking-wide">
                 Concluídos
               </p>
-              <p className="text-2xl font-black text-teal-800 mt-1">
+              <p className="text-lg lg:text-2xl font-black text-teal-800 mt-0.5 lg:mt-1 tabular-nums">
                 {stats.completedOrders}
               </p>
-              <p className="text-[11px] text-stone-500 mt-1">
+              <p className="text-[11px] text-stone-500 mt-0.5 lg:mt-1 truncate lg:overflow-visible lg:whitespace-normal">
                 De {stats.totalOrders} pedido(s) hoje
               </p>
             </CardContent>
           </Card>
 
           {/* Card 5: Ticket Médio */}
-          <Card className="border border-stone-200 bg-white rounded-2xl shadow-sm hover:shadow-md transition-shadow sm:col-span-2 lg:col-span-1">
-            <CardContent className="p-5">
-              <div className="flex items-center justify-between mb-3">
+          <Card className="border border-stone-200 bg-white rounded-xl lg:rounded-2xl py-0 lg:py-6 shadow-none lg:shadow-sm hover:shadow-md transition-shadow col-span-2 lg:col-span-1">
+            <CardContent className="p-3 lg:p-5">
+              <div className="hidden lg:flex items-center justify-between mb-3">
                 <span className="text-xs font-bold text-purple-800 bg-purple-50 px-2 py-0.5 rounded-md border border-purple-200">
                   Eficiência
                 </span>
@@ -350,13 +351,13 @@ export default function AdminPage() {
                   <Receipt className="h-5 w-5" />
                 </div>
               </div>
-              <p className="text-xs font-semibold text-stone-500 uppercase tracking-wide">
+              <p className="text-[11px] lg:text-xs font-semibold text-stone-500 uppercase tracking-wide">
                 Ticket Médio
               </p>
-              <p className="text-2xl font-black text-stone-900 mt-1">
+              <p className="text-lg lg:text-2xl font-black text-stone-900 mt-0.5 lg:mt-1 tabular-nums">
                 R$ {averageTicket.toFixed(2).replace(".", ",")}
               </p>
-              <p className="text-[11px] text-stone-500 mt-1">
+              <p className="text-[11px] text-stone-500 mt-0.5 lg:mt-1 truncate lg:overflow-visible lg:whitespace-normal">
                 Média por pedido finalizado
               </p>
             </CardContent>
@@ -366,52 +367,53 @@ export default function AdminPage() {
 
       {/* 2. STATUS DA LOJA & HORÁRIO (PRESERVADO) */}
       <section>
-        <Card className="border border-stone-200 bg-white rounded-2xl shadow-sm overflow-hidden">
-          <CardHeader className="bg-stone-50/80 border-b border-stone-200 py-4 px-6 flex flex-row items-center justify-between">
+        <Card className="border border-stone-200 bg-white rounded-xl lg:rounded-2xl gap-0 lg:gap-6 py-0 lg:py-6 shadow-none lg:shadow-sm overflow-hidden">
+          <CardHeader className="bg-stone-50/80 border-b border-stone-200 py-2.5 px-3 [.border-b]:pb-2.5 lg:py-4 lg:px-6 lg:[.border-b]:pb-6 flex flex-row items-center justify-between">
             <div className="flex items-center gap-2">
               <div className="h-3 w-3 rounded-full bg-[#E3A008]" />
-              <CardTitle className="text-base font-bold text-stone-900">
-                Horário de Atendimento & Status do Delivery
+              <CardTitle className="text-sm lg:text-base font-bold text-stone-900">
+                <span className="lg:hidden">Horário e status da loja</span>
+                <span className="hidden lg:inline">Horário de Atendimento & Status do Delivery</span>
               </CardTitle>
             </div>
-            <span className="text-xs text-stone-500">Configuração em tempo real</span>
+            <span className="hidden lg:inline text-xs text-stone-500">Configuração em tempo real</span>
           </CardHeader>
-          <CardContent className="p-6">
+          <CardContent className="p-3 lg:p-6">
             <BusinessHours showToggle={true} />
           </CardContent>
         </Card>
       </section>
 
       {/* 3. GRID OPERACIONAL RÁPIDO COM STATUS BADGES */}
-      <section className="space-y-4">
+      <section className="space-y-2 lg:space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-xl font-bold text-stone-900 tracking-tight">
+            <h2 className="text-base lg:text-xl font-bold text-stone-900 tracking-tight">
               Acessos Rápidos da Operação
             </h2>
-            <p className="text-xs text-stone-500">
+            <p className="hidden lg:block text-xs text-stone-500">
               Gerencie todas as áreas e ferramentas do seu restaurante
             </p>
           </div>
-          <span className="text-xs text-stone-400 font-medium">
+          <span className="hidden lg:inline text-xs text-stone-400 font-medium">
             9 módulos integrados
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 lg:gap-4">
           {operationalModules.map((item) => {
             const Icon = item.icon
             return (
               <Link key={item.href} href={item.href} className="group block">
-                <Card className="h-full border border-stone-200 bg-white rounded-2xl p-5 shadow-sm hover:shadow-md hover:border-amber-300 transition-all duration-200 flex flex-col justify-between group-hover:-translate-y-0.5">
-                  <div>
-                    <div className="flex items-center justify-between mb-4">
-                      <div className="h-11 w-11 rounded-xl bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200/60 flex items-center justify-center text-[#C1440E] group-hover:scale-105 transition-transform">
+                <Card className="h-full border border-stone-200 bg-white rounded-xl lg:rounded-2xl p-3 lg:p-5 gap-2 lg:gap-6 shadow-none lg:shadow-sm hover:shadow-md hover:border-amber-300 transition-all duration-200 flex flex-row lg:flex-col items-center lg:items-stretch justify-between group-hover:-translate-y-0.5">
+                  <div className="flex flex-row lg:block items-center gap-3 min-w-0 flex-1">
+                    <div className="flex items-center justify-between lg:mb-4 shrink-0">
+                      <div className="h-10 w-10 lg:h-11 lg:w-11 rounded-lg lg:rounded-xl bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200/60 flex items-center justify-center text-[#C1440E] group-hover:scale-105 transition-transform">
                         <Icon className="h-5 w-5" />
                       </div>
                       <Badge
                         variant="outline"
-                        className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                        className={`hidden lg:inline-flex text-[11px] font-bold px-2 py-0.5 rounded-full ${
                           item.badgeVariant === "warning"
                             ? "bg-rose-50 text-rose-700 border-rose-200"
                             : item.badgeVariant === "success"
@@ -423,16 +425,18 @@ export default function AdminPage() {
                       </Badge>
                     </div>
 
-                    <h3 className="text-base font-bold text-stone-900 group-hover:text-[#C1440E] transition-colors mb-1">
+                    <div className="min-w-0 flex-1">
+                    <h3 className="text-sm lg:text-base font-bold text-stone-900 group-hover:text-[#C1440E] transition-colors lg:mb-1 truncate lg:whitespace-normal">
                       {item.title}
                     </h3>
-                    <p className="text-xs text-stone-500 line-clamp-2 leading-relaxed">
+                    <p className="text-xs text-stone-500 line-clamp-1 lg:line-clamp-2 leading-relaxed">
                       {item.description}
                     </p>
+                    </div>
                   </div>
 
-                  <div className="pt-4 mt-4 border-t border-stone-100 flex items-center justify-between text-xs font-bold text-[#C1440E] group-hover:text-amber-600 transition-colors">
-                    <span>{item.btnText}</span>
+                  <div className="shrink-0 lg:pt-4 lg:mt-4 lg:border-t border-stone-100 flex items-center justify-between text-xs font-bold text-[#C1440E] group-hover:text-amber-600 transition-colors">
+                    <span className="hidden lg:inline">{item.btnText}</span>
                     <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
                   </div>
                 </Card>

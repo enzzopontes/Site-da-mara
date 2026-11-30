@@ -423,12 +423,12 @@ export default function AdminCampanhasPage() {
   if (!CAMPAIGNS_INFRA_READY) {
     return (
       <div className="p-4 md:p-8 max-w-4xl mx-auto">
-        <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-6 md:p-8 space-y-3 shadow-sm">
+        <div className="rounded-xl lg:rounded-2xl border border-amber-200 bg-amber-50/70 p-4 md:p-8 space-y-2 lg:space-y-3 lg:shadow-sm">
           <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#C1440E] bg-amber-100 px-3 py-1 rounded-full border border-amber-200">
             <Megaphone className="h-3.5 w-3.5" />
             Módulo em preparação
           </div>
-          <h1 className="text-2xl font-black text-stone-900">
+          <h1 className="text-lg lg:text-2xl font-black text-stone-900">
             Campanhas Push em Massa em configuração
           </h1>
           <p className="text-sm text-stone-600 leading-relaxed">
@@ -447,20 +447,20 @@ export default function AdminCampanhasPage() {
   )
 
   return (
-    <div className="p-4 md:p-8 space-y-6 max-w-7xl mx-auto">
+    <div className="p-3 md:p-8 space-y-3 lg:space-y-6 max-w-7xl mx-auto">
       {/* 1. CABEÇALHO */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-stone-200">
+      <div className="flex flex-row items-center justify-between gap-2 sm:gap-4 pb-2 border-b border-stone-200">
         <div>
-          <div className="flex items-center gap-2 mb-1">
+          <div className="hidden lg:flex items-center gap-2 mb-1">
             <span className="text-xs font-bold uppercase tracking-wider text-[#C1440E] bg-amber-100/70 px-2.5 py-0.5 rounded-full border border-amber-200 flex items-center gap-1.5">
               <Megaphone className="h-3 w-3 text-[#C1440E]" />
               Marketing & Engajamento
             </span>
           </div>
-          <h1 className="text-2xl md:text-3xl font-black text-stone-900 tracking-tight flex items-center gap-2">
+          <h1 className="text-lg md:text-3xl font-black text-stone-900 tracking-tight flex items-center gap-2">
             Campanhas Push em Massa
           </h1>
-          <p className="text-sm text-stone-500">
+          <p className="hidden lg:block text-sm text-stone-500">
             Envie notificações imediatas ou agendadas para todos os celulares dos seus clientes
           </p>
         </div>
@@ -491,51 +491,51 @@ export default function AdminCampanhasPage() {
       </div>
 
       {/* 2. STATS RÁPIDAS (ESTILO IFOOD PARTNER) */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card className="border border-stone-200 bg-white rounded-2xl shadow-sm">
-          <CardContent className="p-5 flex items-center justify-between">
+      <div className="grid grid-cols-3 gap-2 lg:gap-4">
+        <Card className="border border-stone-200 bg-white rounded-xl lg:rounded-2xl shadow-none lg:shadow-sm py-0 lg:py-6 gap-0 lg:gap-6">
+          <CardContent className="p-2.5 lg:p-5 flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-stone-500 uppercase tracking-wide">
+              <p className="text-[11px] lg:text-xs font-semibold text-stone-500 lg:uppercase lg:tracking-wide leading-tight">
                 Dispositivos Ativos
               </p>
               <p className="text-2xl font-black text-stone-900 mt-0.5">{tokenCount}</p>
-              <p className="text-[11px] text-stone-500 mt-1">Celulares prontos para receber</p>
+              <p className="hidden lg:block text-[11px] text-stone-500 mt-1">Celulares prontos para receber</p>
             </div>
-            <div className="h-11 w-11 rounded-xl bg-amber-100 flex items-center justify-center text-[#E3A008]">
+            <div className="hidden lg:flex h-11 w-11 rounded-xl bg-amber-100 flex items-center justify-center text-[#E3A008]">
               <Smartphone className="h-6 w-6 text-[#C1440E]" />
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border border-stone-200 bg-white rounded-2xl shadow-sm">
-          <CardContent className="p-5 flex items-center justify-between">
+        <Card className="border border-stone-200 bg-white rounded-xl lg:rounded-2xl shadow-none lg:shadow-sm py-0 lg:py-6 gap-0 lg:gap-6">
+          <CardContent className="p-2.5 lg:p-5 flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-stone-500 uppercase tracking-wide">
+              <p className="text-[11px] lg:text-xs font-semibold text-stone-500 lg:uppercase lg:tracking-wide leading-tight">
                 Agendadas
               </p>
               <p className="text-2xl font-black text-[#C1440E] mt-0.5">
                 {scheduledCampaigns.length}
               </p>
-              <p className="text-[11px] text-stone-500 mt-1">Aguardando disparo automático</p>
+              <p className="hidden lg:block text-[11px] text-stone-500 mt-1">Aguardando disparo automático</p>
             </div>
-            <div className="h-11 w-11 rounded-xl bg-orange-100 flex items-center justify-center text-[#C1440E]">
+            <div className="hidden lg:flex h-11 w-11 rounded-xl bg-orange-100 flex items-center justify-center text-[#C1440E]">
               <Clock className="h-6 w-6" />
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border border-stone-200 bg-white rounded-2xl shadow-sm">
-          <CardContent className="p-5 flex items-center justify-between">
+        <Card className="border border-stone-200 bg-white rounded-xl lg:rounded-2xl shadow-none lg:shadow-sm py-0 lg:py-6 gap-0 lg:gap-6">
+          <CardContent className="p-2.5 lg:p-5 flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-stone-500 uppercase tracking-wide">
+              <p className="text-[11px] lg:text-xs font-semibold text-stone-500 lg:uppercase lg:tracking-wide leading-tight">
                 Histórico
               </p>
               <p className="text-2xl font-black text-emerald-700 mt-0.5">
                 {historyCampaigns.length}
               </p>
-              <p className="text-[11px] text-stone-500 mt-1">Campanhas enviadas com sucesso</p>
+              <p className="hidden lg:block text-[11px] text-stone-500 mt-1">Campanhas enviadas com sucesso</p>
             </div>
-            <div className="h-11 w-11 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-700">
+            <div className="hidden lg:flex h-11 w-11 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-700">
               <CheckCircle2 className="h-6 w-6" />
             </div>
           </CardContent>
@@ -566,8 +566,8 @@ export default function AdminCampanhasPage() {
         {/* TAB: AGENDADAS */}
         <TabsContent value="scheduled" className="space-y-3">
           {scheduledCampaigns.length === 0 ? (
-            <div className="text-center py-12 bg-white rounded-2xl border border-stone-200 p-6">
-              <Megaphone className="h-12 w-12 mx-auto text-stone-300 mb-3" />
+            <div className="text-center py-6 lg:py-12 bg-white rounded-xl lg:rounded-2xl border border-stone-200 p-4 lg:p-6">
+              <Megaphone className="h-8 w-8 lg:h-12 lg:w-12 mx-auto text-stone-300 mb-2 lg:mb-3" />
               <h3 className="text-base font-bold text-stone-800">Nenhuma campanha agendada</h3>
               <p className="text-xs text-stone-500 max-w-sm mx-auto mt-1 mb-4">
                 Crie um disparo para o fim de semana, feriado ou lance uma promoção relâmpago com cupom.
@@ -584,11 +584,11 @@ export default function AdminCampanhasPage() {
             scheduledCampaigns.map((camp) => (
               <Card
                 key={camp.id}
-                className="border border-stone-200 bg-white rounded-2xl shadow-sm hover:shadow-md transition-shadow overflow-hidden"
+                className="border border-stone-200 bg-white rounded-xl lg:rounded-2xl shadow-none lg:shadow-sm lg:hover:shadow-md transition-shadow overflow-hidden py-0 lg:py-6 gap-0 lg:gap-6"
               >
-                <CardContent className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <CardContent className="p-3 lg:p-5 flex flex-col md:flex-row md:items-center justify-between gap-2.5 md:gap-4">
                   <div className="flex items-start gap-4 flex-1">
-                    <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-amber-100 to-orange-100 border border-amber-200 flex-shrink-0 flex items-center justify-center text-[#C1440E]">
+                    <div className="hidden lg:flex h-12 w-12 rounded-xl bg-gradient-to-br from-amber-100 to-orange-100 border border-amber-200 flex-shrink-0 flex items-center justify-center text-[#C1440E]">
                       <Bell className="h-6 w-6" />
                     </div>
 
@@ -617,7 +617,7 @@ export default function AdminCampanhasPage() {
                         )}
                       </div>
 
-                      <h4 className="text-base font-bold text-stone-900">{camp.title}</h4>
+                      <h4 className="text-sm lg:text-base font-bold text-stone-900">{camp.title}</h4>
                       <p className="text-xs text-stone-600 line-clamp-2">{camp.body}</p>
 
                       <p className="text-[11px] text-stone-400 flex items-center gap-1 pt-1">
@@ -630,12 +630,12 @@ export default function AdminCampanhasPage() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 justify-end pt-3 md:pt-0 border-t md:border-t-0 border-stone-100">
+                  <div className="flex items-center gap-2 justify-end pt-2 md:pt-0 border-t md:border-t-0 border-stone-100">
                     <Button
                       size="sm"
                       onClick={() => handleTriggerNow(camp.id)}
                       disabled={actionLoadingId === camp.id}
-                      className="bg-[#C1440E] hover:bg-[#A0360A] text-white font-bold rounded-xl text-xs h-9 flex items-center gap-1.5"
+                      className="bg-[#C1440E] hover:bg-[#A0360A] text-white font-bold rounded-xl text-xs h-10 lg:h-9 flex items-center gap-1.5"
                     >
                       <Send className="h-3.5 w-3.5" />
                       <span>{actionLoadingId === camp.id ? "Enviando..." : "Disparar Agora"}</span>
@@ -646,7 +646,7 @@ export default function AdminCampanhasPage() {
                       variant="outline"
                       onClick={() => handleCancelCampaign(camp.id)}
                       disabled={actionLoadingId === camp.id}
-                      className="border-stone-200 text-stone-600 hover:bg-stone-50 rounded-xl text-xs h-9"
+                      className="border-stone-200 text-stone-600 hover:bg-stone-50 rounded-xl text-xs h-10 lg:h-9"
                     >
                       Cancelar
                     </Button>
@@ -656,7 +656,7 @@ export default function AdminCampanhasPage() {
                       variant="ghost"
                       onClick={() => handleDeleteCampaign(camp.id)}
                       disabled={actionLoadingId === camp.id}
-                      className="text-stone-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl h-9 w-9 p-0"
+                      className="text-stone-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl h-10 w-10 lg:h-9 lg:w-9 p-0"
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
@@ -670,8 +670,8 @@ export default function AdminCampanhasPage() {
         {/* TAB: HISTÓRICO */}
         <TabsContent value="history" className="space-y-3">
           {historyCampaigns.length === 0 ? (
-            <div className="text-center py-12 bg-white rounded-2xl border border-stone-200 p-6">
-              <CheckCircle2 className="h-12 w-12 mx-auto text-stone-300 mb-3" />
+            <div className="text-center py-6 lg:py-12 bg-white rounded-xl lg:rounded-2xl border border-stone-200 p-4 lg:p-6">
+              <CheckCircle2 className="h-8 w-8 lg:h-12 lg:w-12 mx-auto text-stone-300 mb-2 lg:mb-3" />
               <h3 className="text-base font-bold text-stone-800">Nenhum envio registrado ainda</h3>
               <p className="text-xs text-stone-500 max-w-sm mx-auto mt-1">
                 Assim que uma campanha for concluída, ela aparecerá aqui com métricas de entrega.
@@ -681,9 +681,9 @@ export default function AdminCampanhasPage() {
             historyCampaigns.map((camp) => (
               <Card
                 key={camp.id}
-                className="border border-stone-200 bg-white rounded-2xl shadow-sm overflow-hidden"
+                className="border border-stone-200 bg-white rounded-xl lg:rounded-2xl shadow-none lg:shadow-sm overflow-hidden py-0 lg:py-6 gap-0 lg:gap-6"
               >
-                <CardContent className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <CardContent className="p-3 lg:p-5 flex flex-col md:flex-row md:items-center justify-between gap-2.5 md:gap-4">
                   <div className="space-y-1 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge
@@ -710,7 +710,7 @@ export default function AdminCampanhasPage() {
                       )}
                     </div>
 
-                    <h4 className="text-base font-bold text-stone-900">{camp.title}</h4>
+                    <h4 className="text-sm lg:text-base font-bold text-stone-900">{camp.title}</h4>
                     <p className="text-xs text-stone-600 line-clamp-1">{camp.body}</p>
 
                     <div className="flex flex-wrap items-center gap-4 text-[11px] text-stone-400 pt-1">
@@ -733,7 +733,7 @@ export default function AdminCampanhasPage() {
                       size="sm"
                       variant="ghost"
                       onClick={() => handleDeleteCampaign(camp.id)}
-                      className="text-stone-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl h-9 w-9 p-0"
+                      className="text-stone-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl h-10 w-10 lg:h-9 lg:w-9 p-0"
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
@@ -747,29 +747,29 @@ export default function AdminCampanhasPage() {
 
       {/* 4. DIALOG: CRIAR NOVA CAMPANHA PUSH COM PREVIEW DE CELULAR */}
       <Dialog open={modalOpen} onOpenChange={setModalOpen}>
-        <DialogContent className="max-w-4xl p-0 overflow-hidden bg-white rounded-3xl border border-stone-200">
-          <div className="bg-gradient-to-r from-[#1F1B16] to-[#2D241E] p-6 text-white flex items-center justify-between">
+        <DialogContent className="max-w-4xl p-0 overflow-hidden bg-white rounded-xl lg:rounded-3xl border border-stone-200">
+          <div className="bg-[#1F1B16] lg:bg-gradient-to-r from-[#1F1B16] to-[#2D241E] p-4 lg:p-6 text-white flex items-center justify-between">
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-[10px] font-bold uppercase tracking-wider bg-[#E3A008] text-[#1F1B16] px-2 py-0.5 rounded-md">
                   Notificação Push
                 </span>
               </div>
-              <DialogTitle className="text-xl font-black tracking-tight mt-1">
+              <DialogTitle className="text-lg lg:text-xl font-black tracking-tight mt-1">
                 Nova Campanha de Marketing
               </DialogTitle>
               <p className="text-xs text-stone-300 mt-0.5">
                 Alcance {tokenCount} celulares com cupons e gatilhos de compra
               </p>
             </div>
-            <div className="h-10 w-10 rounded-xl bg-white/10 flex items-center justify-center text-amber-400">
+            <div className="hidden lg:flex h-10 w-10 rounded-xl bg-white/10 items-center justify-center text-amber-400">
               <Megaphone className="h-5 w-5" />
             </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 max-h-[80vh] overflow-y-auto">
             {/* LADO ESQUERDO: FORMULÁRIO & TEMPLATES (7 colunas) */}
-            <form onSubmit={handleSaveCampaign} className="lg:col-span-7 p-6 space-y-5 border-r border-stone-200">
+            <form onSubmit={handleSaveCampaign} className="lg:col-span-7 p-4 space-y-4 lg:p-6 lg:space-y-5 border-r border-stone-200">
               {/* Presets Temáticos */}
               <div className="space-y-2">
                 <Label className="text-xs font-bold text-stone-700 flex items-center gap-1.5">
@@ -954,7 +954,7 @@ export default function AdminCampanhasPage() {
             </form>
 
             {/* LADO DIREITO: PREVIEW MOCKUP SMARTPHONE (5 colunas) */}
-            <div className="lg:col-span-5 bg-stone-100 p-6 flex flex-col items-center justify-center border-t lg:border-t-0">
+            <div className="lg:col-span-5 bg-stone-100 p-4 lg:p-6 flex flex-col items-center justify-center border-t lg:border-t-0">
               <div className="w-full max-w-[280px]">
                 <p className="text-[11px] font-bold text-stone-500 uppercase tracking-wider text-center mb-3 flex items-center justify-center gap-1.5">
                   <Eye className="h-3.5 w-3.5 text-[#E3A008]" />

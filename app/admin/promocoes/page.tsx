@@ -439,11 +439,11 @@ export default function AdminPromocoesPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F7F7F7] text-gray-900 antialiased">
-      <main className="flex-1 py-8 px-4 md:px-8">
+      <main className="flex-1 py-3 px-3 md:px-8 lg:py-8">
         <div className="container mx-auto max-w-6xl">
           
           {/* Top Bar Navigation */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div className="flex flex-row items-center justify-between gap-2 sm:gap-4 mb-3 lg:mb-6">
             <Link href="/admin">
               <Button 
                 variant="outline" 
@@ -451,7 +451,8 @@ export default function AdminPromocoesPage() {
                 className="h-10 px-4 rounded-xl border-gray-200 bg-white hover:bg-gray-50 text-gray-700 font-bold gap-2 shadow-xs transition-all"
               >
                 <ArrowLeft className="h-4 w-4 text-gray-500" />
-                Painel do Administrador
+                <span className="sm:hidden">Painel</span>
+                <span className="hidden sm:inline">Painel do Administrador</span>
               </Button>
             </Link>
 
@@ -485,27 +486,27 @@ export default function AdminPromocoesPage() {
           </div>
 
           {/* iFood Marketing Hero Banner */}
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#1A1A1A] via-[#2A1D15] to-[#E3A008] p-6 md:p-8 text-white shadow-xl mb-8">
+          <div className="relative overflow-hidden rounded-xl lg:rounded-3xl bg-[#1F1B16] lg:bg-gradient-to-r from-[#1A1A1A] via-[#2A1D15] to-[#E3A008] p-3 md:p-8 text-white lg:shadow-xl mb-3 lg:mb-8">
             <div className="relative z-10 max-w-2xl">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-300 text-xs font-black tracking-wider uppercase mb-3">
+              <div className="hidden lg:inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-300 text-xs font-black tracking-wider uppercase mb-3">
                 <Flame className="h-3.5 w-3.5 text-amber-400" />
                 Portal de Campanhas & Banners
               </div>
-              <h1 className="text-3xl md:text-4xl font-black tracking-tight mb-2">
+              <h1 className="text-lg md:text-4xl font-black tracking-tight mb-0 lg:mb-2">
                 Central de Promoções
               </h1>
-              <p className="text-gray-300 text-sm md:text-base leading-relaxed">
+              <p className="hidden lg:block text-gray-300 text-sm md:text-base leading-relaxed">
                 Atraia clientes e aumente o ticket médio da sua loja com campanhas visuais, banners destacados na página inicial e preços especiais.
               </p>
 
               {/* Quick Metrics Bar */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-6 border-t border-white/10">
-                <div className="bg-white/5 backdrop-blur-xs p-3 rounded-2xl border border-white/10">
-                  <p className="text-gray-400 text-xs font-semibold">Campanhas</p>
-                  <p className="text-2xl font-black text-white mt-0.5">2</p>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 lg:gap-3 mt-2.5 pt-2.5 lg:mt-6 lg:pt-6 border-t border-white/10">
+                <div className="bg-white/5 backdrop-blur-xs p-2 lg:p-3 rounded-lg lg:rounded-2xl border border-white/10">
+                  <p className="text-gray-400 text-[11px] lg:text-xs font-semibold">Campanhas</p>
+                  <p className="text-lg lg:text-2xl font-black text-white mt-0.5">2</p>
                 </div>
-                <div className="bg-white/5 backdrop-blur-xs p-3 rounded-2xl border border-white/10">
-                  <p className="text-gray-400 text-xs font-semibold">Status Geral</p>
+                <div className="bg-white/5 backdrop-blur-xs p-2 lg:p-3 rounded-lg lg:rounded-2xl border border-white/10">
+                  <p className="text-gray-400 text-[11px] lg:text-xs font-semibold">Status Geral</p>
                   <div className="flex items-center gap-1.5 mt-1">
                     <span className={`h-2.5 w-2.5 rounded-full ${totalActivePromos > 0 ? "bg-emerald-400 animate-pulse" : "bg-gray-400"}`} />
                     <p className="text-sm font-black text-white">
@@ -513,15 +514,15 @@ export default function AdminPromocoesPage() {
                     </p>
                   </div>
                 </div>
-                <div className="bg-white/5 backdrop-blur-xs p-3 rounded-2xl border border-white/10">
-                  <p className="text-gray-400 text-xs font-semibold">Itens em Oferta</p>
-                  <p className="text-2xl font-black text-amber-300 mt-0.5">
+                <div className="bg-white/5 backdrop-blur-xs p-2 lg:p-3 rounded-lg lg:rounded-2xl border border-white/10">
+                  <p className="text-gray-400 text-[11px] lg:text-xs font-semibold">Itens em Oferta</p>
+                  <p className="text-lg lg:text-2xl font-black text-amber-300 mt-0.5">
                     {superPromo.isActive ? "Todas Batatas" : promoProducts.length}
                   </p>
                 </div>
-                <div className="bg-white/5 backdrop-blur-xs p-3 rounded-2xl border border-white/10" title="Sem dados suficientes">
-                  <p className="text-gray-400 text-xs font-semibold">Conversão Estimada</p>
-                  <p className="text-2xl font-black text-emerald-400 mt-0.5">—</p>
+                <div className="bg-white/5 backdrop-blur-xs p-2 lg:p-3 rounded-lg lg:rounded-2xl border border-white/10" title="Sem dados suficientes">
+                  <p className="text-gray-400 text-[11px] lg:text-xs font-semibold">Conversão Estimada</p>
+                  <p className="text-lg lg:text-2xl font-black text-emerald-400 mt-0.5">—</p>
                 </div>
               </div>
             </div>
@@ -533,13 +534,13 @@ export default function AdminPromocoesPage() {
           </div>
 
           {/* CAMPAIGN CARDS GRID */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-10">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 lg:gap-6 mb-3 lg:mb-10">
 
             {/* CARD 1: SUPER PROMOÇÃO */}
-            <div className="bg-white rounded-3xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow overflow-hidden flex flex-col justify-between">
+            <div className="bg-white rounded-xl lg:rounded-3xl border border-gray-100 lg:shadow-sm lg:hover:shadow-md transition-shadow overflow-hidden flex flex-col justify-between">
               <div>
                 {/* Banner Preview Area (Standard iFood High-Impact Banner) */}
-                <div className="relative aspect-[16/7] w-full bg-gradient-to-br from-amber-600 via-orange-600 to-amber-700 overflow-hidden">
+                <div className="relative aspect-[16/6] lg:aspect-[16/7] w-full bg-gradient-to-br from-amber-600 via-orange-600 to-amber-700 overflow-hidden">
                   {superPromoPreview ? (
                     <img 
                       src={superPromoPreview} 
@@ -561,7 +562,7 @@ export default function AdminPromocoesPage() {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent pointer-events-none" />
 
                   {/* Top Badges */}
-                  <div className="absolute top-4 left-4 right-4 flex items-center justify-between">
+                  <div className="absolute top-2.5 left-3 right-3 lg:top-4 lg:left-4 lg:right-4 flex items-center justify-between">
                     <span className="px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-black/60 text-white backdrop-blur-md border border-white/20 flex items-center gap-1.5">
                       <Zap className="h-3 w-3 text-amber-400" />
                       Super Promoção
@@ -577,10 +578,10 @@ export default function AdminPromocoesPage() {
                   </div>
 
                   {/* Bottom Preview Tag */}
-                  <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between text-white">
+                  <div className="absolute bottom-2 left-3 right-3 lg:bottom-3 lg:left-4 lg:right-4 flex items-end justify-between text-white">
                     <div>
                       <p className="text-xs font-semibold text-amber-200 uppercase tracking-wider">Preço Promocional Único</p>
-                      <p className="text-2xl font-black">R$ {superPromo.price.toFixed(2)}</p>
+                      <p className="text-lg lg:text-2xl font-black">R$ {superPromo.price.toFixed(2)}</p>
                     </div>
                     <span className="text-[11px] bg-white/20 backdrop-blur-md px-2.5 py-1 rounded-lg font-bold border border-white/10">
                       Todas as Batatas
@@ -589,8 +590,8 @@ export default function AdminPromocoesPage() {
                 </div>
 
                 {/* Card Content & Details */}
-                <div className="p-6">
-                  <div className="flex items-start justify-between gap-4 mb-3">
+                <div className="p-3 lg:p-6">
+                  <div className="flex items-start justify-between gap-3 lg:gap-4 mb-2 lg:mb-3">
                     <div>
                       <div className="flex items-center gap-2 mb-1">
                         <Badge className="bg-amber-100 text-amber-800 border-amber-200 hover:bg-amber-100 font-bold text-[10px]">
@@ -600,7 +601,7 @@ export default function AdminPromocoesPage() {
                           PREÇO FIXO
                         </Badge>
                       </div>
-                      <h2 className="text-xl font-black text-gray-900 tracking-tight">
+                      <h2 className="text-base lg:text-xl font-black text-gray-900 tracking-tight">
                         Super Promoção de Batatas
                       </h2>
                     </div>
@@ -619,21 +620,21 @@ export default function AdminPromocoesPage() {
                     </div>
                   </div>
 
-                  <p className="text-gray-500 text-xs md:text-sm leading-relaxed mb-4">
+                  <p className="text-gray-500 text-xs md:text-sm leading-relaxed mb-2.5 lg:mb-4">
                     Aplica o preço promocional de <strong>R$ {superPromo.price.toFixed(2)}</strong> a <strong>todas as batatas recheadas</strong> da loja simultaneamente, sem necessidade de selecionar produtos individuais.
                   </p>
 
                   {/* Validity Chips */}
-                  <div className="flex flex-wrap gap-2 pt-2 border-t border-gray-100">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-gray-100 text-gray-700 text-xs font-bold">
+                  <div className="flex flex-wrap gap-1.5 lg:gap-2 pt-2 border-t border-gray-100">
+                    <span className="inline-flex items-center gap-1.5 px-2 lg:px-3 py-1 rounded-lg lg:rounded-xl bg-gray-100 text-gray-700 text-[11px] lg:text-xs font-bold">
                       <ShoppingBag className="h-3.5 w-3.5 text-gray-500" />
                       Batatas Recheadas
                     </span>
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-gray-100 text-gray-700 text-xs font-bold">
+                    <span className="inline-flex items-center gap-1.5 px-2 lg:px-3 py-1 rounded-lg lg:rounded-xl bg-gray-100 text-gray-700 text-[11px] lg:text-xs font-bold">
                       <Tag className="h-3.5 w-3.5 text-amber-600" />
                       R$ {superPromo.price.toFixed(2)} / unidade
                     </span>
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-gray-100 text-gray-700 text-xs font-bold">
+                    <span className="inline-flex items-center gap-1.5 px-2 lg:px-3 py-1 rounded-lg lg:rounded-xl bg-gray-100 text-gray-700 text-[11px] lg:text-xs font-bold">
                       <ImageIcon className="h-3.5 w-3.5 text-blue-500" />
                       {superPromoPreview ? "Com Banner Ativo" : "Sem Imagem"}
                     </span>
@@ -642,10 +643,10 @@ export default function AdminPromocoesPage() {
               </div>
 
               {/* Card Footer Actions */}
-              <div className="p-6 pt-0 border-t border-gray-100 mt-2 flex gap-3">
+              <div className="p-3 pt-0 lg:p-6 lg:pt-0 border-t border-gray-100 mt-2 flex gap-3">
                 <Button 
                   onClick={() => setIsSuperPromoModalOpen(true)}
-                  className="flex-1 h-11 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-2xl gap-2 shadow-xs"
+                  className="flex-1 h-10 lg:h-11 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl lg:rounded-2xl gap-2 shadow-xs"
                 >
                   <Sliders className="h-4 w-4" />
                   Configurar Campanha & Banner
@@ -654,10 +655,10 @@ export default function AdminPromocoesPage() {
             </div>
 
             {/* CARD 2: PROMOÇÃO DE ITENS ESPECÍFICOS */}
-            <div className="bg-white rounded-3xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow overflow-hidden flex flex-col justify-between">
+            <div className="bg-white rounded-xl lg:rounded-3xl border border-gray-100 lg:shadow-sm lg:hover:shadow-md transition-shadow overflow-hidden flex flex-col justify-between">
               <div>
                 {/* Banner Preview Area */}
-                <div className="relative aspect-[16/7] w-full bg-gradient-to-br from-blue-600 via-indigo-600 to-blue-700 overflow-hidden">
+                <div className="relative aspect-[16/6] lg:aspect-[16/7] w-full bg-gradient-to-br from-blue-600 via-indigo-600 to-blue-700 overflow-hidden">
                   {itemPromoPreview ? (
                     <img 
                       src={itemPromoPreview} 
@@ -679,7 +680,7 @@ export default function AdminPromocoesPage() {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent pointer-events-none" />
 
                   {/* Top Badges */}
-                  <div className="absolute top-4 left-4 right-4 flex items-center justify-between">
+                  <div className="absolute top-2.5 left-3 right-3 lg:top-4 lg:left-4 lg:right-4 flex items-center justify-between">
                     <span className="px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-black/60 text-white backdrop-blur-md border border-white/20 flex items-center gap-1.5">
                       <Tag className="h-3 w-3 text-blue-400" />
                       Ofertas Selecionadas
@@ -695,10 +696,10 @@ export default function AdminPromocoesPage() {
                   </div>
 
                   {/* Bottom Preview Tag */}
-                  <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between text-white">
+                  <div className="absolute bottom-2 left-3 right-3 lg:bottom-3 lg:left-4 lg:right-4 flex items-end justify-between text-white">
                     <div>
                       <p className="text-xs font-semibold text-blue-200 uppercase tracking-wider">Produtos Participantes</p>
-                      <p className="text-2xl font-black">{promoProducts.length} itens com desconto</p>
+                      <p className="text-lg lg:text-2xl font-black">{promoProducts.length} itens com desconto</p>
                     </div>
                     <span className="text-[11px] bg-white/20 backdrop-blur-md px-2.5 py-1 rounded-lg font-bold border border-white/10">
                       Descontos Individuais
@@ -707,8 +708,8 @@ export default function AdminPromocoesPage() {
                 </div>
 
                 {/* Card Content & Details */}
-                <div className="p-6">
-                  <div className="flex items-start justify-between gap-4 mb-3">
+                <div className="p-3 lg:p-6">
+                  <div className="flex items-start justify-between gap-3 lg:gap-4 mb-2 lg:mb-3">
                     <div>
                       <div className="flex items-center gap-2 mb-1">
                         <Badge className="bg-blue-100 text-blue-800 border-blue-200 hover:bg-blue-100 font-bold text-[10px]">
@@ -718,7 +719,7 @@ export default function AdminPromocoesPage() {
                           PRATOS SELECIONADOS
                         </Badge>
                       </div>
-                      <h2 className="text-xl font-black text-gray-900 tracking-tight">
+                      <h2 className="text-base lg:text-xl font-black text-gray-900 tracking-tight">
                         Promoção de Itens Específicos
                       </h2>
                     </div>
@@ -737,17 +738,17 @@ export default function AdminPromocoesPage() {
                     </div>
                   </div>
 
-                  <p className="text-gray-500 text-xs md:text-sm leading-relaxed mb-4">
+                  <p className="text-gray-500 text-xs md:text-sm leading-relaxed mb-2.5 lg:mb-4">
                     Escolha produtos do cardápio e atribua valores promocionais específicos para cada um. Ideal para ofertas de pratos favoritos e macarrões.
                   </p>
 
                   {/* Validity Chips */}
-                  <div className="flex flex-wrap gap-2 pt-2 border-t border-gray-100">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-gray-100 text-gray-700 text-xs font-bold">
+                  <div className="flex flex-wrap gap-1.5 lg:gap-2 pt-2 border-t border-gray-100">
+                    <span className="inline-flex items-center gap-1.5 px-2 lg:px-3 py-1 rounded-lg lg:rounded-xl bg-gray-100 text-gray-700 text-[11px] lg:text-xs font-bold">
                       <Percent className="h-3.5 w-3.5 text-blue-600" />
                       {promoProducts.length} Pratos Configurados
                     </span>
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-gray-100 text-gray-700 text-xs font-bold">
+                    <span className="inline-flex items-center gap-1.5 px-2 lg:px-3 py-1 rounded-lg lg:rounded-xl bg-gray-100 text-gray-700 text-[11px] lg:text-xs font-bold">
                       <ImageIcon className="h-3.5 w-3.5 text-indigo-500" />
                       {itemPromoPreview ? "Com Banner Ativo" : "Sem Imagem"}
                     </span>
@@ -756,10 +757,10 @@ export default function AdminPromocoesPage() {
               </div>
 
               {/* Card Footer Actions */}
-              <div className="p-6 pt-0 border-t border-gray-100 mt-2 flex gap-3">
+              <div className="p-3 pt-0 lg:p-6 lg:pt-0 border-t border-gray-100 mt-2 flex gap-3">
                 <Button 
                   onClick={() => setIsItemPromoModalOpen(true)}
-                  className="flex-1 h-11 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl gap-2 shadow-xs"
+                  className="flex-1 h-10 lg:h-11 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl lg:rounded-2xl gap-2 shadow-xs"
                 >
                   <Sliders className="h-4 w-4" />
                   Gerenciar Produtos & Banner
@@ -770,13 +771,13 @@ export default function AdminPromocoesPage() {
           </div>
 
           {/* Quick Info Box in iFood Partner Style */}
-          <div className="bg-amber-50/70 border border-amber-200/80 rounded-3xl p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div className="bg-amber-50/70 border border-amber-200/80 rounded-xl lg:rounded-3xl p-3 lg:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-2.5 lg:gap-4">
             <div className="flex items-start gap-4">
-              <div className="h-12 w-12 rounded-2xl bg-amber-500 flex items-center justify-center text-white shrink-0 shadow-sm">
+              <div className="hidden lg:flex h-12 w-12 rounded-2xl bg-amber-500 flex items-center justify-center text-white shrink-0 shadow-sm">
                 <Sparkles className="h-6 w-6" />
               </div>
               <div>
-                <h3 className="font-black text-amber-950 text-base">Como as promoções aparecem no site e app?</h3>
+                <h3 className="font-black text-amber-950 text-sm lg:text-base">Como as promoções aparecem no site e app?</h3>
                 <p className="text-amber-800/80 text-xs md:text-sm mt-0.5 leading-relaxed">
                   Quando ativadas, as campanhas exibem o banner correspondente na página inicial e atualizam as etiquetas de preço com o valor promocional e o preço original riscado.
                 </p>
@@ -804,14 +805,14 @@ export default function AdminPromocoesPage() {
           MODAL 1: CONFIGURAÇÃO DA SUPER PROMOÇÃO (iFood Portal Standard)
       ─────────────────────────────────────────────────────────────── */}
       <Dialog open={isSuperPromoModalOpen} onOpenChange={setIsSuperPromoModalOpen}>
-        <DialogContent className="sm:max-w-xl p-0 overflow-hidden rounded-3xl border-0 shadow-2xl bg-white">
-          <DialogHeader className="p-6 bg-gradient-to-r from-amber-50 via-orange-50 to-amber-100/50 border-b border-amber-100">
+        <DialogContent className="sm:max-w-xl p-0 overflow-hidden rounded-xl lg:rounded-3xl border-0 shadow-2xl bg-white">
+          <DialogHeader className="p-4 lg:p-6 bg-gradient-to-r from-amber-50 via-orange-50 to-amber-100/50 border-b border-amber-100">
             <div className="flex items-center gap-3">
               <div className="h-10 w-10 bg-amber-500 rounded-xl flex items-center justify-center text-white shadow-xs">
                 <Zap className="h-5 w-5" />
               </div>
               <div>
-                <DialogTitle className="text-xl font-black text-gray-900">
+                <DialogTitle className="text-lg lg:text-xl font-black text-gray-900">
                   Configurar Super Promoção
                 </DialogTitle>
                 <DialogDescription className="text-xs text-gray-500 mt-0.5">
@@ -821,10 +822,10 @@ export default function AdminPromocoesPage() {
             </div>
           </DialogHeader>
 
-          <div className="p-6 space-y-6 max-h-[75vh] overflow-y-auto">
+          <div className="p-4 space-y-4 lg:p-6 lg:space-y-6 max-h-[75vh] overflow-y-auto">
             
             {/* Status Switch */}
-            <div className="flex items-center justify-between p-4 bg-gray-50 rounded-2xl border border-gray-100">
+            <div className="flex items-center justify-between p-3 lg:p-4 bg-gray-50 rounded-xl lg:rounded-2xl border border-gray-100">
               <div>
                 <p className="font-black text-sm text-gray-900">Status da Campanha</p>
                 <p className="text-xs text-gray-500">Ativa ou pausa a promoção na loja</p>
@@ -1011,14 +1012,14 @@ export default function AdminPromocoesPage() {
           MODAL 2: CONFIGURAÇÃO DA PROMOÇÃO DE ITENS (iFood Portal Standard)
       ─────────────────────────────────────────────────────────────── */}
       <Dialog open={isItemPromoModalOpen} onOpenChange={setIsItemPromoModalOpen}>
-        <DialogContent className="sm:max-w-2xl p-0 overflow-hidden rounded-3xl border-0 shadow-2xl bg-white">
-          <DialogHeader className="p-6 bg-gradient-to-r from-blue-50 via-indigo-50 to-blue-100/50 border-b border-blue-100">
+        <DialogContent className="sm:max-w-2xl p-0 overflow-hidden rounded-xl lg:rounded-3xl border-0 shadow-2xl bg-white">
+          <DialogHeader className="p-4 lg:p-6 bg-gradient-to-r from-blue-50 via-indigo-50 to-blue-100/50 border-b border-blue-100">
             <div className="flex items-center gap-3">
               <div className="h-10 w-10 bg-blue-600 rounded-xl flex items-center justify-center text-white shadow-xs">
                 <Tag className="h-5 w-5" />
               </div>
               <div>
-                <DialogTitle className="text-xl font-black text-gray-900">
+                <DialogTitle className="text-lg lg:text-xl font-black text-gray-900">
                   Gerenciar Ofertas em Pratos Selecionados
                 </DialogTitle>
                 <DialogDescription className="text-xs text-gray-500 mt-0.5">
@@ -1028,10 +1029,10 @@ export default function AdminPromocoesPage() {
             </div>
           </DialogHeader>
 
-          <div className="p-6 space-y-6 max-h-[75vh] overflow-y-auto">
+          <div className="p-4 space-y-4 lg:p-6 lg:space-y-6 max-h-[75vh] overflow-y-auto">
             
             {/* Status Switch */}
-            <div className="flex items-center justify-between p-4 bg-gray-50 rounded-2xl border border-gray-100">
+            <div className="flex items-center justify-between p-3 lg:p-4 bg-gray-50 rounded-xl lg:rounded-2xl border border-gray-100">
               <div>
                 <p className="font-black text-sm text-gray-900">Status da Promoção de Itens</p>
                 <p className="text-xs text-gray-500">Ativa ou pausa o desconto dos itens selecionados</p>

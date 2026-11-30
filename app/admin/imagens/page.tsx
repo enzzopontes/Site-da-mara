@@ -452,23 +452,23 @@ export default function AdminImagensPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F9FA] text-[#1A1A1A]">
-      <main className="flex-1 py-8 px-4 md:px-8">
+      <main className="flex-1 py-3 px-3 md:px-8 lg:py-8">
         <div className="container mx-auto max-w-7xl">
           {/* Header Bar */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 md:gap-4 mb-3 lg:mb-8">
             <div>
               <Link href="/admin">
-                <Button variant="ghost" size="sm" className="mb-2 text-stone-600 hover:text-stone-900 hover:bg-stone-200/60 font-semibold gap-2 -ml-2">
+                <Button variant="ghost" size="sm" className="mb-1 lg:mb-2 text-stone-600 hover:text-stone-900 hover:bg-stone-200/60 font-semibold gap-2 -ml-2">
                   <ArrowLeft className="h-4 w-4" /> Voltar ao Painel
                 </Button>
               </Link>
               <div className="flex items-center gap-3">
-                <div className="h-12 w-12 bg-gradient-to-tr from-[#C1440E] to-[#E3A008] rounded-2xl flex items-center justify-center shadow-md shadow-amber-500/10">
+                <div className="hidden lg:flex h-12 w-12 bg-gradient-to-tr from-[#C1440E] to-[#E3A008] rounded-2xl items-center justify-center shadow-md shadow-amber-500/10">
                   <ImageIcon className="h-6 w-6 text-white" />
                 </div>
                 <div>
-                  <h1 className="text-2xl md:text-3xl font-extrabold text-[#1A1A1A] tracking-tight">Galeria de Mídia</h1>
-                  <p className="text-stone-500 text-xs md:text-sm">Biblioteca centralizada de assets, fotos de cardápio e banners</p>
+                  <h1 className="text-lg md:text-3xl font-extrabold text-[#1A1A1A] tracking-tight">Galeria de Mídia</h1>
+                  <p className="hidden lg:block text-stone-500 text-xs md:text-sm">Biblioteca centralizada de assets, fotos de cardápio e banners</p>
                 </div>
               </div>
             </div>
@@ -503,8 +503,8 @@ export default function AdminImagensPage() {
           </div>
 
           {/* Upload Zone (iFood Media Standard) */}
-          <div className="bg-white border border-stone-200/80 rounded-2xl p-6 md:p-8 shadow-sm mb-8">
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-stone-100">
+          <div className="bg-white border border-stone-200/80 rounded-xl lg:rounded-2xl p-3 md:p-8 lg:shadow-sm mb-3 lg:mb-8">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 lg:gap-4 pb-3 lg:pb-6 border-b border-stone-100">
               <div>
                 <h2 className="text-base font-bold text-stone-900 flex items-center gap-2">
                   <UploadCloud className="h-5 w-5 text-[#E3A008]" /> Enviar nova imagem
@@ -541,7 +541,7 @@ export default function AdminImagensPage() {
                 if (!isUploadBusy) fileInputRef.current?.click()
               }}
               aria-disabled={isUploadBusy}
-              className={`mt-6 border-2 border-dashed rounded-2xl p-8 md:p-10 text-center transition-all ${
+              className={`mt-3 lg:mt-6 border-2 border-dashed rounded-xl lg:rounded-2xl p-4 md:p-10 text-center transition-all ${
                 isUploadBusy
                   ? "cursor-not-allowed opacity-60 border-stone-200 bg-stone-50/50"
                   : isDragging
@@ -559,11 +559,11 @@ export default function AdminImagensPage() {
                 disabled={isUploadBusy}
               />
 
-              <div className="flex flex-col items-center justify-center gap-3">
-                <div className={`h-14 w-14 rounded-2xl flex items-center justify-center transition-colors ${
+              <div className="flex flex-col items-center justify-center gap-2 lg:gap-3">
+                <div className={`h-10 w-10 lg:h-14 lg:w-14 rounded-xl lg:rounded-2xl flex items-center justify-center transition-colors ${
                   isDragging ? "bg-amber-100 text-amber-800" : "bg-white text-stone-400 shadow-sm"
                 }`}>
-                  <UploadCloud className="h-7 w-7" />
+                  <UploadCloud className="h-5 w-5 lg:h-7 lg:w-7" />
                 </div>
 
                 <div>
@@ -600,9 +600,9 @@ export default function AdminImagensPage() {
           </div>
 
           {/* Library Section */}
-          <div className="space-y-4">
+          <div className="space-y-3 lg:space-y-4">
             {/* Filter Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-stone-200/80 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-4 bg-white p-2 lg:p-4 rounded-xl lg:rounded-2xl border border-stone-200/80 lg:shadow-sm">
               {/* Category Pills */}
               <div className="flex flex-wrap items-center gap-1.5">
                 {CATEGORIES.map(cat => (
@@ -631,14 +631,14 @@ export default function AdminImagensPage() {
 
             {/* Gallery Grid */}
             {loadingImages ? (
-              <div className="bg-white rounded-2xl border border-stone-200/80 p-16 text-center shadow-sm">
+              <div className="bg-white rounded-xl lg:rounded-2xl border border-stone-200/80 p-6 lg:p-16 text-center lg:shadow-sm">
                 <div className="animate-spin rounded-full h-10 w-10 border-4 border-amber-200 border-t-amber-500 mx-auto mb-3" />
                 <p className="text-stone-600 text-xs font-semibold">Carregando galeria de imagens...</p>
               </div>
             ) : filteredImages.length === 0 ? (
-              <div className="bg-white rounded-2xl border border-stone-200/80 p-16 text-center shadow-sm">
-                <div className="h-16 w-16 bg-stone-100 text-stone-400 rounded-full flex items-center justify-center mx-auto mb-3">
-                  <ImageIcon className="h-8 w-8" />
+              <div className="bg-white rounded-xl lg:rounded-2xl border border-stone-200/80 p-6 lg:p-16 text-center lg:shadow-sm">
+                <div className="h-10 w-10 lg:h-16 lg:w-16 bg-stone-100 text-stone-400 rounded-full flex items-center justify-center mx-auto mb-3">
+                  <ImageIcon className="h-5 w-5 lg:h-8 lg:w-8" />
                 </div>
                 <h3 className="text-sm font-bold text-stone-800">Nenhuma imagem encontrada</h3>
                 <p className="text-xs text-stone-500 mt-1">
@@ -646,7 +646,7 @@ export default function AdminImagensPage() {
                 </p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
+              <div className="grid grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-2 lg:gap-4">
                 {filteredImages.map(image => {
                   const isCopied = copiedId === image.id
                   const dim = dimensions[image.id]
@@ -657,7 +657,7 @@ export default function AdminImagensPage() {
                   return (
                     <div
                       key={image.id}
-                      className="group bg-white rounded-2xl border border-stone-200/80 hover:border-amber-400 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col"
+                      className="group bg-white rounded-xl lg:rounded-2xl border border-stone-200/80 hover:border-amber-400 lg:shadow-sm lg:hover:shadow-md transition-all overflow-hidden flex flex-col"
                     >
                       {/* Thumbnail Container */}
                       <div className="relative aspect-square w-full bg-stone-100 overflow-hidden">
@@ -683,7 +683,7 @@ export default function AdminImagensPage() {
                       </div>
 
                       {/* Card Info & Actions */}
-                      <div className="p-3.5 flex flex-col flex-1 justify-between gap-3">
+                      <div className="p-2 lg:p-3.5 flex flex-col flex-1 justify-between gap-2 lg:gap-3">
                         <div className="space-y-2">
                           <div>
                             <p className="text-xs font-bold text-stone-900 truncate" title={image.name}>
@@ -732,6 +732,7 @@ export default function AdminImagensPage() {
                             variant="outline"
                             size="sm"
                             onClick={() => handleCopyUrl(image)}
+                            aria-label={isCopied ? "URL copiada" : "Copiar URL"}
                             className={`min-w-0 flex-1 text-xs font-semibold h-10 sm:h-8 rounded-lg gap-1.5 transition-colors ${
                               isCopied
                                 ? "bg-emerald-50 text-emerald-700 border-emerald-300 hover:bg-emerald-100"
@@ -741,12 +742,12 @@ export default function AdminImagensPage() {
                             {isCopied ? (
                               <>
                                 <Check className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-                                <span className="truncate">Copiado!</span>
+                                <span className="truncate hidden sm:inline">Copiado!</span>
                               </>
                             ) : (
                               <>
                                 <Copy className="h-3.5 w-3.5 text-stone-500 shrink-0" />
-                                <span className="truncate">Copiar URL</span>
+                                <span className="truncate hidden sm:inline">Copiar URL</span>
                               </>
                             )}
                           </Button>
@@ -799,7 +800,7 @@ export default function AdminImagensPage() {
           onEscapeKeyDown={(e) => {
             if (isDeleting) e.preventDefault()
           }}
-          className="bg-white rounded-3xl sm:max-w-md w-full p-6 shadow-2xl border border-stone-100 flex flex-col gap-4"
+          className="bg-white rounded-xl lg:rounded-3xl sm:max-w-md w-full p-4 lg:p-6 shadow-2xl border border-stone-100 flex flex-col gap-4"
         >
           <DialogHeader className="text-left">
             <div className="flex items-start gap-3">
@@ -882,7 +883,7 @@ export default function AdminImagensPage() {
           onEscapeKeyDown={(e) => {
             if (isConvertingWebp) e.preventDefault()
           }}
-          className="bg-white rounded-3xl sm:max-w-md w-full p-6 shadow-2xl border border-stone-100 flex flex-col gap-4"
+          className="bg-white rounded-xl lg:rounded-3xl sm:max-w-md w-full p-4 lg:p-6 shadow-2xl border border-stone-100 flex flex-col gap-4"
         >
           <DialogHeader className="text-left">
             <div className="flex items-start gap-3">
