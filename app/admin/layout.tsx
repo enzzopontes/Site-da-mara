@@ -664,12 +664,13 @@ function AdminLayoutContent({
                   variant="outline"
                   size="sm"
                   aria-label="Ir para a loja"
-                  className="flex items-center gap-2 h-9 px-2.5 sm:px-3.5 rounded-xl border-[#E3A008]/40 bg-[#FEF8EC] text-[#8A6100] hover:bg-[#E3A008] hover:text-white font-bold text-xs shadow-2xs transition-all"
+                  className="flex items-center gap-2 h-11 px-3.5 sm:px-5 rounded-xl border-2 border-[#E3A008]/60 bg-[#FEF8EC] text-[#8A6100] hover:bg-[#E3A008] hover:text-white font-extrabold text-sm shadow-2xs transition-all"
                   title="Voltar para a página inicial da loja"
                 >
-                  <Store className="h-4 w-4" />
-                  <span className="hidden xs:inline">Ir para a Loja</span>
-                  <ExternalLink className="hidden sm:block h-3 w-3 opacity-70" />
+                  <Store className="h-5 w-5" />
+                  <span className="sm:hidden">Loja</span>
+                  <span className="hidden sm:inline">Ir para a Loja</span>
+                  <ExternalLink className="hidden sm:block h-3.5 w-3.5 opacity-70" />
                 </Button>
               </Link>
 
