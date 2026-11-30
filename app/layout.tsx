@@ -1,5 +1,5 @@
 import type React from "react"
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import { headers } from "next/headers"
 import { Geist } from "next/font/google"
 import { ThemedAlertHost } from "@/components/notifications/themed-alert-host"
@@ -16,6 +16,13 @@ import { MetaPixel } from "@/components/meta-pixel"
 import "./globals.css"
 
 const geist = Geist({ subsets: ["latin"] })
+
+// viewportFit cover: libera env(safe-area-inset-*) no iOS (barra inferior do admin)
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+}
 
 export const metadata: Metadata = {
   title: "batata top - Batatas Recheadas Delivery",
