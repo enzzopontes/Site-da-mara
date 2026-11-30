@@ -136,6 +136,7 @@ export default function MeusDadosPage() {
         .upsert(
           {
             id: user.id,
+            ...(user.email && { email: user.email }),
             full_name: trimmedName,
             phone: phoneDigits || null,
             cpf: cpfDigits || null,

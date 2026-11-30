@@ -867,7 +867,7 @@ export default function CheckoutPage() {
     savedProfilePhoneRef.current = phoneToSave
     const sb = getSupabaseBrowserClient()
     sb.from("profiles")
-      .upsert({ id: user.id, phone: phoneToSave }, { onConflict: "id" })
+      .upsert({ id: user.id, ...(user.email && { email: user.email }), phone: phoneToSave }, { onConflict: "id" })
       .then(
         ({ error }: any) => {
           if (error) console.warn("[Checkout] Falha ao atualizar telefone em profiles:", error)
