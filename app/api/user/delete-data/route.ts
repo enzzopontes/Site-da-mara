@@ -12,7 +12,6 @@ import {
   ANONYMIZED_ORDER_FIELDS,
   REAUTH_REQUIRED_CODE,
   REAUTH_REQUIRED_MESSAGE,
-  hasPasswordLogin,
   isRecentSession,
   stripMetaCtx,
 } from "@/lib/account-deletion"
@@ -180,10 +179,11 @@ export async function POST(req: NextRequest) {
 
     const body = await req.json().catch(() => ({}))
 
-    // Reautenticação: senha (contas e-mail+senha) ou login recente (contas só OAuth).
-    if (hasPasswordLogin(user)) {
-      const password = typeof body.password === "string" ? body.password : ""
-      if (!password || password.length > 256 || !(await verifyPassword(String(user.email || ""), password, user.id))) {
+    // Reautenticação: senha opcional (se informada, deve estar correta); sem senha,
+    // exige sessão recente (login por código OTP, Google etc.).
+    const password = typeof body.password === "string" ? body.password : ""
+    if (password) {
+      if (password.length > 256 || !(await verifyPassword(String(user.email || ""), password, user.id))) {
         return reauthRequiredResponse(corsHeaders)
       }
     } else {
