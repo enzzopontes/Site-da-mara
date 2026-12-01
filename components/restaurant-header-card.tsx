@@ -547,7 +547,7 @@ export function RestaurantHeaderCard({
                   <button
                     type="button"
                     onClick={fetchPublicReviews}
-                    className="mt-3 px-4 py-2 bg-[#E3A008] hover:opacity-95 text-white font-bold text-xs rounded-xl transition-colors"
+                    className="mt-3 px-4 py-2 bg-[#E3A008] hover:opacity-95 text-[#1F1B16] font-bold text-xs rounded-xl transition-colors"
                   >
                     Tentar novamente
                   </button>

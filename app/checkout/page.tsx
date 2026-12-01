@@ -1314,7 +1314,7 @@ export default function CheckoutPage() {
             Que tal adicionar algumas deliciosas batatas recheadas para começar?
           </p>
           <Link href="/cardapio">
-            <button className="bg-[#E3A008] hover:bg-[#B5860A] active:scale-[0.98] text-white font-bold text-[15px] px-6 py-3 rounded-lg shadow-sm transition-all cursor-pointer">
+            <button className="bg-[#E3A008] hover:bg-[#B5860A] active:scale-[0.98] text-[#1F1B16] font-bold text-[15px] px-6 py-3 rounded-lg shadow-sm transition-all cursor-pointer">
               Ver Cardápio
             </button>
           </Link>

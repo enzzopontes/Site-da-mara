@@ -733,7 +733,7 @@ export default function PedidosPage() {
               <button
                 type="button"
                 onClick={() => user?.id && fetchOrders(user.id)}
-                className="bg-[#E3A008] hover:bg-[#B5860A] text-white font-extrabold px-8 py-3.5 rounded-xl transition-all shadow-md active:scale-95"
+                className="bg-[#E3A008] hover:bg-[#B5860A] text-[#1F1B16] font-extrabold px-8 py-3.5 rounded-xl transition-all shadow-md active:scale-95"
               >
                 Tentar novamente
               </button>
@@ -756,7 +756,7 @@ export default function PedidosPage() {
                 <button
                   type="button"
                   onClick={() => router.push("/cardapio")}
-                  className="w-full sm:w-auto bg-[#E3A008] hover:bg-[#B5860A] text-white font-extrabold px-8 py-3.5 rounded-xl transition-all shadow-md active:scale-95"
+                  className="w-full sm:w-auto bg-[#E3A008] hover:bg-[#B5860A] text-[#1F1B16] font-extrabold px-8 py-3.5 rounded-xl transition-all shadow-md active:scale-95"
                 >
                   Fazer pedido
                 </button>

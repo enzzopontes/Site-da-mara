@@ -798,7 +798,7 @@ export function CategoryIconBankPicker({
                     {isSelected && (
                       <span
                         aria-hidden="true"
-                        className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#E3A008] text-white shadow-sm"
+                        className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#E3A008] text-[#1F1B16] shadow-sm"
                       >
                         <Check className="h-3 w-3 stroke-[3]" />
                       </span>

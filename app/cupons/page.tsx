@@ -231,7 +231,7 @@ function CuponsContent() {
               <button
                 type="button"
                 onClick={reload}
-                className="bg-[#E3A008] hover:opacity-90 active:scale-95 text-white text-sm font-black px-6 py-2.5 rounded-xl transition-all cursor-pointer"
+                className="bg-[#E3A008] hover:opacity-90 active:scale-95 text-[#1F1B16] text-sm font-black px-6 py-2.5 rounded-xl transition-all cursor-pointer"
               >
                 Tentar novamente
               </button>
@@ -249,7 +249,7 @@ function CuponsContent() {
               <button
                 type="button"
                 onClick={() => router.push("/cardapio")}
-                className="bg-[#E3A008] hover:opacity-90 active:scale-95 text-white text-sm font-black px-6 py-2.5 rounded-xl transition-all cursor-pointer"
+                className="bg-[#E3A008] hover:opacity-90 active:scale-95 text-[#1F1B16] text-sm font-black px-6 py-2.5 rounded-xl transition-all cursor-pointer"
               >
                 Explorar cardápio
               </button>

@@ -401,7 +401,7 @@ export default function NotificacoesPage() {
                 </p>
                 <Link
                   href="/login?returnUrl=/notificacoes"
-                  className="mt-5 inline-flex items-center justify-center px-7 py-2.5 rounded-xl bg-[#E3A008] hover:bg-[#B5860A] active:scale-[0.98] text-white text-sm font-bold shadow-xs transition-all"
+                  className="mt-5 inline-flex items-center justify-center px-7 py-2.5 rounded-xl bg-[#E3A008] hover:bg-[#B5860A] active:scale-[0.98] text-[#1F1B16] text-sm font-bold shadow-xs transition-all"
                 >
                   Entrar
                 </Link>
@@ -413,7 +413,7 @@ export default function NotificacoesPage() {
                 <button
                   type="button"
                   onClick={() => void loadNotifications()}
-                  className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#E3A008] hover:bg-[#B5860A] active:scale-[0.98] text-white text-sm font-semibold transition-all cursor-pointer"
+                  className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#E3A008] hover:bg-[#B5860A] active:scale-[0.98] text-[#1F1B16] text-sm font-semibold transition-all cursor-pointer"
                 >
                   <RefreshCw className="w-4 h-4" />
                   Tentar novamente

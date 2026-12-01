@@ -572,7 +572,7 @@ export function CardWizardModal({
             type="button"
             onClick={isLastStep ? handleSave : handleNext}
             disabled={savingCard || validatingCard}
-            className="flex-1 py-3 px-5 rounded-xl bg-[#E3A008] hover:bg-[#c98d07] active:bg-[#b07b06] text-white text-sm font-bold shadow-md shadow-[#E3A008]/20 flex items-center justify-center gap-2 active:scale-[0.99] transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+            className="flex-1 py-3 px-5 rounded-xl bg-[#E3A008] hover:bg-[#c98d07] active:bg-[#b07b06] text-[#1F1B16] text-sm font-bold shadow-md shadow-[#E3A008]/20 flex items-center justify-center gap-2 active:scale-[0.99] transition-all disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {savingCard || validatingCard ? (
               <>

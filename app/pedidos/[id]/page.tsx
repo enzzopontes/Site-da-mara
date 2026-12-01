@@ -80,7 +80,7 @@ function MinimalHeader({
       <div className="container mx-auto px-4 max-w-2xl h-14 flex items-center justify-between">
         <button
           onClick={onBack}
-          className="p-2 -ml-2 rounded-full hover:bg-gray-100 active:scale-95 transition-all text-[#1F1B16]"
+          className="p-2 -ml-2 min-h-11 min-w-11 flex items-center justify-center rounded-full hover:bg-gray-100 active:scale-95 transition-all text-[#1F1B16]"
           aria-label="Voltar"
         >
           <ChevronLeft className="w-6 h-6" />
@@ -174,7 +174,7 @@ function ProgressBar({
                 {isActive ? (
                   <PulsingRadarDot color="#E3A008" />
                 ) : done ? (
-                  <div className="w-3.5 h-3.5 rounded-full bg-[#E3A008] text-white flex items-center justify-center">
+                  <div className="w-3.5 h-3.5 rounded-full bg-[#E3A008] text-[#1F1B16] flex items-center justify-center">
                     <Check className="w-[9px] h-[9px] stroke-[3]" />
                   </div>
                 ) : (
@@ -488,7 +488,7 @@ export default function DetalhesPedidoPage() {
           </p>
           <button
             onClick={() => loadOrder(false)}
-            className="px-6 py-3 bg-[#E3A008] text-white font-extrabold text-sm rounded-xl shadow-md"
+            className="px-6 py-3 bg-[#E3A008] text-[#1F1B16] font-extrabold text-sm rounded-xl shadow-md"
           >
             Tentar novamente
           </button>
@@ -512,7 +512,7 @@ export default function DetalhesPedidoPage() {
           </p>
           <button
             onClick={() => router.push("/pedidos")}
-            className="px-6 py-3 bg-[#E3A008] text-white font-extrabold text-sm rounded-xl shadow-md"
+            className="px-6 py-3 bg-[#E3A008] text-[#1F1B16] font-extrabold text-sm rounded-xl shadow-md"
           >
             Voltar para Pedidos
           </button>
@@ -574,7 +574,7 @@ export default function DetalhesPedidoPage() {
       return {
         title: "Pagamento em revisão",
         badgeBg: "bg-[#FEF3C7]",
-        badgeColor: "text-[#D97706]",
+        badgeColor: "text-[#B45309]",
         icon: <AlertCircle className="w-6 h-6" />,
       }
     }
@@ -583,7 +583,7 @@ export default function DetalhesPedidoPage() {
         return {
           title: "Aguardando pagamento",
           badgeBg: "bg-[#FEF3C7]",
-          badgeColor: "text-[#D97706]",
+          badgeColor: "text-[#B45309]",
           icon: <Clock className="w-6 h-6" />,
         }
       case "pending":
@@ -591,7 +591,7 @@ export default function DetalhesPedidoPage() {
         return {
           title: "Pedido confirmado",
           badgeBg: "bg-[#FEF3C7]",
-          badgeColor: "text-[#D97706]",
+          badgeColor: "text-[#B45309]",
           icon: <ShieldCheck className="w-6 h-6" />,
         }
       case "preparing":
@@ -634,7 +634,7 @@ export default function DetalhesPedidoPage() {
         return {
           title: "Pedido confirmado",
           badgeBg: "bg-[#FEF3C7]",
-          badgeColor: "text-[#D97706]",
+          badgeColor: "text-[#B45309]",
           icon: <ShieldCheck className="w-6 h-6" />,
         }
     }
@@ -1023,7 +1023,7 @@ export default function DetalhesPedidoPage() {
               <button
                 type="button"
                 onClick={handleReorder}
-                className="w-full h-12 rounded-2xl bg-[#E3A008] hover:bg-[#B5860A] text-white active:scale-98 text-xs font-extrabold transition-all flex items-center justify-center gap-2 shadow-md shadow-amber-500/20"
+                className="w-full h-12 rounded-2xl bg-[#E3A008] hover:bg-[#B5860A] text-[#1F1B16] active:scale-98 text-xs font-extrabold transition-all flex items-center justify-center gap-2 shadow-md shadow-amber-500/20"
               >
                 <RotateCcw className="w-4 h-4" />
                 <span>Pedir novamente</span>
