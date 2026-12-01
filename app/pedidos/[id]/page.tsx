@@ -102,9 +102,9 @@ function MinimalHeader({
 // ─── Bolinha Pulsante de Radar ───────────────────────────────────────────────
 function PulsingRadarDot({ color = "#E3A008" }: { color?: string }) {
   return (
-    <div className="relative flex items-center justify-center w-5 h-5">
+    <div className="relative flex items-center justify-center w-[18px] h-[18px]">
       <span
-        className="absolute w-5 h-5 rounded-full radar-wave opacity-75"
+        className="absolute w-4 h-4 rounded-full radar-wave motion-reduce:animate-none! opacity-75"
         style={{ backgroundColor: color }}
       />
       <span
@@ -145,51 +145,59 @@ function ProgressBar({
   const progressPercent = Math.min(100, Math.max(0, (currentStep / 4) * 100))
 
   return (
-    <div className="mt-6 mb-2 px-1">
-      <div className="relative">
-        {/* Trilho cinza de fundo */}
-        <div className="absolute top-2.5 left-4 right-4 h-1 bg-[#E8E8E8] rounded-full z-0" />
+    <div className="pt-4 pb-1" role="list" aria-label="Progresso do pedido">
+      {/* Trilho de fundo (igual ao app) */}
+      <div className="h-1 bg-gray-100 rounded-full mb-2 mx-3.5 overflow-hidden" aria-hidden="true">
         {/* Trilho preenchido em amarelo */}
         <div
-          className="absolute top-2.5 left-4 h-1 bg-[#E3A008] rounded-full z-0 transition-all duration-700 ease-out"
-          style={{ width: `calc(${progressPercent}% * 0.88)` }}
+          className="h-full bg-[#E3A008] rounded-full transition-all duration-700 ease-out motion-reduce:transition-none"
+          style={{ width: `${progressPercent}%` }}
         />
+      </div>
 
-        {/* Pontos da timeline */}
-        <div className="relative z-10 flex justify-between items-start">
-          {steps.map((label, i) => {
-            const isPassed = i < Math.floor(currentStep)
-            const isActive = i === Math.floor(currentStep) && status !== "delivered"
-            const isDelivered = status === "delivered" && i === 4
+      {/* Pontos da timeline */}
+      <div className="flex justify-between items-start">
+        {steps.map((label, i) => {
+          const isPassed = i < Math.floor(currentStep)
+          const isActive = i === Math.floor(currentStep) && status !== "delivered"
+          const isDelivered = status === "delivered" && i === 4
+          const done = isPassed || isDelivered
 
-            return (
-              <div key={label} className="flex flex-col items-center w-14">
-                <div className="h-5 flex items-center justify-center">
-                  {isActive ? (
-                    <PulsingRadarDot color="#E3A008" />
-                  ) : isPassed || isDelivered ? (
-                    <div className="w-5 h-5 rounded-full bg-[#E3A008] text-white flex items-center justify-center shadow-xs">
-                      <Check className="w-3 h-3 stroke-[3]" />
-                    </div>
-                  ) : (
-                    <div className="w-3 h-3 rounded-full bg-white border-2 border-gray-300" />
-                  )}
-                </div>
-                <span
-                  className={`text-[10px] mt-2 text-center leading-tight truncate w-full ${
-                    isActive
-                      ? "font-extrabold text-[#E3A008]"
-                      : isPassed || isDelivered
-                      ? "font-bold text-[#1F1B16]"
-                      : "font-semibold text-gray-400"
-                  }`}
-                >
-                  {label}
-                </span>
+          return (
+            <div
+              key={label}
+              role="listitem"
+              aria-current={isActive ? "step" : undefined}
+              className="flex flex-col items-center w-14 min-w-0"
+            >
+              <div className="h-[18px] mb-1 flex items-center justify-center" aria-hidden="true">
+                {isActive ? (
+                  <PulsingRadarDot color="#E3A008" />
+                ) : done ? (
+                  <div className="w-3.5 h-3.5 rounded-full bg-[#E3A008] text-white flex items-center justify-center">
+                    <Check className="w-[9px] h-[9px] stroke-[3]" />
+                  </div>
+                ) : (
+                  <div className="w-2 h-2 rounded-full bg-gray-200" />
+                )}
               </div>
-            )
-          })}
-        </div>
+              <span
+                className={`text-[9.5px] text-center leading-tight w-full break-words ${
+                  isActive
+                    ? "font-extrabold text-[#B45309]"
+                    : done
+                    ? "font-bold text-gray-700"
+                    : "font-semibold text-gray-500"
+                }`}
+              >
+                {label}
+                <span className="sr-only">
+                  {isActive ? ", em andamento" : done ? ", concluído" : ", pendente"}
+                </span>
+              </span>
+            </div>
+          )
+        })}
       </div>
     </div>
   )
