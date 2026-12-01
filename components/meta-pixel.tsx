@@ -32,8 +32,8 @@ function MetaPixelRouteTracker() {
 }
 
 export function MetaPixel({ nonce }: { nonce?: string }) {
-  const [marketingAllowed, setMarketingAllowed] = useState(true);
-  const prevAllowedRef = useRef(true);
+  const [marketingAllowed, setMarketingAllowed] = useState(false);
+  const prevAllowedRef = useRef(false);
 
   useEffect(() => {
     const syncConsent = () => {

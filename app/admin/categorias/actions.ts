@@ -4,7 +4,7 @@ import { revalidatePath, revalidateTag } from "next/cache"
 import { z } from "zod"
 import { createServerClient } from "@/lib/supabase/server"
 import { createServiceRoleClient } from "@/lib/supabase/service"
-import { isAdminUser } from "@/lib/supabase/admin"
+import { isAdminUser } from "@/lib/supabase/admin-server"
 import {
   DEFAULT_CATEGORIES,
   mapCategoryRow,

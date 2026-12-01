@@ -177,7 +177,7 @@ const DEFAULT_PRODUCTS: Product[] = [
     name: "Frango Cremoso",
     description: "Frango desfiado, molho especial, requeijão, mussarela, bacon e batata palha",
     price: 28.99,
-    image: "https://eucwoxjmjfqylyrqunwk.supabase.co/storage/v1/object/public/Products/uploads/product/1795460349386-eyant0rqb.webp",
+    image: "https://eucwoxjmjfqylyrqunwk.supabase.co/storage/v1/object/public/Products/uploads/product/frango-cremoso.webp",
     category: "batata",
     available: true,
     adicionais: [],

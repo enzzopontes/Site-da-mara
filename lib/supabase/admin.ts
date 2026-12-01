@@ -1,12 +1,9 @@
 import { getSupabaseBrowserClient } from "./client"
 import { isSecureAdminCheck } from "../security-auth"
 
-const OWNER_FALLBACK_EMAILS = "enzzobaraldo2008@gmail.com,maraysis9010@gmail.com"
-
 export function isAdminUser(user: any): boolean {
-  if (!user || typeof window !== "undefined") return false
-  const adminEmails = process.env.ADMIN_EMAILS || OWNER_FALLBACK_EMAILS
-  return isSecureAdminCheck(user, adminEmails)
+  if (!user) return false
+  return isSecureAdminCheck(user, "")
 }
 
 export async function isAdmin(userId: string): Promise<boolean> {

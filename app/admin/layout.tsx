@@ -157,16 +157,7 @@ function AdminLayoutContent({
           audio.volume = 1.0
           audio.onended = () => resolve()
           audio.onerror = () => {
-            // Fallback para URL remota caso arquivo local falhe
-            try {
-              const fallback = new Audio("https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3")
-              fallback.volume = 1.0
-              fallback.onended = () => resolve()
-              fallback.onerror = () => resolve()
-              fallback.play().catch(() => resolve())
-            } catch {
-              resolve()
-            }
+            resolve()
           }
           const p = audio.play()
           if (p !== undefined) {

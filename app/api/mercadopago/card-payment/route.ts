@@ -1,7 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { z } from 'zod';
 import { sendBarkNotification } from '@/lib/bark-service';
 import { authenticateRequestUser } from '@/lib/supabase/route-auth';
+import { assertSameOriginForCookieAuth } from '@/lib/security-csrf';
+import { paymentErrorResponse } from '@/lib/api-errors';
+
+const cardPaymentSchema = z.object({
+  orderId: z.string().uuid('orderId inválido'),
+  token: z.string().trim().min(1, 'Token do cartão ausente'),
+  paymentMethodId: z.string().trim().min(1).max(64).nullish(),
+  issuerId: z.union([z.string().trim().min(1).max(64), z.number().int().positive()]).nullish(),
+  docNumber: z.string().trim().max(32).nullish(),
+  savedCardId: z.union([z.string().uuid(), z.literal('')]).nullish(),
+  installments: z.union([z.number(), z.string()]).nullish(),
+  installmentsBaseAmount: z.union([z.number(), z.string()]).nullish(),
+});
 
 function getSupabaseAdmin() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -51,14 +65,20 @@ async function resolveDocNumber(supabase: any, userId: string, clientDoc: string
 
 export async function POST(req: NextRequest) {
   try {
+    if (!assertSameOriginForCookieAuth(req)) {
+      return NextResponse.json({ success: false, code: 'forbidden_origin', error: 'Origem não permitida' }, { status: 403 });
+    }
+
     const accessToken = process.env.MERCADO_PAGO_ACCESS_TOKEN;
     if (!accessToken) {
-      return NextResponse.json({ success: false, error: 'config: MERCADO_PAGO_ACCESS_TOKEN ausente' }, { status: 500 });
+      console.error('[card-payment] Configuração ausente: token do Mercado Pago');
+      return paymentErrorResponse('payment_config_error', 500);
     }
 
     const supabase = getSupabaseAdmin();
     if (!supabase) {
-      return NextResponse.json({ success: false, error: 'config: Supabase não configurado' }, { status: 500 });
+      console.error('[card-payment] Configuração ausente: Supabase service role');
+      return paymentErrorResponse('payment_config_error', 500);
     }
 
     // 1. Validar Bearer (App Mobile) ou cookie SSR (Web)
@@ -68,6 +88,18 @@ export async function POST(req: NextRequest) {
     }
 
     // 2. Ler body
+    let rawBody: unknown;
+    try {
+      rawBody = await req.json();
+    } catch {
+      return NextResponse.json({ success: false, error: 'JSON inválido' }, { status: 400 });
+    }
+
+    const parsedBody = cardPaymentSchema.safeParse(rawBody);
+    if (!parsedBody.success) {
+      return NextResponse.json({ success: false, error: 'Dados de pagamento inválidos' }, { status: 400 });
+    }
+
     const {
       orderId,
       token: cardToken,
@@ -77,14 +109,7 @@ export async function POST(req: NextRequest) {
       savedCardId,
       installments,
       installmentsBaseAmount,
-    } = await req.json();
-
-    if (!cardToken) {
-      return NextResponse.json({ success: false, error: 'Token do cartão ausente' }, { status: 400 });
-    }
-    if (!orderId) {
-      return NextResponse.json({ success: false, error: 'orderId é obrigatório' }, { status: 400 });
-    }
+    } = parsedBody.data;
 
     // 2.1 Se savedCardId foi informado, buscar mp_customer_id, payment_method_id e card_type autoritativos no banco (SEC-04)
     let mpCustomerId: string | null = null;
@@ -155,7 +180,7 @@ export async function POST(req: NextRequest) {
     }
 
     // 4. CPF com validação de dígitos verificadores (antes de consumir tentativa)
-    const cleanDocNumber = await resolveDocNumber(supabase, user.id, docNumber);
+    const cleanDocNumber = await resolveDocNumber(supabase, user.id, docNumber ?? undefined);
     if (!cleanDocNumber) {
       return NextResponse.json({ success: false, error: 'CPF inválido. Informe um CPF válido para pagamento com cartão.' }, { status: 400 });
     }
@@ -348,19 +373,17 @@ export async function POST(req: NextRequest) {
         paymentId: paymentIdStr,
         status: data.status,
         statusDetail: data.status_detail,
-        error: data.message,
       });
     }
 
-    return NextResponse.json(
-      {
-        success: false,
-        error: data.message || 'Erro ao processar pagamento com cartão',
-      },
-      { status: mpRes.status || 400 }
+    console.error('[card-payment] Erro Mercado Pago:', mpRes.status, data?.message);
+    return paymentErrorResponse(
+      'payment_gateway_error',
+      mpRes.status >= 400 && mpRes.status < 500 ? 400 : 502,
+      'Não foi possível processar o pagamento com cartão. Verifique os dados e tente novamente.'
     );
   } catch (err: any) {
-    console.error('[card-payment] Exceção:', err?.message);
-    return NextResponse.json({ success: false, error: err?.message || 'Erro de conexão' }, { status: 500 });
+    console.error('[card-payment] Exceção:', err);
+    return NextResponse.json({ success: false, error: 'Erro interno ao processar pagamento com cartão' }, { status: 500 });
   }
 }

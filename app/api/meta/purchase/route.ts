@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
 import { z } from "zod"
 import { authenticateRequestUser } from "@/lib/supabase/route-auth"
+import { assertSameOriginForCookieAuth } from "@/lib/security-csrf"
 import { extractMetaContextFromRequest, sendPurchaseToMeta } from "@/lib/meta-capi"
 
 /**
@@ -25,6 +26,10 @@ function getSupabaseAdmin() {
 }
 
 export async function POST(req: NextRequest) {
+  if (!assertSameOriginForCookieAuth(req)) {
+    return NextResponse.json({ ok: false, error: "forbidden_origin" }, { status: 403 })
+  }
+
   const supabase = getSupabaseAdmin()
   if (!supabase) return NextResponse.json({ ok: false }, { status: 500 })
 

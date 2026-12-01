@@ -61,29 +61,6 @@ function formatDocument(raw: string): string {
   return `${d.slice(0, 2)}.${d.slice(2, 5)}.${d.slice(5, 8)}/${d.slice(8, 12)}-${d.slice(12)}`
 }
 
-async function verifyCardWithApi(bin: string): Promise<{ valid: boolean; error?: string }> {
-  try {
-    const controller = new AbortController()
-    const timeout = setTimeout(() => controller.abort(), 3500)
-    const res = await fetch(`https://data.handyapi.com/bin/${bin}`, {
-      signal: controller.signal,
-      headers: { Accept: 'application/json' },
-    })
-    clearTimeout(timeout)
-    if (!res.ok) {
-      return { valid: false, error: 'Cartão não encontrado na base de emissores bancários.' }
-    }
-    const data = await res.json()
-    if (data.Status === 'NOT FOUND') {
-      return { valid: false, error: 'Cartão inexistente ou não reconhecido pela rede bancária.' }
-    }
-    return { valid: true }
-  } catch {
-    // Timeout ou erro de rede: não bloqueia o usuário
-    return { valid: true }
-  }
-}
-
 function getCardNumberParts(cardNumber: string) {
   const clean = (cardNumber || '').replace(/\D/g, '').slice(0, 16)
   let typed = ''
@@ -203,19 +180,7 @@ export function CardWizardModal({
         return setStepError('Bandeira do cartão não reconhecida ou não suportada.')
       }
 
-      setValidatingCard(true)
-      try {
-        const apiCheck = await verifyCardWithApi(clean.slice(0, 6))
-        if (!apiCheck.valid) {
-          setValidatingCard(false)
-          return setStepError(apiCheck.error || 'Cartão não encontrado na base de emissores bancários.')
-        }
-      } catch {
-        // Ignora erro de rede
-      } finally {
-        setValidatingCard(false)
-      }
-
+      // Validação só local (Luhn + bandeira): o BIN nunca é enviado a terceiros.
       setStep(2)
       return
     }

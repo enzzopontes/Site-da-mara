@@ -3,7 +3,8 @@ import { revalidatePath, revalidateTag } from "next/cache"
 import { createClient } from "@supabase/supabase-js"
 import { z } from "zod"
 import { authenticateRequestUser } from "@/lib/supabase/route-auth"
-import { isAdminUser } from "@/lib/supabase/admin"
+import { isAdminUser } from "@/lib/supabase/admin-server"
+import { assertSameOriginForCookieAuth } from "@/lib/security-csrf"
 import { CATEGORIES_CACHE_TAG } from "@/lib/categories-server"
 import { normalizeLegacyCategorySlug } from "@/lib/category-icons"
 import { syncProductWebpImageName } from "@/lib/product-image-sync-server"
@@ -25,33 +26,6 @@ const MAX_ADICIONAIS_PER_PRODUCT = 100
 
 const ok = (data: unknown, status = 200) => NextResponse.json({ success: true, data }, { status })
 const fail = (error: string, status = 400) => NextResponse.json({ success: false, error }, { status })
-
-function assertSameOriginForCookieAuth(request: NextRequest) {
-  if (
-    request.headers.get("authorization")?.toLowerCase().startsWith("bearer ") &&
-    !request.headers.get("cookie")
-  ) {
-    return
-  }
-
-  const secFetchSite = request.headers.get("sec-fetch-site")?.toLowerCase()
-  if (secFetchSite && secFetchSite !== "same-origin" && secFetchSite !== "none") {
-    throw new ApiError(403, "Origem da requisição não permitida.")
-  }
-
-  const originOrReferer = request.headers.get("origin") || request.headers.get("referer")
-  if (originOrReferer) {
-    let parsed: URL
-    try {
-      parsed = new URL(originOrReferer)
-    } catch {
-      throw new ApiError(403, "Origem da requisição não permitida.")
-    }
-    if (parsed.host !== request.nextUrl.host) {
-      throw new ApiError(403, "Origem da requisição não permitida.")
-    }
-  }
-}
 
 function getServiceClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -353,7 +327,9 @@ export async function POST(request: NextRequest) {
       return fail("Content-Type application/json obrigatório.", 415)
     }
 
-    assertSameOriginForCookieAuth(request)
+    if (!assertSameOriginForCookieAuth(request)) {
+      throw new ApiError(403, "Origem da requisição não permitida.")
+    }
 
     const service = getServiceClient()
     await requireAdmin(request, service)

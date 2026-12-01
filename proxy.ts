@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr"
 import { NextResponse, type NextRequest } from "next/server"
-import { isAdminUser } from "./lib/supabase/admin"
-import { checkRateLimitDistributed } from "./lib/rate-limit"
+import { isAdminUser } from "./lib/supabase/admin-server"
+import { checkRateLimitDistributed, isFailClosedPath, RATE_LIMIT_UNAVAILABLE_CODE } from "./lib/rate-limit"
 import { buildContentSecurityPolicy } from "./lib/security-transport"
 
 export default async function proxy(request: NextRequest) {
@@ -37,7 +37,17 @@ export default async function proxy(request: NextRequest) {
     const isWebhook = url.pathname.startsWith("/api/mercadopago/webhook")
     const limit = isWebhook ? 180 : 60
     const rateLimitKey = isGeocode ? `geocode:${clientIp}` : `api:${clientIp}`
-    const rl = await checkRateLimitDistributed(rateLimitKey, limit, 60 * 1000)
+    const failClosed = isFailClosedPath(url.pathname)
+    const rl = await checkRateLimitDistributed(rateLimitKey, limit, 60 * 1000, { failClosed })
+
+    if (!rl.success && rl.source === "unavailable") {
+      return withCsp(
+        NextResponse.json(
+          { error: "Serviço temporariamente indisponível. Tente novamente em instantes.", code: RATE_LIMIT_UNAVAILABLE_CODE },
+          { status: 503, headers: { "Retry-After": "5" } }
+        )
+      )
+    }
 
     if (!rl.success) {
       const retryAfter = String(

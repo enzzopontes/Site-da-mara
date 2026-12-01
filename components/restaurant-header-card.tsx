@@ -50,7 +50,7 @@ export function RestaurantHeaderCard({
   totalOrders = 0,
   onOpenReviews,
 }: RestaurantHeaderCardProps) {
-  const { user, openAuthModal } = useAuth()
+  const { user, openAuthModal, loading: authLoading } = useAuth()
   const cart = useCart()
   const {
     ordersCount,
@@ -227,6 +227,8 @@ export function RestaurantHeaderCard({
         )
       : null
 
+  const showRating = realReviewsCount >= 5 && realRating !== null
+
   const progressPercent = Math.min(100, Math.max(0, (ordersCount / targetOrders) * 100))
 
   return (
@@ -261,27 +263,27 @@ export function RestaurantHeaderCard({
                       Batata Top
                     </h1>
 
-                    {/* Estrela + Pedidos Feitos Reais (Sincronizado Supabase) */}
-                    {realReviewsCount > 0 && realRating !== null ? (
+                    {/* Nota só com amostra mínima (>= 5 avaliações reais); pedidos separados */}
+                    {showRating && realRating !== null && (
                       <div className="inline-flex items-center gap-1 text-xs sm:text-sm shrink-0">
                         <Star className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-[#FCBB00] text-[#FCBB00]" aria-hidden="true" />
                         <span className="font-bold text-[#1F1B16]">{realRating.toFixed(1)}</span>
                         <span className="text-[#717171] font-normal text-xs sm:text-sm">
-                          ({realOrdersCount} {realOrdersCount === 1 ? "pedido feito" : "pedidos feitos"})
+                          ({realReviewsCount} avaliações)
                         </span>
                       </div>
-                    ) : realOrdersCount > 0 ? (
-                      <div className="inline-flex items-center gap-1 text-xs sm:text-sm shrink-0">
-                        <span className="text-[#717171] font-normal text-xs sm:text-sm">
-                          ({realOrdersCount} {realOrdersCount === 1 ? "pedido feito" : "pedidos feitos"})
-                        </span>
-                      </div>
-                    ) : null}
+                    )}
+                    {realOrdersCount > 0 && (
+                      <span className="text-[#717171] font-normal text-xs sm:text-sm shrink-0">
+                        {showRating ? "· " : ""}
+                        {realOrdersCount} {realOrdersCount === 1 ? "pedido" : "pedidos"}
+                      </span>
+                    )}
                   </div>
 
                   {/* Linha 2: Categorias */}
-                  <p className="text-xs sm:text-sm text-[#717171] font-medium mt-0.5 truncate">
-                    Batatas Recheadas • Macarrão • Bebidas
+                  <p className="text-xs sm:text-sm text-[#717171] font-medium mt-0.5 line-clamp-2 leading-snug">
+                    Batatas Recheadas • Massas • Omeletes • Saladas • Bebidas
                   </p>
                 </div>
 
@@ -352,7 +354,23 @@ export function RestaurantHeaderCard({
 
         {/* BARRA DE FIDELIDADE INTEGRADA NO RODAPÉ DO CARD */}
         <div className="mt-2.5 sm:mt-4 pt-2.5 sm:pt-3.5 border-t border-[#F0EDE6] transition-all">
-          {hasRewardAvailable ? (
+          {authLoading ? (
+            /* Auth carregando: reserva a altura e evita piscar */
+            <div className="h-9 rounded-xl bg-[#F3EFE8] animate-pulse" aria-hidden="true" />
+          ) : !user?.id ? (
+            /* VISITANTE: convite em vez de 0/10 */
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-[13px]">
+              <p className="text-neutral-700 font-medium leading-snug">
+                Ganhe <span className="font-bold text-[#C1440E]">1 Batata Grátis</span> a cada 10 pedidos.
+              </p>
+              <Link
+                href="/login"
+                className="min-h-11 sm:min-h-0 inline-flex items-center justify-center rounded-xl border border-[#FCE8C3] bg-[#FEF8EC] px-4 py-2 font-bold text-[#8A6100] hover:bg-[#FCE8C3] active:scale-95 transition-all"
+              >
+                Entrar e participar
+              </Link>
+            </div>
+          ) : hasRewardAvailable ? (
             /* ESTADO 10/10 RECOMPENSA (IMAGEM 2) */
             <div className="flex flex-col sm:flex-row items-center justify-between gap-2.5 bg-gradient-to-r from-[#FEF8EC] via-[#FFF3D6] to-[#FEF8EC] p-2.5 sm:px-4 sm:py-2.5 rounded-xl border border-[#FCE8C3] shadow-xs">
               <div className="flex items-center gap-2 text-center sm:text-left">

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { authenticateRequestUser } from '@/lib/supabase/route-auth';
+import { paymentErrorResponse } from '@/lib/api-errors';
 
 function getSupabaseAdmin() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -13,7 +14,8 @@ export async function GET(req: NextRequest) {
   try {
     const supabase = getSupabaseAdmin();
     if (!supabase) {
-      return NextResponse.json({ success: false, error: 'Configuração do servidor ausente' }, { status: 500 });
+      console.error('[pix-status] Configuração ausente: Supabase service role');
+      return paymentErrorResponse('payment_config_error', 500);
     }
 
     const user = await authenticateRequestUser(req, supabase);
@@ -30,10 +32,8 @@ export async function GET(req: NextRequest) {
     const uuidRegex = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
 
     if (!token) {
-      return NextResponse.json(
-        { success: false, error: 'config: MERCADO_PAGO_ACCESS_TOKEN ausente' },
-        { status: 500 }
-      );
+      console.error('[pix-status] Configuração ausente: token do Mercado Pago');
+      return paymentErrorResponse('payment_config_error', 500);
     }
 
     // SEC-04 FIX: Valida posse do pedido no banco ANTES de consultar a API do Mercado Pago
@@ -179,17 +179,18 @@ export async function GET(req: NextRequest) {
     }
 
     const data = await mpRes.json().catch(() => ({}));
-    return NextResponse.json(
-      {
-        success: false,
-        error: data.message || 'Erro ao consultar status do pagamento',
-      },
-      { status: mpRes.status || 400 }
+    console.error('[pix-status] Erro Mercado Pago:', mpRes.status, data?.message);
+    return paymentErrorResponse(
+      'payment_gateway_error',
+      mpRes.status === 404 ? 404 : 502,
+      'Não foi possível consultar o status do pagamento. Tente novamente.'
     );
   } catch (err: any) {
-    return NextResponse.json(
-      { success: false, error: err.message || 'Erro de conexão com o Mercado Pago' },
-      { status: 500 }
+    console.error('[pix-status] Exceção:', err?.message);
+    return paymentErrorResponse(
+      'payment_gateway_error',
+      500,
+      'Erro de conexão com o serviço de pagamento. Tente novamente.'
     );
   }
 }

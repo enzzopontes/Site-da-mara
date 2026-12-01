@@ -1,8 +1,23 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
+import { z } from "zod"
 import { createServerClient } from "@/lib/supabase/server"
-import { isAdminUser } from "@/lib/supabase/admin"
+import { isAdminUser } from "@/lib/supabase/admin-server"
+import { assertSameOriginForCookieAuth } from "@/lib/security-csrf"
 import { sendBarkNotification, sendBarkTestNotification } from "@/lib/bark-service"
+
+const barkBodySchema = z.object({
+  action: z.string().optional().default("test"),
+  orderId: z.string().uuid().optional(),
+})
+
+function sanitizeBarkError(error?: string): string | undefined {
+  if (!error) return undefined
+  if (error === "BARK_DEVICE_KEY_MISSING" || error.includes("BARK_DEVICE_KEY")) {
+    return "Serviço de notificação não configurado"
+  }
+  return error
+}
 
 function getSupabaseAdmin() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -45,6 +60,10 @@ async function checkIsAdminUser(user: any, service: ReturnType<typeof getSupabas
 
 export async function POST(req: NextRequest) {
   try {
+    if (!assertSameOriginForCookieAuth(req)) {
+      return NextResponse.json({ success: false, error: "Origem da requisição não permitida" }, { status: 403 })
+    }
+
     const supabase = getSupabaseAdmin()
     const user = await resolveAuthenticatedUser(req, supabase)
     if (!user) {
@@ -52,8 +71,19 @@ export async function POST(req: NextRequest) {
     }
 
     const isAdmin = await checkIsAdminUser(user, supabase)
-    const body = await req.json().catch(() => ({}))
-    const { action = "test", orderId } = body
+    let rawBody: unknown
+    try {
+      rawBody = await req.json()
+    } catch {
+      return NextResponse.json({ success: false, error: "JSON inválido" }, { status: 400 })
+    }
+
+    const parsedBody = barkBodySchema.safeParse(rawBody)
+    if (!parsedBody.success) {
+      return NextResponse.json({ success: false, error: "Payload inválido" }, { status: 400 })
+    }
+
+    const { action, orderId } = parsedBody.data
 
     if (action === "test") {
       if (!isAdmin) {
@@ -61,13 +91,16 @@ export async function POST(req: NextRequest) {
       }
       const result = await sendBarkTestNotification()
       if (!result.success) {
-        return NextResponse.json({ success: false, error: result.error }, { status: 400 })
+        return NextResponse.json(
+          { success: false, error: sanitizeBarkError(result.error) || "Erro ao enviar notificação" },
+          { status: 400 }
+        )
       }
       return NextResponse.json({ success: true, message: "Alarme de teste enviado ao iPhone!" })
     }
 
     if (action === "notify") {
-      if (!orderId || typeof orderId !== "string") {
+      if (!orderId) {
         return NextResponse.json({ success: false, error: "orderId obrigatório" }, { status: 400 })
       }
 
@@ -152,7 +185,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({
         success: result.success,
         attempt: nextAttempt,
-        error: isAdmin ? result.error : result.success ? undefined : "Não foi possível enviar notificação",
+        error: isAdmin
+          ? sanitizeBarkError(result.error)
+          : result.success
+            ? undefined
+            : "Não foi possível enviar notificação",
       })
     }
 

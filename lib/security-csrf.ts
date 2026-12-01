@@ -4,9 +4,10 @@ export type SameOriginCheckRequest = {
 }
 
 export function assertSameOriginForCookieAuth(request: SameOriginCheckRequest): boolean {
+  const hasCookie = Boolean(request.headers.get("cookie"))
   if (
     request.headers.get("authorization")?.toLowerCase().startsWith("bearer ") &&
-    !request.headers.get("cookie")
+    !hasCookie
   ) {
     return true
   }
@@ -27,6 +28,16 @@ export function assertSameOriginForCookieAuth(request: SameOriginCheckRequest): 
     if (parsed.host !== request.nextUrl.host) {
       return false
     }
+    return true
+  }
+
+  // Cookie sem Origin/Referer: so same-origin explicito. Excecao: cliente nativo (app mobile)
+  // com Bearer, que pode carregar cookie no jar e nunca envia Origin; navegador sempre envia.
+  const hasBearer = Boolean(
+    request.headers.get("authorization")?.toLowerCase().startsWith("bearer "),
+  )
+  if (hasCookie && !hasBearer) {
+    return secFetchSite === "same-origin"
   }
 
   return true

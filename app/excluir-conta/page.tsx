@@ -32,6 +32,7 @@ export default function ExcluirContaPage() {
   const [identifier, setIdentifier] = useState("")
   const [reason, setReason] = useState("")
   const [confirmText, setConfirmText] = useState("")
+  const [password, setPassword] = useState("")
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [isOpenSelect, setIsOpenSelect] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -58,6 +59,10 @@ export default function ExcluirContaPage() {
 
   const selectedReasonObj = REASON_OPTIONS.find((opt) => opt.value === reason)
 
+  // Contas só OAuth (Google, sem senha) precisam de login recente em vez de senha
+  const providers = (user?.app_metadata as { providers?: unknown } | undefined)?.providers
+  const isOAuthOnly = Array.isArray(providers) ? !providers.includes("email") : false
+
   const isConfirmed = confirmText.trim().toUpperCase() === "EXCLUIR"
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -72,11 +77,15 @@ export default function ExcluirContaPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "same-origin",
-        body: JSON.stringify({ identifier, reason, source: "site" })
+        body: JSON.stringify({ identifier, reason, source: "site", password })
       })
       const data = await res.json().catch(() => null)
       if (!res.ok || !data?.success || !data?.protocol) {
-        const msg = data?.error || "Não foi possível processar sua solicitação. Faça login e tente novamente."
+        const msg = data?.code === "reauth_required"
+          ? (isOAuthOnly
+              ? "Por segurança, entre novamente com o Google e tente de novo em até 10 minutos."
+              : "Senha incorreta ou ausente. Confirme sua senha para excluir a conta.")
+          : data?.error || "Não foi possível processar sua solicitação. Faça login e tente novamente."
         setErrorMsg(msg)
         appToast.error("Erro na solicitação", msg)
         return
@@ -292,6 +301,27 @@ export default function ExcluirContaPage() {
                 />
               </div>
 
+              {isOAuthOnly ? (
+                <p className="text-xs sm:text-sm text-[#6B635B] font-medium">
+                  Sua conta usa login com Google. Se a confirmação falhar, <Link href="/login?returnUrl=/excluir-conta" className="underline font-bold text-[#1F1B16]">entre novamente</Link> e repita a solicitação em até 10 minutos.
+                </p>
+              ) : (
+                <div>
+                  <label htmlFor="confirm-password" className="block text-xs sm:text-sm font-bold text-[#1F1B16] mb-1.5">
+                    Sua senha atual
+                  </label>
+                  <input
+                    type="password"
+                    id="confirm-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    autoComplete="current-password"
+                    className="w-full px-4 py-3 rounded-xl border border-[#E8E2D9] text-[#1F1B16] bg-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#E3A008] focus:border-transparent transition-all text-sm font-medium"
+                  />
+                </div>
+              )}
+
               {errorMsg && (
                 <div role="alert" className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs sm:text-sm font-medium">
                   {errorMsg}
@@ -300,7 +330,7 @@ export default function ExcluirContaPage() {
 
               <button
                 type="submit"
-                disabled={loading || !isConfirmed || !identifier.trim()}
+                disabled={loading || !isConfirmed || !identifier.trim() || (!isOAuthOnly && !password)}
                 className="w-full py-3.5 px-6 rounded-xl bg-[#E3A008] hover:bg-[#C1440E] text-white font-extrabold text-sm sm:text-base shadow-md transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.99] mt-2"
               >
                 {loading ? (

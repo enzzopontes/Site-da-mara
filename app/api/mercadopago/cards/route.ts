@@ -1,6 +1,22 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { z } from 'zod';
 import { authenticateRequestUser, isValidCpfDigits } from '@/lib/supabase/route-auth';
+import { assertSameOriginForCookieAuth } from '@/lib/security-csrf';
+import { paymentErrorResponse } from '@/lib/api-errors';
+
+const createCardSchema = z.object({
+  token: z.string().trim().min(1, 'Token do cartão obrigatório'),
+  payment_method_id: z.string().trim().min(1).max(64).nullish(),
+  cardholder_name: z.string().trim().min(1).max(120).nullish(),
+  is_default: z.boolean().optional(),
+  doc_number: z.string().trim().max(32).nullish(),
+  card_type: z.enum(['credit_card', 'debit_card']).nullish(),
+});
+
+const patchCardSchema = z.object({
+  cardId: z.string().trim().min(1, 'cardId obrigatório'),
+});
 
 function getSupabaseAdmin() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -16,14 +32,20 @@ async function authenticateUser(req: NextRequest, supabase: any) {
 // POST: Salvar cartão no Mercado Pago e registrar no banco
 export async function POST(req: NextRequest) {
   try {
+    if (!assertSameOriginForCookieAuth(req)) {
+      return NextResponse.json({ success: false, code: 'forbidden_origin', error: 'Origem não permitida' }, { status: 403 });
+    }
+
     const accessToken = process.env.MERCADO_PAGO_ACCESS_TOKEN;
     if (!accessToken) {
-      return NextResponse.json({ success: false, error: 'MERCADO_PAGO_ACCESS_TOKEN ausente' }, { status: 500 });
+      console.error('[cards] Configuração ausente: token do Mercado Pago');
+      return paymentErrorResponse('payment_config_error', 500);
     }
 
     const supabase = getSupabaseAdmin();
     if (!supabase) {
-      return NextResponse.json({ success: false, error: 'Supabase não configurado' }, { status: 500 });
+      console.error('[cards] Configuração ausente: Supabase service role');
+      return paymentErrorResponse('payment_config_error', 500);
     }
 
     const user = await authenticateUser(req, supabase);
@@ -31,12 +53,19 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, error: 'Não autorizado' }, { status: 401 });
     }
 
-    const body = await req.json();
-    const { token, payment_method_id, cardholder_name, is_default, doc_number, card_type } = body;
-
-    if (!token) {
-      return NextResponse.json({ success: false, error: 'Token do cartão obrigatório' }, { status: 400 });
+    let rawBody: unknown;
+    try {
+      rawBody = await req.json();
+    } catch {
+      return NextResponse.json({ success: false, error: 'JSON inválido' }, { status: 400 });
     }
+
+    const parsedBody = createCardSchema.safeParse(rawBody);
+    if (!parsedBody.success) {
+      return NextResponse.json({ success: false, error: 'Dados do cartão inválidos' }, { status: 400 });
+    }
+
+    const { token, payment_method_id, cardholder_name, is_default, doc_number, card_type } = parsedBody.data;
 
     if (doc_number) {
       const cleanDoc = String(doc_number).replace(/\D/g, '');
@@ -115,12 +144,13 @@ export async function POST(req: NextRequest) {
         if (!createRes.ok) {
           const errData = await createRes.json().catch(() => ({}));
           console.error('[cards] Falha ao criar customer no MP:', errData);
-          const detail = errData?.cause?.[0]?.description || errData?.message || '';
-          return NextResponse.json({
-            success: false,
-            error: detail ? `Falha ao registrar cliente no Mercado Pago (${detail})` : 'Falha ao registrar cliente no Mercado Pago',
-            details: errData,
-          }, { status: 502 });
+          return NextResponse.json(
+            {
+              success: false,
+              error: 'Falha ao registrar cliente no Mercado Pago',
+            },
+            { status: 502 }
+          );
         }
 
         const newCustomer = await createRes.json();
@@ -146,16 +176,13 @@ export async function POST(req: NextRequest) {
     if (!mpCardRes.ok) {
       const cardErr = await mpCardRes.json().catch(() => ({}));
       console.error('[cards] Falha ao salvar cartão no MP:', cardErr);
-      const isCredentialError = cardErr?.message?.toLowerCase().includes('credential') || cardErr?.error === 'bad_request' && cardErr?.message === 'Invalid credentials';
-      const detail = isCredentialError
-        ? 'Chave pública do app e token de acesso do servidor pertencem a contas diferentes no Mercado Pago.'
-        : (cardErr?.cause?.[0]?.description || cardErr?.message || '');
-
-      return NextResponse.json({
-        success: false,
-        error: detail ? `Falha ao registrar cartão no Mercado Pago: ${detail}` : 'Falha ao registrar cartão no Mercado Pago',
-        details: cardErr,
-      }, { status: 502 });
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Falha ao registrar cartão no Mercado Pago',
+        },
+        { status: 502 }
+      );
     }
 
     const mpCard = await mpCardRes.json();
@@ -183,7 +210,7 @@ export async function POST(req: NextRequest) {
     const { data: insertedCard, error: insertError } = await supabase
       .from('payment_cards')
       .insert(cardData)
-      .select()
+      .select('id, last_four, payment_method_id, card_type, cardholder_name, is_default')
       .single();
 
     if (insertError) {
@@ -203,22 +230,40 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ success: true, card: insertedCard }, { status: 201 });
   } catch (err: any) {
-    console.error('[cards] Exceção em POST:', err?.message);
-    return NextResponse.json({ success: false, error: err?.message || 'Erro interno' }, { status: 500 });
+    console.error('[cards] Exceção em POST:', err);
+    return NextResponse.json({ success: false, error: 'Erro interno ao salvar cartão' }, { status: 500 });
   }
 }
 
 // PATCH: Alternar cartão padrão
 export async function PATCH(req: NextRequest) {
   try {
+    if (!assertSameOriginForCookieAuth(req)) {
+      return NextResponse.json({ success: false, code: 'forbidden_origin', error: 'Origem não permitida' }, { status: 403 });
+    }
+
     const supabase = getSupabaseAdmin();
-    if (!supabase) return NextResponse.json({ success: false, error: 'Supabase não configurado' }, { status: 500 });
+    if (!supabase) {
+      console.error('[cards][PATCH] Configuração ausente: Supabase service role');
+      return paymentErrorResponse('payment_config_error', 500);
+    }
 
     const user = await authenticateUser(req, supabase);
     if (!user) return NextResponse.json({ success: false, error: 'Não autorizado' }, { status: 401 });
 
-    const { cardId } = await req.json();
-    if (!cardId) return NextResponse.json({ success: false, error: 'cardId obrigatório' }, { status: 400 });
+    let rawBody: unknown;
+    try {
+      rawBody = await req.json();
+    } catch {
+      return NextResponse.json({ success: false, error: 'JSON inválido' }, { status: 400 });
+    }
+
+    const parsedBody = patchCardSchema.safeParse(rawBody);
+    if (!parsedBody.success) {
+      return NextResponse.json({ success: false, error: 'cardId obrigatório' }, { status: 400 });
+    }
+
+    const { cardId } = parsedBody.data;
 
     // Verificar se cartão pertence ao usuário
     const { data: card } = await supabase
@@ -246,11 +291,21 @@ export async function PATCH(req: NextRequest) {
 // DELETE: Remover cartão do MP e do banco
 export async function DELETE(req: NextRequest) {
   try {
+    if (!assertSameOriginForCookieAuth(req)) {
+      return NextResponse.json({ success: false, code: 'forbidden_origin', error: 'Origem não permitida' }, { status: 403 });
+    }
+
     const accessToken = process.env.MERCADO_PAGO_ACCESS_TOKEN;
-    if (!accessToken) return NextResponse.json({ success: false, error: 'MERCADO_PAGO_ACCESS_TOKEN ausente' }, { status: 500 });
+    if (!accessToken) {
+      console.error('[cards][DELETE] Configuração ausente: token do Mercado Pago');
+      return paymentErrorResponse('payment_config_error', 500);
+    }
 
     const supabase = getSupabaseAdmin();
-    if (!supabase) return NextResponse.json({ success: false, error: 'Supabase não configurado' }, { status: 500 });
+    if (!supabase) {
+      console.error('[cards][DELETE] Configuração ausente: Supabase service role');
+      return paymentErrorResponse('payment_config_error', 500);
+    }
 
     const user = await authenticateUser(req, supabase);
     if (!user) return NextResponse.json({ success: false, error: 'Não autorizado' }, { status: 401 });
@@ -301,6 +356,7 @@ export async function DELETE(req: NextRequest) {
 
     return NextResponse.json({ success: true });
   } catch (err: any) {
-    return NextResponse.json({ success: false, error: err?.message }, { status: 500 });
+    console.error('[cards][DELETE] Exceção:', err);
+    return NextResponse.json({ success: false, error: 'Erro interno ao remover cartão' }, { status: 500 });
   }
 }

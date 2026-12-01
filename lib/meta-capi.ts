@@ -10,7 +10,7 @@ import { META_PIXEL_ID } from "@/lib/meta-pixel"
  * os dois, então a venda conta uma vez só — mas passa a ser registrada
  * mesmo quando o Pixel é bloqueado (iOS, adblock, aba fechada antes do Pix).
  *
- * Respeita o consentimento: só envia se o cliente não recusou cookies de marketing.
+ * Respeita o consentimento: opt-in: só envia (e só com dados pessoais) se o cliente aceitou cookies de marketing (marketing_consent === true).
  */
 
 const GRAPH_VERSION = (process.env.META_GRAPH_API_VERSION || "v23.0").trim()
@@ -72,7 +72,7 @@ export function extractMetaContextFromRequest(
     client_ip_address: ip,
     client_user_agent: req.headers.get("user-agent"),
     event_source_url: extra?.eventSourceUrl || null,
-    marketing_consent: extra?.marketingConsent !== false,
+    marketing_consent: extra?.marketingConsent === true,
   }
 }
 
@@ -116,7 +116,7 @@ export async function sendPurchaseToMeta(
     if (!isOrderPurchasable(order)) return { sent: false, reason: "not_paid" }
 
     const ctx = (meta.meta_ctx || {}) as MetaRequestContext
-    if (ctx.marketing_consent === false) return { sent: false, reason: "no_consent" }
+    if (ctx.marketing_consent !== true) return { sent: false, reason: "no_consent" }
 
     let email: string | null = null
     if (order.user_id) {

@@ -1,6 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { z } from 'zod';
 import { authenticateRequestUser } from '@/lib/supabase/route-auth';
+import { assertSameOriginForCookieAuth } from '@/lib/security-csrf';
+import { paymentErrorResponse } from '@/lib/api-errors';
+
+const pixRequestSchema = z.object({
+  orderId: z.string().uuid('orderId inválido'),
+});
 
 function getSupabaseAdmin() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -30,17 +37,20 @@ function pixHasEnoughLife(metadata: any): boolean {
 
 export async function POST(req: NextRequest) {
   try {
+    if (!assertSameOriginForCookieAuth(req)) {
+      return NextResponse.json({ success: false, code: 'forbidden_origin', error: 'Origem não permitida' }, { status: 403 });
+    }
+
     const token = process.env.MERCADO_PAGO_ACCESS_TOKEN;
     if (!token) {
-      return NextResponse.json(
-        { success: false, error: 'config: MERCADO_PAGO_ACCESS_TOKEN ausente' },
-        { status: 500 }
-      );
+      console.error('[pix] Configuração ausente: token do Mercado Pago');
+      return paymentErrorResponse('payment_config_error', 500);
     }
 
     const supabase = getSupabaseAdmin();
     if (!supabase) {
-      return NextResponse.json({ success: false, error: 'config: Supabase não configurado' }, { status: 500 });
+      console.error('[pix] Configuração ausente: Supabase service role');
+      return paymentErrorResponse('payment_config_error', 500);
     }
 
     // 1. Autenticar via Authorization: Bearer (App Mobile) ou cookie SSR (Web)
@@ -50,10 +60,19 @@ export async function POST(req: NextRequest) {
     }
 
     // 2. Ler orderId do body
-    const { orderId } = await req.json();
-    if (!orderId) {
-      return NextResponse.json({ success: false, error: 'orderId é obrigatório' }, { status: 400 });
+    let rawBody: unknown;
+    try {
+      rawBody = await req.json();
+    } catch {
+      return NextResponse.json({ success: false, error: 'JSON inválido' }, { status: 400 });
     }
+
+    const parsedBody = pixRequestSchema.safeParse(rawBody);
+    if (!parsedBody.success) {
+      return NextResponse.json({ success: false, error: 'orderId inválido' }, { status: 400 });
+    }
+
+    const { orderId } = parsedBody.data;
 
     // 3. Buscar pedido e validar dono + status + método
     const { data: order, error: orderError } = await supabase
@@ -189,19 +208,17 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    console.error('[pix] Erro Mercado Pago:', data.message);
+    console.error('[pix] Erro Mercado Pago:', mpRes.status, data?.message);
 
-    return NextResponse.json(
-      {
-        success: false,
-        error: data.message || 'Erro ao gerar pagamento PIX no Mercado Pago',
-      },
-      { status: mpRes.status || 400 }
+    return paymentErrorResponse(
+      'payment_gateway_error',
+      mpRes.status >= 400 && mpRes.status < 500 ? 400 : 502,
+      'Não foi possível gerar o pagamento Pix no momento. Tente novamente.'
     );
   } catch (err: any) {
-    console.error('[pix] Exceção:', err?.message);
+    console.error('[pix] Exceção:', err);
     return NextResponse.json(
-      { success: false, error: err?.message || 'Erro de conexão com o Mercado Pago' },
+      { success: false, error: 'Erro interno ao gerar pagamento Pix' },
       { status: 500 }
     );
   }

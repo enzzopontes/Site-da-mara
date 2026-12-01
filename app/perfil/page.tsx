@@ -603,6 +603,7 @@ export default function PerfilPage() {
         .upsert(
           {
             id: user.id,
+            ...(user.email && { email: user.email }),
             full_name: trimmedName,
             phone: phoneDigits || null,
             cpf: cpfDigits || null,
@@ -674,6 +675,7 @@ export default function PerfilPage() {
         .upsert(
           {
             id: user.id,
+            ...(user.email && { email: user.email }),
             [key]: nextValue,
             updated_at: new Date().toISOString(),
           },

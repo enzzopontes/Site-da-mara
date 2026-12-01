@@ -13,20 +13,21 @@ declare global {
   }
 }
 
+/** Opt-in: sem escolha salva (ou SSR) = NEGADO. Só `marketing: true` libera. */
 export function hasMarketingConsent(): boolean {
   if (typeof window === "undefined") {
-    return true;
+    return false;
   }
 
   try {
     const stored = window.localStorage.getItem(COOKIE_CONSENT_KEY) || "";
     if (!stored) {
-      return true;
+      return false;
     }
     const parsed = JSON.parse(stored) as { marketing?: unknown } | null;
-    return parsed?.marketing !== false;
+    return parsed?.marketing === true;
   } catch {
-    return true;
+    return false;
   }
 }
 

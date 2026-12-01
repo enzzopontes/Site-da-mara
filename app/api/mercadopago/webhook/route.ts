@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
     const secret = process.env.MERCADO_PAGO_WEBHOOK_SECRET;
     if (!secret) {
       console.error('[webhook] MERCADO_PAGO_WEBHOOK_SECRET não configurado');
-      return NextResponse.json({ error: 'MERCADO_PAGO_WEBHOOK_SECRET não configurado' }, { status: 500 });
+      return NextResponse.json({ error: 'internal_error' }, { status: 500 });
     }
 
     // 1. Assinatura x-signature OBRIGATÓRIA antes de qualquer checagem de dados
@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
 
     if (!signatureHeader) {
       console.error('[webhook] Assinatura ausente ou incompleta');
-      return NextResponse.json({ error: 'Assinatura inválida ou ausente' }, { status: 401 });
+      return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
     }
 
     // 2. Extração de dataId e type
@@ -55,7 +55,7 @@ export async function POST(req: NextRequest) {
     }
 
     if (!dataId) {
-      return NextResponse.json({ error: 'Identificador do evento ausente' }, { status: 401 });
+      return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
     }
 
     // 3. Validação consolidada de assinatura HMAC + janela de tolerância anti-replay
@@ -69,7 +69,7 @@ export async function POST(req: NextRequest) {
 
     if (!signatureCheck.isValid) {
       console.error('[webhook] Falha na validação de assinatura:', signatureCheck.error);
-      return NextResponse.json({ error: signatureCheck.error || 'Assinatura inválida' }, { status: 401 });
+      return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
     }
 
     // Simulação ou teste disparado pelo painel do Mercado Pago (id 123456)
@@ -85,7 +85,7 @@ export async function POST(req: NextRequest) {
     const token = process.env.MERCADO_PAGO_ACCESS_TOKEN;
     if (!token) {
       console.error('[webhook] MERCADO_PAGO_ACCESS_TOKEN ausente');
-      return NextResponse.json({ error: 'MERCADO_PAGO_ACCESS_TOKEN não configurado' }, { status: 500 });
+      return NextResponse.json({ error: 'internal_error' }, { status: 500 });
     }
 
     // Buscar o pagamento no Mercado Pago (GET /v1/payments/{id})
@@ -97,13 +97,13 @@ export async function POST(req: NextRequest) {
       });
     } catch (fetchErr: any) {
       console.error('[webhook] Falha de rede ao consultar pagamento no MP:', fetchErr?.message);
-      return NextResponse.json({ error: 'Falha de rede ao consultar Mercado Pago' }, { status: 500 });
+      return NextResponse.json({ error: 'internal_error' }, { status: 500 });
     }
 
     if (!mpRes.ok) {
       console.error(`[webhook] Erro ao buscar pagamento ${dataId} no MP: status ${mpRes.status}`);
       if (mpRes.status === 429 || mpRes.status >= 500) {
-        return NextResponse.json({ error: `Mercado Pago API indisponível (${mpRes.status})` }, { status: 500 });
+        return NextResponse.json({ error: 'internal_error' }, { status: 500 });
       }
       return NextResponse.json({ received: true, ignored: `mp_error_${mpRes.status}` }, { status: 200 });
     }

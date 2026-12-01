@@ -33,8 +33,12 @@ export function buildContentSecurityPolicy({
     "default-src 'self'",
     scriptSrc,
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "img-src 'self' data: blob: https:",
+    "img-src 'self' data: blob: https://*.supabase.co https://*.mercadopago.com https://*.mercadolivre.com https://*.mlstatic.com https://*.googleapis.com https://*.gstatic.com https://*.googleusercontent.com https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://*.facebook.com https://*.fbcdn.net https://images.unsplash.com https://raw.githubusercontent.com https://www.transparenttextures.com",
     "font-src 'self' data: https://fonts.gstatic.com",
+    // Alarme sonoro do admin (/sounds/new_order.mp3). Sem fallback remoto.
+    // Gateway CAPI do Meta (https://*.on.aws/events, https://*.cloud.run/events) e
+    // data.handyapi.com ficam BLOQUEADOS de propósito: Purchase vai pela CAPI própria (server-side).
+    "media-src 'self' data:",
     "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.mercadopago.com https://www.facebook.com https://connect.facebook.net https://*.facebook.com https://maps.googleapis.com https://maps.gstatic.com https://viacep.com.br https://nominatim.openstreetmap.org https://vitals.vercel-insights.com",
     "frame-src 'self' https://sdk.mercadopago.com https://www.facebook.com",
     "worker-src 'self' blob:",

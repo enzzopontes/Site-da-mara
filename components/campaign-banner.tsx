@@ -252,15 +252,20 @@ export function CampaignBanner() {
                   {badgeText}
                 </div>
               )}
-              {couponCode && (
-                <div className="absolute bottom-2.5 right-2.5 sm:bottom-3.5 sm:right-3.5 z-20 bg-black/80 backdrop-blur-md text-white text-[10px] sm:text-xs font-bold px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-lg border border-white/15">
-                  <Tag className="w-3.5 h-3.5 text-[#E3A008]" />
-                  <span>
-                    Cupom: <strong className="text-[#E3A008] font-black">{couponCode}</strong> (Toque para aplicar)
-                  </span>
-                </div>
-              )}
             </div>
+            {couponCode && (
+              <button
+                type="button"
+                onClick={() => handleBannerClick(single)}
+                className="mt-1.5 w-full min-h-11 flex items-center justify-center gap-1.5 rounded-xl bg-white border border-[#FCE8C3] text-[#1F1B16] text-xs sm:text-sm font-bold px-3 py-2 shadow-2xs active:scale-[0.98] transition-all cursor-pointer"
+              >
+                <Tag className="w-4 h-4 text-[#E3A008] shrink-0" aria-hidden="true" />
+                <span className="truncate">
+                  Cupom <strong className="text-[#C1440E] font-black">{couponCode}</strong>
+                  <span className="text-[#717171] font-medium"> · Toque para aplicar</span>
+                </span>
+              </button>
+            )}
           </div>
         </section>
       </>
@@ -312,16 +317,20 @@ export function CampaignBanner() {
                         </div>
                       )}
 
-                      {/* Chip de Cupom Vinculado */}
-                      {couponCode && (
-                        <div className="absolute bottom-2.5 right-2.5 sm:bottom-3.5 sm:right-3.5 z-20 bg-black/80 backdrop-blur-md text-white text-[10px] sm:text-xs font-bold px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-lg border border-white/15 hover:bg-black transition-colors">
-                          <Tag className="w-3.5 h-3.5 text-[#E3A008]" />
-                          <span>
-                            Cupom: <strong className="text-[#E3A008] font-black">{couponCode}</strong> (Toque para aplicar)
-                          </span>
-                        </div>
-                      )}
                     </div>
+                    {couponCode && (
+                      <button
+                        type="button"
+                        onClick={() => handleBannerClick(banner)}
+                        className="mt-1.5 w-full min-h-11 flex items-center justify-center gap-1.5 rounded-xl bg-white border border-[#FCE8C3] text-[#1F1B16] text-xs sm:text-sm font-bold px-3 py-2 shadow-2xs active:scale-[0.98] transition-all cursor-pointer"
+                      >
+                        <Tag className="w-4 h-4 text-[#E3A008] shrink-0" aria-hidden="true" />
+                        <span className="truncate">
+                          Cupom <strong className="text-[#C1440E] font-black">{couponCode}</strong>
+                          <span className="text-[#717171] font-medium"> · Toque para aplicar</span>
+                        </span>
+                      </button>
+                    )}
                   </div>
                 )
               })}

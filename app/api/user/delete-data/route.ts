@@ -4,6 +4,18 @@ import { authenticateRequestUser } from "@/lib/supabase/route-auth"
 import { evaluateOriginForCors } from "@/lib/security-transport"
 import { checkRateLimitDistributed } from "@/lib/rate-limit"
 import { secureRandomBetween } from "@/lib/secure-random"
+import { assertSameOriginForCookieAuth } from "@/lib/security-csrf"
+import { getClientIp } from "@/lib/client-ip"
+import { createServerClient } from "@/lib/supabase/server"
+import {
+  ANONYMIZED_FEEDBACK_FIELDS,
+  ANONYMIZED_ORDER_FIELDS,
+  REAUTH_REQUIRED_CODE,
+  REAUTH_REQUIRED_MESSAGE,
+  hasPasswordLogin,
+  isRecentSession,
+  stripMetaCtx,
+} from "@/lib/account-deletion"
 
 const ALLOWED_ORIGINS = [
   "https://batatatop.vercel.app",
@@ -87,16 +99,62 @@ function isMissingRelationOrColumnError(error: { code?: string; message?: string
   )
 }
 
+function reauthRequiredResponse(corsHeaders: Record<string, string>) {
+  return NextResponse.json(
+    { error: REAUTH_REQUIRED_MESSAGE, code: REAUTH_REQUIRED_CODE },
+    { status: 401, headers: corsHeaders }
+  )
+}
+
+async function getRequestAccessToken(req: NextRequest): Promise<string | null> {
+  const bearer = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "").trim()
+  if (bearer) return bearer
+  try {
+    const serverClient = await createServerClient()
+    const { data } = await serverClient.auth.getSession()
+    return data.session?.access_token ?? null
+  } catch {
+    return null
+  }
+}
+
+/** Valida a senha com client anon sem persistir sessão/cookies. */
+async function verifyPassword(email: string, password: string, userId: string): Promise<boolean> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  if (!url || !anonKey || !email || !password) return false
+  try {
+    const anon = createClient(url, anonKey, {
+      auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
+    })
+    const { data, error } = await anon.auth.signInWithPassword({ email, password })
+    return !error && data?.user?.id === userId
+  } catch {
+    return false
+  }
+}
+
 export async function POST(req: NextRequest) {
   const corsHeaders = buildCorsHeaders(req)
   try {
-    const clientIp =
-      req.headers.get("x-vercel-ip") ||
-      req.headers.get("x-real-ip") ||
-      req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-      "127.0.0.1"
+    if (!assertSameOriginForCookieAuth(req)) {
+      return NextResponse.json(
+        { error: "Origem da requisição não permitida." },
+        { status: 403, headers: corsHeaders }
+      )
+    }
 
-    const ipRl = await checkRateLimitDistributed(`delete-data:ip:${clientIp}`, 5, 15 * 60 * 1000)
+    const clientIp = getClientIp(req.headers)
+
+    const ipRl = await checkRateLimitDistributed(`delete-data:ip:${clientIp}`, 5, 15 * 60 * 1000, {
+      failClosed: true,
+    })
+    if (ipRl.source === "unavailable") {
+      return NextResponse.json(
+        { error: "Serviço temporariamente indisponível. Tente novamente em instantes.", code: "rate_limit_unavailable" },
+        { status: 503, headers: corsHeaders }
+      )
+    }
     if (!ipRl.success) {
       return NextResponse.json(
         { error: "Muitas solicitações. Aguarde alguns minutos e tente novamente." },
@@ -121,6 +179,20 @@ export async function POST(req: NextRequest) {
       .maybeSingle()
 
     const body = await req.json().catch(() => ({}))
+
+    // Reautenticação: senha (contas e-mail+senha) ou login recente (contas só OAuth).
+    if (hasPasswordLogin(user)) {
+      const password = typeof body.password === "string" ? body.password : ""
+      if (!password || password.length > 256 || !(await verifyPassword(String(user.email || ""), password, user.id))) {
+        return reauthRequiredResponse(corsHeaders)
+      }
+    } else {
+      const accessToken = await getRequestAccessToken(req)
+      if (!isRecentSession(accessToken, user.last_sign_in_at)) {
+        return reauthRequiredResponse(corsHeaders)
+      }
+    }
+
     const rawIdentifier = String(body.identifier || "").trim()
 
     const hasAccountContact = Boolean(
@@ -160,6 +232,46 @@ export async function POST(req: NextRequest) {
     const nowIso = new Date().toISOString()
     const protocol = `LGPD-EXC-${Date.now().toString(36).toUpperCase()}-${secureRandomBetween(1000, 9999)}`
 
+    // Remove cartões salvos no Mercado Pago antes de excluir localmente (best-effort)
+    const mpAccessToken = process.env.MERCADO_PAGO_ACCESS_TOKEN
+    if (mpAccessToken) {
+      const { data: userCards, error: cardsFetchError } = await supabaseAdmin
+        .from("payment_cards")
+        .select("mp_customer_id, mp_card_id")
+        .eq("user_id", user.id)
+
+      if (cardsFetchError) {
+        console.warn("[delete-data] Aviso ao buscar cartões para remoção no Mercado Pago:", cardsFetchError.message)
+      } else if (userCards && userCards.length > 0) {
+        await Promise.all(
+          userCards
+            .filter((card) => card.mp_customer_id && card.mp_card_id)
+            .map(async (card) => {
+              try {
+                const mpRes = await fetch(
+                  `https://api.mercadopago.com/v1/customers/${encodeURIComponent(card.mp_customer_id)}/cards/${encodeURIComponent(card.mp_card_id)}`,
+                  {
+                    method: "DELETE",
+                    headers: {
+                      Authorization: `Bearer ${mpAccessToken}`,
+                    },
+                    signal: AbortSignal.timeout(8000),
+                  }
+                )
+                if (!mpRes.ok) {
+                  console.warn(`[delete-data] Aviso ao remover cartão no Mercado Pago: HTTP ${mpRes.status}`)
+                }
+              } catch (mpErr: unknown) {
+                console.warn(
+                  "[delete-data] Aviso ao remover cartão no Mercado Pago:",
+                  mpErr instanceof Error ? mpErr.message : "unknown"
+                )
+              }
+            })
+        )
+      }
+    }
+
     // NEW-02 FIX: Remove coluna inexistente is_deleted, limpa cpf, payment_cards e user_push_tokens, e valida erros
     const [addrRes, cardsRes, tokensRes, adminTokensRes, notifReadsRes, loyaltyRes] = await Promise.all([
       supabaseAdmin.from("addresses").delete().eq("user_id", user.id),
@@ -169,6 +281,40 @@ export async function POST(req: NextRequest) {
       supabaseAdmin.from("notification_reads").delete().eq("user_id", user.id),
       supabaseAdmin.from("loyalty_rewards").delete().eq("user_id", user.id),
     ])
+
+    // LGPD: anonimiza pedidos (preserva valores/itens) e feedbacks; remove meta_ctx (IP, user-agent, fbp, fbc)
+    const anonymizeErrors: Array<{ code?: string; message?: string }> = []
+    const { data: userOrders, error: ordersFetchError } = await supabaseAdmin
+      .from("orders")
+      .select("id, metadata")
+      .eq("user_id", user.id)
+    if (ordersFetchError) {
+      anonymizeErrors.push(ordersFetchError)
+    } else {
+      const results = await Promise.all(
+        (userOrders || []).map((order: { id: string; metadata: unknown }) =>
+          supabaseAdmin
+            .from("orders")
+            .update({ ...ANONYMIZED_ORDER_FIELDS, metadata: stripMetaCtx(order.metadata) })
+            .eq("id", order.id)
+        )
+      )
+      for (const r of results) if (r.error) anonymizeErrors.push(r.error)
+    }
+    const feedbackAnonRes = await supabaseAdmin
+      .from("feedbacks")
+      .update({ ...ANONYMIZED_FEEDBACK_FIELDS })
+      .eq("user_id", user.id)
+    if (feedbackAnonRes.error && !isMissingRelationOrColumnError(feedbackAnonRes.error)) {
+      anonymizeErrors.push(feedbackAnonRes.error)
+    }
+    if (anonymizeErrors.length > 0) {
+      console.error("[delete-data] Erro ao anonimizar pedidos/feedbacks:", anonymizeErrors[0].message)
+      return NextResponse.json(
+        { error: "Não foi possível concluir a anonimização dos seus dados no banco." },
+        { status: 500, headers: corsHeaders }
+      )
+    }
 
     let profileRes = await supabaseAdmin
       .from("profiles")

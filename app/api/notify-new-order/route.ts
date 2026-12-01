@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { z } from 'zod';
 import { authenticateRequestUser } from '@/lib/supabase/route-auth';
-import { isAdminUser } from '@/lib/supabase/admin';
+import { assertSameOriginForCookieAuth } from '@/lib/security-csrf';
+import { isAdminUser } from '@/lib/supabase/admin-server';
 import { sendBarkNotification } from '@/lib/bark-service';
 
 import {
@@ -62,6 +64,13 @@ export async function POST(req: NextRequest) {
   const corsHeaders = { 'Access-Control-Allow-Origin': corsOrigin, 'Vary': 'Origin' };
 
   try {
+    if (!assertSameOriginForCookieAuth(req)) {
+      return NextResponse.json(
+        { success: false, error: 'Origem da requisição não permitida' },
+        { status: 403, headers: corsHeaders }
+      );
+    }
+
     const supabase = getSupabaseAdmin();
     const user = await authenticateRequestUser(req, supabase);
     if (!user) {
@@ -71,14 +80,25 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { orderId } = await req.json();
-
-    if (!orderId) {
+    let rawBody: unknown;
+    try {
+      rawBody = await req.json();
+    } catch {
       return NextResponse.json(
-        { success: false, error: 'orderId obrigatorio' },
+        { success: false, error: 'JSON inválido' },
         { status: 400, headers: corsHeaders },
       );
     }
+
+    const parsed = z.object({ orderId: z.string().uuid() }).safeParse(rawBody);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { success: false, error: 'orderId inválido' },
+        { status: 400, headers: corsHeaders },
+      );
+    }
+
+    const { orderId } = parsed.data;
 
     const { data: order, error: orderError } = await supabase
       .from('orders')

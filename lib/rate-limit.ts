@@ -99,10 +99,38 @@ export interface DistributedRateLimitOptions {
   serviceRoleKey?: string;
   timeoutMs?: number;
   fetchImpl?: typeof fetch;
+  /**
+   * Rotas sensíveis (pagamento, exclusão de dados): se o RPC check_rate_limit estiver
+   * indisponível/timeout/resposta inválida, NÃO cai no fallback em memória; retorna
+   * `success: false` com `source: "unavailable"` para o chamador responder 503.
+   */
+  failClosed?: boolean;
 }
 
 export interface DistributedRateLimitResult extends RateLimitResult {
-  source: "distributed" | "memory-fallback";
+  source: "distributed" | "memory-fallback" | "unavailable";
+}
+
+export const RATE_LIMIT_UNAVAILABLE_CODE = "rate_limit_unavailable";
+
+/**
+ * Rotas que devem falhar fechado. O webhook do Mercado Pago fica de fora de propósito
+ * (não pode ser derrubado por indisponibilidade do RPC).
+ */
+export function isFailClosedPath(pathname: string): boolean {
+  if (pathname.startsWith("/api/mercadopago/webhook")) return false;
+  // Polling do Pix (a cada ~3s) e consulta de parcelas nao movimentam dinheiro: mantem fallback em memoria.
+  if (
+    pathname.startsWith("/api/mercadopago/pix-status") ||
+    pathname.startsWith("/api/mercadopago/installments")
+  ) {
+    return false;
+  }
+  return (
+    pathname.startsWith("/api/mercadopago/") ||
+    pathname === "/api/user/delete-data" ||
+    pathname.startsWith("/api/user/delete-data/")
+  );
 }
 
 export async function checkRateLimitDistributed(
@@ -122,11 +150,22 @@ export async function checkRateLimitDistributed(
     ""
   ).trim();
 
+  const degraded = (): DistributedRateLimitResult =>
+    options?.failClosed
+      ? {
+          success: false,
+          limit,
+          remaining: 0,
+          resetTime: Date.now() + windowMs,
+          source: "unavailable",
+        }
+      : {
+          ...checkRateLimit(key, limit, windowMs),
+          source: "memory-fallback",
+        };
+
   if (!supabaseUrl || !serviceRoleKey) {
-    return {
-      ...checkRateLimit(key, limit, windowMs),
-      source: "memory-fallback",
-    };
+    return degraded();
   }
 
   const timeoutMs = Math.min(Math.max(100, options?.timeoutMs ?? 600), 800);
@@ -155,10 +194,7 @@ export async function checkRateLimitDistributed(
     );
 
     if (!response.ok) {
-      return {
-        ...checkRateLimit(key, limit, windowMs),
-        source: "memory-fallback",
-      };
+      return degraded();
     }
 
     const payload: unknown = await response.json();
@@ -169,10 +205,7 @@ export async function checkRateLimitDistributed(
       typeof row !== "object" ||
       typeof (row as { allowed?: unknown }).allowed !== "boolean"
     ) {
-      return {
-        ...checkRateLimit(key, limit, windowMs),
-        source: "memory-fallback",
-      };
+      return degraded();
     }
 
     const parsed = row as {
@@ -198,10 +231,7 @@ export async function checkRateLimitDistributed(
       source: "distributed",
     };
   } catch {
-    return {
-      ...checkRateLimit(key, limit, windowMs),
-      source: "memory-fallback",
-    };
+    return degraded();
   } finally {
     clearTimeout(timer);
   }

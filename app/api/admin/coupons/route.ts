@@ -2,39 +2,11 @@ import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
 import { z } from "zod"
 import { authenticateRequestUser } from "@/lib/supabase/route-auth"
-import { isAdminUser } from "@/lib/supabase/admin"
+import { isAdminUser } from "@/lib/supabase/admin-server"
+import { assertSameOriginForCookieAuth } from "@/lib/security-csrf"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
-
-function assertSameOriginForCookieAuth(req: NextRequest): boolean {
-  if (
-    req.headers.get("authorization")?.toLowerCase().startsWith("bearer ") &&
-    !req.headers.get("cookie")
-  ) {
-    return true
-  }
-
-  const secFetchSite = req.headers.get("sec-fetch-site")?.toLowerCase()
-  if (secFetchSite && secFetchSite !== "same-origin" && secFetchSite !== "none") {
-    return false
-  }
-
-  const originOrReferer = req.headers.get("origin") || req.headers.get("referer")
-  if (originOrReferer) {
-    let parsed: URL
-    try {
-      parsed = new URL(originOrReferer)
-    } catch {
-      return false
-    }
-    if (parsed.host !== req.nextUrl.host) {
-      return false
-    }
-  }
-
-  return true
-}
 
 function getServiceClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL

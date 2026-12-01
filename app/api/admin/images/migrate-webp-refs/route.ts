@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
 import { z } from "zod"
 import { authenticateRequestUser } from "@/lib/supabase/route-auth"
-import { isAdminUser } from "@/lib/supabase/admin"
+import { isAdminUser } from "@/lib/supabase/admin-server"
 import { assertSameOriginForCookieAuth } from "@/lib/security-csrf"
 
 export const runtime = "nodejs"

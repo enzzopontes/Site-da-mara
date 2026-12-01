@@ -17,7 +17,7 @@ export async function GET() {
     }
 
     // Busca dados associados ao titular (NEW-02: colunas reais total_amount e order_items)
-    const [profileRes, ordersRes, addressesRes] = await Promise.all([
+    const [profileRes, ordersRes, addressesRes, feedbacksRes, loyaltyRewardsRes] = await Promise.all([
       supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
       supabase
         .from("orders")
@@ -25,7 +25,19 @@ export async function GET() {
         .eq("user_id", user.id)
         .order("created_at", { ascending: false }),
       supabase.from("addresses").select("*").eq("user_id", user.id),
+      supabase
+        .from("feedbacks")
+        .select("id, order_id, rating, comment, customer_name, customer_phone, created_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("loyalty_rewards")
+        .select("id, cycle_number, reward_type, coupon_code, claimed, claimed_at, created_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false }),
     ])
+
+    const profile = (profileRes.data || null) as Record<string, unknown> | null
 
     if (ordersRes.error) {
       console.error("[export-data] Erro ao buscar pedidos:", ordersRes.error.message)
@@ -54,7 +66,14 @@ export async function GET() {
       },
       perfil: profileRes.data || null,
       enderecosCadastrados: addressesRes.data || [],
-      historicoPedidos: ordersRes.data || []
+      historicoPedidos: ordersRes.data || [],
+      feedbacks: feedbacksRes.error ? [] : feedbacksRes.data || [],
+      fidelidade: {
+        loyalty_orders_count: profile?.loyalty_orders_count ?? null,
+        loyalty_rewards_claimed: profile?.loyalty_rewards_claimed ?? null,
+        loyalty_last_reward_at: profile?.loyalty_last_reward_at ?? null,
+        loyalty_rewards: loyaltyRewardsRes.error ? [] : loyaltyRewardsRes.data || []
+      }
     }
 
     const jsonString = JSON.stringify(exportPayload, null, 2)

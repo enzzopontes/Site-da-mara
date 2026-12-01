@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { getSupabase } from "@/lib/supabase-fix"
 import { createClient } from "@supabase/supabase-js"
+import { sanitizePublicReviews } from "@/lib/feedback-mask"
 
 export const revalidate = 30
 
@@ -43,7 +44,7 @@ export async function GET() {
         .limit(50)
 
       if (!fbError && Array.isArray(rawFeedbacks) && rawFeedbacks.length > 0) {
-        reviewsList = rawFeedbacks
+        reviewsList = sanitizePublicReviews(rawFeedbacks)
 
         // Cálculo aritmético exato: sum(rating) / total
         let sumRatings = 0
@@ -76,7 +77,7 @@ export async function GET() {
 
         const { data: rpcList } = await sb.rpc("get_public_feedbacks", { p_limit: 20 })
         if (Array.isArray(rpcList) && rpcList.length > 0) {
-          reviewsList = rpcList
+          reviewsList = sanitizePublicReviews(rpcList)
         }
       }
     } catch (err) {

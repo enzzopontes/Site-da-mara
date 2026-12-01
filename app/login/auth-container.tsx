@@ -588,13 +588,16 @@ export function AuthContainer({
 
       const { data: sessionData } = await supabase.auth.getSession()
       const userId = updatedUserData?.user?.id || sessionData?.session?.user?.id
+      // profiles.email é NOT NULL: o Postgres valida antes do ON CONFLICT, então o upsert precisa do email.
+      const userEmail = updatedUserData?.user?.email || sessionData?.session?.user?.email
 
-      if (userId) {
+      if (userId && userEmail) {
         const { error: profileError } = await supabase
           .from("profiles")
           .upsert(
             {
               id: userId,
+              email: userEmail,
               full_name: trimmedName,
               cpf: cleanCpf,
               updated_at: new Date().toISOString(),

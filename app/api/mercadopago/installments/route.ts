@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { authenticateRequestUser } from '@/lib/supabase/route-auth';
+import { assertSameOriginForCookieAuth } from '@/lib/security-csrf';
+import { paymentErrorResponse } from '@/lib/api-errors';
 
 function getSupabaseAdmin() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -13,14 +15,20 @@ function getSupabaseAdmin() {
 // Para cartão salvo, BIN/bandeira/emissor vêm do cartão do customer no MP (customerId nunca sai do servidor).
 export async function POST(req: NextRequest) {
   try {
+    if (!assertSameOriginForCookieAuth(req)) {
+      return NextResponse.json({ success: false, code: 'forbidden_origin', error: 'Origem não permitida' }, { status: 403 });
+    }
+
     const accessToken = process.env.MERCADO_PAGO_ACCESS_TOKEN;
     if (!accessToken) {
-      return NextResponse.json({ success: false, error: 'config: MERCADO_PAGO_ACCESS_TOKEN ausente' }, { status: 500 });
+      console.error('[installments] Configuração ausente: token do Mercado Pago');
+      return paymentErrorResponse('payment_config_error', 500);
     }
 
     const supabase = getSupabaseAdmin();
     if (!supabase) {
-      return NextResponse.json({ success: false, error: 'config: Supabase não configurado' }, { status: 500 });
+      console.error('[installments] Configuração ausente: Supabase service role');
+      return paymentErrorResponse('payment_config_error', 500);
     }
 
     const user = await authenticateRequestUser(req, supabase);
@@ -79,7 +87,8 @@ export async function POST(req: NextRequest) {
     const data = await mpRes.json().catch(() => null);
 
     if (!mpRes.ok || !Array.isArray(data)) {
-      return NextResponse.json({ success: false, error: data?.message || 'Erro ao consultar parcelamento' }, { status: 502 });
+      console.error('[installments] Erro Mercado Pago:', mpRes.status, data?.message);
+      return paymentErrorResponse('payment_gateway_error', 502, 'Erro ao consultar parcelamento. Tente novamente.');
     }
 
     const credit = data.find((m: any) => m.payment_type_id === 'credit_card');
@@ -105,6 +114,6 @@ export async function POST(req: NextRequest) {
     });
   } catch (err: any) {
     console.error('[installments] Exceção:', err?.message);
-    return NextResponse.json({ success: false, error: err?.message || 'Erro de conexão' }, { status: 500 });
+    return paymentErrorResponse('payment_gateway_error', 500, 'Erro de conexão com o serviço de pagamento. Tente novamente.');
   }
 }
