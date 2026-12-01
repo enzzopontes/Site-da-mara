@@ -221,3 +221,11 @@ Removidas: `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` e `GOOGLE_MAPS_API_KEY` (o mapa ago
 - [ ] Mudou schema? Criou `scripts/0NN_*.sql`?
 - [ ] `npm run lint` e `npm test` passam?
 - [ ] Mexeu em checkout/pedido? Testou criação do pedido, notificação Bark/Expo e evento Purchase (Pixel + CAPI)?
+
+---
+
+## 11. Onde ver erros (checklist do dono)
+- **Painel de saúde**: `/admin/saude` (menu "Saúde do Sistema"). Cartões verdes = ok; vermelhos = olhar os pedidos listados. Usa a RPC `admin_health_report` (`scripts/041`), só admin.
+- **Vercel**: projeto → *Logs* (filtre por *Error*) e *Deployments* (build vermelho = deploy falhou).
+- **Supabase**: *Logs & Analytics* → API / Postgres / Auth; *Advisors* → Security e Performance.
+- **Mercado Pago**: painel → *Webhooks* → histórico de notificações (falhas de entrega).
