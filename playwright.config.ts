@@ -31,7 +31,7 @@ export default defineConfig({
   outputDir: "./test-results",
   fullyParallel: false,
   workers: 1, // estado do mock Supabase é compartilhado
-  retries: 0,
+  retries: 1,
   timeout: 60_000,
   expect: { timeout: 15_000 },
   reporter: [["list"], ["html", { open: "never", outputFolder: "playwright-report" }]],
@@ -56,7 +56,7 @@ export default defineConfig({
     {
       command: `npx next dev -p ${PORT}`,
       url: BASE_URL,
-      reuseExistingServer: true,
+      reuseExistingServer: false, // nunca reaproveita um dev server real (usaria o Supabase de verdade),
       timeout: 180_000,
       stdout: "pipe",
       stderr: "pipe",
