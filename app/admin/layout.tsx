@@ -37,6 +37,7 @@ import {
   Bell,
   Search,
   LayoutGrid,
+  ArrowLeft,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -609,7 +610,43 @@ function AdminLayoutContent({
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* Topbar iFood Partner Style */}
         <header className="bg-white border-b border-stone-200 shrink-0 z-20 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
-          <div className="h-14 md:h-16 px-4 md:px-6 flex items-center justify-between gap-3 md:gap-4">
+          {/* Header mobile compacto (< lg), igual ao app */}
+          <div className="lg:hidden h-14 px-3 flex items-center gap-3">
+            <Link
+              href="/"
+              aria-label="Voltar para a loja"
+              title="Voltar para a página inicial da loja"
+              className="h-10 w-10 shrink-0 rounded-xl border border-stone-200 bg-white flex items-center justify-center text-[#1F1B16] hover:bg-stone-50 active:bg-stone-100"
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </Link>
+            <div className="min-w-0 flex-1 leading-tight">
+              <p className="text-[11px] font-semibold text-stone-500 truncate">Batata Top · Parceiro</p>
+              <h2 className="text-lg font-black text-[#1F1B16] tracking-tight truncate">
+                {pathname === "/admin" ? "Painel Admin" : currentRouteName}
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsHoursModalOpen(true)}
+              aria-label="Horários de funcionamento"
+              className="h-10 w-10 shrink-0 rounded-xl border border-stone-200 bg-white flex items-center justify-center text-stone-700 hover:bg-stone-50"
+            >
+              <Clock className="h-4 w-4 text-[#E3A008]" />
+            </button>
+            <div
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-black uppercase tracking-wide border shrink-0 ${
+                isStoreOpen
+                  ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                  : "bg-rose-50 text-rose-800 border-rose-200"
+              }`}
+            >
+              <span className={`h-2 w-2 rounded-full ${isStoreOpen ? "bg-emerald-600" : "bg-rose-600"}`} />
+              {isStoreOpen ? "Aberta" : "Fechada"}
+            </div>
+          </div>
+
+          <div className="hidden lg:flex h-16 px-6 items-center justify-between gap-4">
             <div className="flex items-center gap-3 md:gap-4 min-w-0 flex-1">
               <div className="flex items-center gap-3 shrink-0">
                 <button
@@ -744,7 +781,7 @@ function AdminLayoutContent({
 
           {/* Barra de busca contextual no header mobile */}
           {searchConfig && (
-            <div className="md:hidden px-4 pb-2.5 pt-0.5">
+            <div className="lg:hidden px-3 pb-2.5 pt-0.5">
               <div className="relative w-full">
                 <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400" />
                 <input
