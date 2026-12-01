@@ -211,7 +211,7 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
                     onOpenChange(false)
                     router.push("/cardapio")
                   }}
-                  className="mt-2 px-5 py-2.5 bg-[#E3A008] hover:bg-[#C68A07] active:scale-95 text-white font-bold text-xs rounded-full shadow-sm transition-all cursor-pointer"
+                  className="mt-2 px-5 py-2.5 bg-[#E3A008] hover:bg-[#C68A07] active:scale-95 text-[#1F1B16] font-bold text-xs rounded-full shadow-sm transition-all cursor-pointer"
                 >
                   Explorar Cardápio
                 </button>
@@ -293,7 +293,7 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
                             <button
                               type="button"
                               onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                              className="w-7 h-7 rounded-full bg-[#E3A008] hover:bg-[#C68A07] text-white flex items-center justify-center transition-colors active:scale-95 shadow-xs cursor-pointer"
+                              className="w-7 h-7 rounded-full bg-[#E3A008] hover:bg-[#C68A07] text-[#1F1B16] flex items-center justify-center transition-colors active:scale-95 shadow-xs cursor-pointer"
                               aria-label="Aumentar quantidade"
                             >
                               <Plus className="w-3.5 h-3.5" />
@@ -404,7 +404,7 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
                   <button
                     type="button"
                     onClick={handleCheckout}
-                    className="flex-1 bg-[#E3A008] hover:bg-[#C68A07] active:scale-[0.98] text-white font-black text-sm sm:text-base h-12 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    className="flex-1 bg-[#E3A008] hover:bg-[#C68A07] active:scale-[0.98] text-[#1F1B16] font-black text-sm sm:text-base h-12 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <span>Ir para a finalização</span>
                     <ArrowRight className="w-4 h-4" />

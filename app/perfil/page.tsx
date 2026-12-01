@@ -800,7 +800,7 @@ export default function PerfilPage() {
                   <button
                     type="button"
                     onClick={() => router.push("/login")}
-                    className="w-full py-3 px-5 rounded-xl bg-[#E3A008] hover:bg-[#CA8A04] active:bg-[#A16207] text-white font-semibold text-sm shadow-xs active:scale-[0.98] transition-all cursor-pointer"
+                    className="w-full py-3 px-5 rounded-xl bg-[#E3A008] hover:bg-[#CA8A04] active:bg-[#A16207] text-[#1F1B16] font-semibold text-sm shadow-xs active:scale-[0.98] transition-all cursor-pointer"
                   >
                     Entrar ou cadastrar
                   </button>
@@ -832,7 +832,7 @@ export default function PerfilPage() {
                             <button
                               type="button"
                               onClick={() => router.push("/login")}
-                              className="px-3.5 py-2 rounded-lg bg-[#E3A008] hover:bg-[#CA8A04] text-white font-semibold text-xs active:scale-[0.98] transition-all cursor-pointer"
+                              className="px-3.5 py-2 rounded-lg bg-[#E3A008] hover:bg-[#CA8A04] text-[#1F1B16] font-semibold text-xs active:scale-[0.98] transition-all cursor-pointer"
                             >
                               Entrar na conta
                             </button>
@@ -1236,7 +1236,7 @@ export default function PerfilPage() {
                                   <button
                                     type="button"
                                     onClick={handleAddAddress}
-                                    className="flex-1 py-2 px-3 rounded-lg bg-[#E3A008] hover:bg-[#CA8A04] text-white text-xs font-semibold active:scale-[0.98] transition-all cursor-pointer"
+                                    className="flex-1 py-2 px-3 rounded-lg bg-[#E3A008] hover:bg-[#CA8A04] text-[#1F1B16] text-xs font-semibold active:scale-[0.98] transition-all cursor-pointer"
                                   >
                                     Salvar Endereço
                                   </button>
@@ -1336,7 +1336,7 @@ export default function PerfilPage() {
                               <button
                                 type="submit"
                                 disabled={isSavingProfile}
-                                className="px-4 py-2 rounded-lg bg-[#E3A008] hover:bg-[#CA8A04] text-white text-xs font-semibold active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50"
+                                className="px-4 py-2 rounded-lg bg-[#E3A008] hover:bg-[#CA8A04] text-[#1F1B16] text-xs font-semibold active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50"
                               >
                                 {isSavingProfile
                                   ? "Salvando..."

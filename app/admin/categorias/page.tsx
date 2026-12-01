@@ -1158,7 +1158,7 @@ export default function AdminCategoriasPage() {
               type="button"
               onClick={openCreateModal}
               disabled={writesDisabled}
-              className="bg-[#E3A008] hover:bg-[#B5860A] text-white font-semibold shadow-xs"
+              className="bg-[#E3A008] hover:bg-[#B5860A] text-[#1F1B16] font-semibold shadow-xs"
             >
               <Plus className="size-4 mr-1.5" />
               Nova Categoria
@@ -1286,7 +1286,7 @@ export default function AdminCategoriasPage() {
           <Button
             type="button"
             onClick={() => loadCategories(true)}
-            className="mt-4 bg-[#E3A008] hover:bg-[#B5860A] text-white"
+            className="mt-4 bg-[#E3A008] hover:bg-[#B5860A] text-[#1F1B16]"
           >
             <RefreshCw className="size-4 mr-1.5" />
             Tentar novamente
@@ -1308,7 +1308,7 @@ export default function AdminCategoriasPage() {
             type="button"
             onClick={openCreateModal}
             disabled={writesDisabled}
-            className="mt-3 lg:mt-5 bg-[#E3A008] hover:bg-[#B5860A] text-white font-semibold"
+            className="mt-3 lg:mt-5 bg-[#E3A008] hover:bg-[#B5860A] text-[#1F1B16] font-semibold"
           >
             <Plus className="size-4 mr-1.5" />
             Nova Categoria
@@ -1387,7 +1387,7 @@ export default function AdminCategoriasPage() {
                         size="sm"
                         onClick={openCreateModal}
                         disabled={writesDisabled}
-                        className="bg-[#E3A008] hover:bg-[#B5860A] text-white"
+                        className="bg-[#E3A008] hover:bg-[#B5860A] text-[#1F1B16]"
                       >
                         <Plus className="size-3.5 mr-1" />
                         Nova Categoria
@@ -1533,7 +1533,7 @@ export default function AdminCategoriasPage() {
                                 const activeBg =
                                   opt.value === "app"
                                     ? "bg-[#C1440E] text-white border-[#C1440E] hover:bg-[#A6380A]"
-                                    : "bg-[#E3A008] text-white border-[#E3A008] hover:bg-[#C98D06]"
+                                    : "bg-[#E3A008] text-[#1F1B16] border-[#E3A008] hover:bg-[#C98D06]"
 
                                 return (
                                   <button
@@ -1710,7 +1710,7 @@ export default function AdminCategoriasPage() {
                             selected
                               ? opt.value === "app"
                                 ? "bg-[#C1440E] text-white shadow-xs"
-                                : "bg-[#E3A008] text-white shadow-xs"
+                                : "bg-[#E3A008] text-[#1F1B16] shadow-xs"
                               : "text-[#6E6258] hover:text-[#1F1A17]"
                           )}
                         >
@@ -2397,7 +2397,7 @@ function OrderTabToolbar({
           className={cn(
             "font-semibold transition-all",
             dirty
-              ? "bg-[#E3A008] hover:bg-[#B5860A] text-white shadow-sm"
+              ? "bg-[#E3A008] hover:bg-[#B5860A] text-[#1F1B16] shadow-sm"
               : "bg-[#ECE7E0] text-[#7A6E63]"
           )}
         >

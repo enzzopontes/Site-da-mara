@@ -949,7 +949,7 @@ export function CategoryFormModal({
                       <span
                         className={`mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
                           kind === "product_category"
-                            ? "bg-[#E3A008] text-white"
+                            ? "bg-[#E3A008] text-[#1F1B16]"
                             : "bg-[#F7F5F0] text-[#1F1B16]/70"
                         }`}
                       >
@@ -980,7 +980,7 @@ export function CategoryFormModal({
                       <span
                         className={`mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
                           kind === "home_shortcut"
-                            ? "bg-[#E3A008] text-white"
+                            ? "bg-[#E3A008] text-[#1F1B16]"
                             : "bg-[#F7F5F0] text-[#1F1B16]/70"
                         }`}
                       >

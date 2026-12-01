@@ -84,7 +84,7 @@ const statusConfig: Record<
     label: "Em Preparo",
     color: "text-amber-700",
     bgColor: "bg-yellow-50/50",
-    badgeBg: "bg-[#E3A008] text-white",
+    badgeBg: "bg-[#E3A008] text-[#1F1B16]",
     borderColor: "border-l-[#E3A008]",
     icon: ChefHat,
   },
@@ -571,7 +571,7 @@ export default function AdminPedidosPage() {
                 <Button
                   onClick={handleRefresh}
                   disabled={isRefreshing}
-                  className="bg-[#E3A008] hover:bg-[#B87F00] text-white font-bold rounded-xl lg:rounded-2xl gap-2 shadow-none lg:shadow-sm h-10 px-3 lg:h-11 lg:px-5"
+                  className="bg-[#E3A008] hover:bg-[#B87F00] text-[#1F1B16] font-bold rounded-xl lg:rounded-2xl gap-2 shadow-none lg:shadow-sm h-10 px-3 lg:h-11 lg:px-5"
                 >
                   <RefreshCw className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`} /> Atualizar
                 </Button>
@@ -585,7 +585,7 @@ export default function AdminPedidosPage() {
               onClick={() => setFilter("all")}
               className={`shrink-0 min-w-[5.5rem] px-3 py-2 sm:min-w-0 sm:p-3 rounded-xl lg:rounded-2xl font-bold text-xs transition-all flex flex-col items-center justify-center text-center ${
                 filter === "all"
-                  ? "bg-[#E3A008] text-white shadow-md shadow-amber-200/50 scale-[1.02]"
+                  ? "bg-[#E3A008] text-[#1F1B16] shadow-md shadow-amber-200/50 scale-[1.02]"
                   : "bg-white text-gray-700 border border-gray-200 hover:border-amber-300"
               }`}
             >
@@ -800,7 +800,7 @@ export default function AdminPedidosPage() {
                                   size="sm"
                                   onClick={() => handleStatusChange(order.id, "preparing")}
                                   disabled={updatingId === order.id}
-                                  className="bg-[#E3A008] hover:bg-[#B87F00] text-white font-bold rounded-lg lg:rounded-xl gap-1.5 shadow-none lg:shadow-sm h-10 lg:h-9 flex-1 lg:flex-none"
+                                  className="bg-[#E3A008] hover:bg-[#B87F00] text-[#1F1B16] font-bold rounded-lg lg:rounded-xl gap-1.5 shadow-none lg:shadow-sm h-10 lg:h-9 flex-1 lg:flex-none"
                                 >
                                   <ChefHat className="h-4 w-4" /> Iniciar Preparo
                                 </Button>

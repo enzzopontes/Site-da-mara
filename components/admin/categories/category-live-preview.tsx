@@ -766,7 +766,7 @@ export function CategoryLivePreview({
             className={cn(
               "inline-flex items-center justify-center gap-1 rounded-md px-2 py-1.5 text-[11px] font-semibold transition-colors",
               viewport === "mobile"
-                ? "bg-[#E3A008] text-white shadow-xs"
+                ? "bg-[#E3A008] text-[#1F1B16] shadow-xs"
                 : "text-[#6E6258] hover:text-[#1F1A17]"
             )}
           >
@@ -780,7 +780,7 @@ export function CategoryLivePreview({
             className={cn(
               "inline-flex items-center justify-center gap-1 rounded-md px-2 py-1.5 text-[11px] font-semibold transition-colors",
               viewport === "desktop"
-                ? "bg-[#E3A008] text-white shadow-xs"
+                ? "bg-[#E3A008] text-[#1F1B16] shadow-xs"
                 : "text-[#6E6258] hover:text-[#1F1A17]"
             )}
           >
@@ -890,7 +890,7 @@ export function CategoryLivePreview({
                   className={cn(
                     "rounded px-1.5 py-0.5 text-[10px] font-semibold transition-colors",
                     simCount === opt.value
-                      ? "bg-[#E3A008] text-white"
+                      ? "bg-[#E3A008] text-[#1F1B16]"
                       : "text-[#6E6258] hover:text-[#1F1A17]"
                   )}
                 >
@@ -1748,7 +1748,7 @@ export function CategoryLivePreview({
                       />
                     )}
 
-                    <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[#E3A008] text-[10px] font-bold text-white">
+                    <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[#E3A008] text-[10px] font-bold text-[#1F1B16]">
                       {idx + 1}
                     </span>
 
@@ -2057,7 +2057,7 @@ export function CategoryLivePreview({
               size="sm"
               onClick={onSaveChanges}
               disabled={savingChanges || writesDisabled}
-              className="h-7 px-2.5 text-xs bg-[#E3A008] hover:bg-[#c88c06] text-white font-bold"
+              className="h-7 px-2.5 text-xs bg-[#E3A008] hover:bg-[#c88c06] text-[#1F1B16] font-bold"
             >
               {savingChanges ? (
                 <>

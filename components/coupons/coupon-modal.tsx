@@ -169,7 +169,7 @@ export function CouponModal({ open, onOpenChange, onCouponApplied }: CouponModal
               data-vaul-no-drag
               className={`h-11 px-4 rounded-2xl font-black text-xs sm:text-sm transition-all flex items-center justify-center ${
                 code.trim() && !applying
-                  ? "bg-[#E3A008] hover:bg-[#C68A07] active:scale-95 text-white shadow-sm cursor-pointer"
+                  ? "bg-[#E3A008] hover:bg-[#C68A07] active:scale-95 text-[#1F1B16] shadow-sm cursor-pointer"
                   : "bg-gray-200 text-gray-400 cursor-not-allowed"
               }`}
             >

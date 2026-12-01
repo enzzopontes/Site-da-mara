@@ -428,7 +428,7 @@ export function PixPaymentBox({
   if (isUnderpaidReview) {
     return (
       <div className="bg-[#FEF3C7] border-2 border-[#E3A008] rounded-3xl p-6 text-center shadow-lg shadow-amber-50 mb-6 transition-all duration-500 animate-in fade-in">
-        <div className="w-16 h-16 bg-[#E3A008] text-white rounded-full flex items-center justify-center mx-auto mb-3 shadow-md shadow-amber-200">
+        <div className="w-16 h-16 bg-[#E3A008] text-[#1F1B16] rounded-full flex items-center justify-center mx-auto mb-3 shadow-md shadow-amber-200">
           <AlertCircle className="w-8 h-8" />
         </div>
         <h3 className="text-xl font-black text-[#78350F]">Pagamento em revisão</h3>

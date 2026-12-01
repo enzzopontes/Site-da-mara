@@ -1090,7 +1090,7 @@ export function AddToCartDialog({
                                       <button
                                         type="button"
                                         onClick={() => updateAdicionalQuantity(adicional.id, 1)}
-                                        className="w-7 h-7 rounded-full bg-[#E3A008] text-white hover:bg-[#C68A07] flex items-center justify-center transition-colors active:scale-95"
+                                        className="w-7 h-7 rounded-full bg-[#E3A008] text-[#1F1B16] hover:bg-[#C68A07] flex items-center justify-center transition-colors active:scale-95"
                                         aria-label="Aumentar"
                                       >
                                         <Plus className="w-3.5 h-3.5" />
@@ -1177,7 +1177,7 @@ export function AddToCartDialog({
                               <button
                                 type="button"
                                 onClick={() => updateBebidaQuantity(bebida.id, 1)}
-                                className="w-7 h-7 rounded-full bg-[#E3A008] text-white hover:bg-[#C68A07] flex items-center justify-center transition-colors active:scale-95"
+                                className="w-7 h-7 rounded-full bg-[#E3A008] text-[#1F1B16] hover:bg-[#C68A07] flex items-center justify-center transition-colors active:scale-95"
                                 aria-label="Aumentar bebida"
                               >
                                 <Plus className="w-3.5 h-3.5" />
@@ -1246,7 +1246,7 @@ export function AddToCartDialog({
               className={`flex-1 min-w-0 font-black text-xs sm:text-sm h-12 sm:h-13 rounded-2xl transition-all flex items-center gap-2 px-3 sm:px-4 ${
                 isUnavailable
                   ? "bg-gray-200 text-gray-500 cursor-not-allowed justify-center shadow-none"
-                  : "bg-[#E3A008] hover:bg-[#C68A07] active:scale-[0.98] text-white shadow-md justify-between disabled:opacity-60 disabled:cursor-not-allowed"
+                  : "bg-[#E3A008] hover:bg-[#C68A07] active:scale-[0.98] text-[#1F1B16] shadow-md justify-between disabled:opacity-60 disabled:cursor-not-allowed"
               }`}
             >
               {isUnavailable ? (
