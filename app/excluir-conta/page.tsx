@@ -34,6 +34,8 @@ export default function ExcluirContaPage() {
   const [confirmText, setConfirmText] = useState("")
   const [password, setPassword] = useState("")
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
+  const [needsReauth, setNeedsReauth] = useState(false)
+  const [reauthLoading, setReauthLoading] = useState(false)
   const [isOpenSelect, setIsOpenSelect] = useState(false)
   const [loading, setLoading] = useState(false)
   const [submitted, setSubmitted] = useState(false)
@@ -59,11 +61,17 @@ export default function ExcluirContaPage() {
 
   const selectedReasonObj = REASON_OPTIONS.find((opt) => opt.value === reason)
 
-  // Contas só OAuth (Google, sem senha) precisam de login recente em vez de senha
-  const providers = (user?.app_metadata as { providers?: unknown } | undefined)?.providers
-  const isOAuthOnly = Array.isArray(providers) ? !providers.includes("email") : false
-
   const isConfirmed = confirmText.trim().toUpperCase() === "EXCLUIR"
+
+  const handleReauth = async () => {
+    setReauthLoading(true)
+    try {
+      await signOut()
+    } catch {
+      // Segue para o login mesmo se o encerramento remoto falhar
+    }
+    window.location.assign("/login?returnUrl=/excluir-conta")
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -71,20 +79,21 @@ export default function ExcluirContaPage() {
 
     setLoading(true)
     setErrorMsg(null)
+    setNeedsReauth(false)
 
     try {
       const res = await fetch("/api/user/delete-data", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "same-origin",
-        body: JSON.stringify({ identifier, reason, source: "site", password })
+        body: JSON.stringify({ identifier, reason, source: "site", ...(password ? { password } : {}) })
       })
       const data = await res.json().catch(() => null)
       if (!res.ok || !data?.success || !data?.protocol) {
-        const msg = data?.code === "reauth_required"
-          ? (isOAuthOnly
-              ? "Por segurança, entre novamente com o Google e tente de novo em até 10 minutos."
-              : "Senha incorreta ou ausente. Confirme sua senha para excluir a conta.")
+        const isReauth = data?.code === "reauth_required"
+        if (isReauth) setNeedsReauth(true)
+        const msg = isReauth
+          ? "Por segurança, entre novamente com o código do e-mail e exclua a conta em seguida."
           : data?.error || "Não foi possível processar sua solicitação. Faça login e tente novamente."
         setErrorMsg(msg)
         appToast.error("Erro na solicitação", msg)
@@ -301,36 +310,49 @@ export default function ExcluirContaPage() {
                 />
               </div>
 
-              {isOAuthOnly ? (
-                <p className="text-xs sm:text-sm text-[#6B635B] font-medium">
-                  Sua conta usa login com Google. Se a confirmação falhar, <Link href="/login?returnUrl=/excluir-conta" className="underline font-bold text-[#1F1B16]">entre novamente</Link> e repita a solicitação em até 10 minutos.
-                </p>
-              ) : (
-                <div>
-                  <label htmlFor="confirm-password" className="block text-xs sm:text-sm font-bold text-[#1F1B16] mb-1.5">
-                    Sua senha atual
-                  </label>
-                  <input
-                    type="password"
-                    id="confirm-password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                    autoComplete="current-password"
-                    className="w-full px-4 py-3 rounded-xl border border-[#E8E2D9] text-[#1F1B16] bg-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#E3A008] focus:border-transparent transition-all text-sm font-medium"
-                  />
-                </div>
-              )}
+              <div>
+                <label htmlFor="confirm-password" className="block text-xs sm:text-sm font-medium text-[#6B635B] mb-1.5">
+                  Tem senha cadastrada? Digite para confirmar <span className="font-normal">(opcional)</span>
+                </label>
+                <input
+                  type="password"
+                  id="confirm-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete="current-password"
+                  className="w-full px-4 py-3 min-h-11 rounded-xl border border-[#E8E2D9] text-[#1F1B16] bg-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#E3A008] focus:border-transparent transition-all text-sm font-medium"
+                />
+              </div>
 
               {errorMsg && (
-                <div role="alert" className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs sm:text-sm font-medium">
-                  {errorMsg}
+                <div role="alert" className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs sm:text-sm font-medium space-y-3">
+                  <p>{errorMsg}</p>
+                  {needsReauth && (
+                    <button
+                      type="button"
+                      onClick={handleReauth}
+                      disabled={reauthLoading}
+                      className="w-full min-h-11 py-2.5 px-4 rounded-xl bg-white border border-red-300 text-red-800 font-extrabold text-sm flex items-center justify-center gap-2 disabled:opacity-60 active:scale-[0.99]"
+                    >
+                      {reauthLoading ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <span>Saindo...</span>
+                        </>
+                      ) : (
+                        <>
+                          <LogIn className="w-4 h-4" />
+                          <span>Entrar novamente</span>
+                        </>
+                      )}
+                    </button>
+                  )}
                 </div>
               )}
 
               <button
                 type="submit"
-                disabled={loading || !isConfirmed || !identifier.trim() || (!isOAuthOnly && !password)}
+                disabled={loading || !isConfirmed || !identifier.trim()}
                 className="w-full py-3.5 px-6 rounded-xl bg-[#E3A008] hover:bg-[#C1440E] text-white font-extrabold text-sm sm:text-base shadow-md transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.99] mt-2"
               >
                 {loading ? (

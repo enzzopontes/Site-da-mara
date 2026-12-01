@@ -2,12 +2,12 @@
  * Helpers puros da exclusão/anonimização LGPD (sem dependências de Next/Supabase para serem testáveis).
  */
 
-/** Idade máxima (minutos) do login para contas OAuth-only confirmarem a exclusão. */
+/** Idade máxima (minutos) do login (sessão recente) para confirmar a exclusão sem senha. */
 export const REAUTH_MAX_AGE_MINUTES = 10
 
 export const REAUTH_REQUIRED_CODE = "reauth_required"
 export const REAUTH_REQUIRED_MESSAGE =
-  "Confirmação de identidade necessária. Informe sua senha ou entre novamente na conta e tente de novo."
+  "Por segurança, entre novamente com o código do e-mail e exclua a conta em seguida."
 
 export const ANON_CUSTOMER_NAME = "Cliente Anonimizado"
 
@@ -49,7 +49,10 @@ export function getJwtIssuedAtSeconds(token: string | null | undefined): number 
   }
 }
 
-/** Conta tem login por e-mail+senha (provider `email`)? Contas só OAuth não têm. */
+/**
+ * Informativo apenas, NÃO usar para decidir reautenticação: login por código (OTP) também
+ * inclui o provider `email` sem que a conta tenha senha.
+ */
 export function hasPasswordLogin(user: {
   app_metadata?: { provider?: unknown; providers?: unknown } | null
   identities?: Array<{ provider?: string }> | null

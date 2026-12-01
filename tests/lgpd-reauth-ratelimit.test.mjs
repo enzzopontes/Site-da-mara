@@ -35,9 +35,35 @@ test("reauth: JWT recente passa; last_sign_in_at antigo nega", () => {
   assert.equal(isRecentSession(fresh, new Date(now - 3600_000).toISOString(), now), false)
 })
 
-test("reauth: detecta conta com senha vs so Google", () => {
-  assert.equal(hasPasswordLogin({ app_metadata: { providers: ["email", "google"] } }), true)
+test("reauth: conta OTP-only (provider email, sem senha) com sessao recente passa", () => {
+  const now = Date.now()
+  const user = { app_metadata: { provider: "email", providers: ["email"] }, last_sign_in_at: new Date(now - 2 * 60_000).toISOString() }
+  const token = jwt(Math.floor(now / 1000) - 120)
+  assert.equal(isRecentSession(token, user.last_sign_in_at, now), true)
+})
+
+test("reauth: OTP-only com sessao antiga (>10 min) e negada", () => {
+  const now = Date.now()
+  const lastSignIn = new Date(now - 30 * 60_000).toISOString()
+  const token = jwt(Math.floor(now / 1000) - 30 * 60)
+  assert.equal(isRecentSession(token, lastSignIn, now), false)
+  // token renovado mas ultimo login antigo tambem nega
+  assert.equal(isRecentSession(jwt(Math.floor(now / 1000) - 30), lastSignIn, now), false)
+})
+
+test("hasPasswordLogin e informativo: OTP inclui provider email", () => {
+  assert.equal(hasPasswordLogin({ app_metadata: { providers: ["email"] } }), true)
   assert.equal(hasPasswordLogin({ app_metadata: { provider: "google", providers: ["google"] } }), false)
+})
+
+test("rota delete-data nao exige senha; valida senha so quando informada", () => {
+  const src = read("../app/api/user/delete-data/route.ts")
+  assert.doesNotMatch(src, /hasPasswordLogin/)
+  assert.match(src, /if \(password\) \{[\s\S]*verifyPassword[\s\S]*reauthRequiredResponse[\s\S]*\} else \{[\s\S]*isRecentSession/)
+  const ui = read("../app/excluir-conta/page.tsx")
+  assert.doesNotMatch(ui, /isOAuthOnly/)
+  assert.doesNotMatch(ui, /!password/)
+  assert.doesNotMatch(ui, /<input[^>]*confirm-password[^>]*required/)
 })
 
 test("rota delete-data exige reauth, anonimiza pedidos/feedbacks e remove meta_ctx", () => {
