@@ -145,9 +145,9 @@ function ProgressBar({
   const progressPercent = Math.min(100, Math.max(0, (currentStep / 4) * 100))
 
   return (
-    <div className="pt-4 pb-1" role="list" aria-label="Progresso do pedido">
+    <div className="pt-4 pb-1">
       {/* Trilho de fundo (igual ao app) */}
-      <div className="h-1 bg-gray-100 rounded-full mb-2 mx-3.5 overflow-hidden" aria-hidden="true">
+      <div className="h-1 bg-gray-100 rounded-full mb-2 mx-[30px] overflow-hidden" aria-hidden="true">
         {/* Trilho preenchido em amarelo */}
         <div
           className="h-full bg-[#E3A008] rounded-full transition-all duration-700 ease-out motion-reduce:transition-none"
@@ -156,7 +156,7 @@ function ProgressBar({
       </div>
 
       {/* Pontos da timeline */}
-      <div className="flex justify-between items-start">
+      <div className="flex justify-between items-start" role="list" aria-label="Progresso do pedido">
         {steps.map((label, i) => {
           const isPassed = i < Math.floor(currentStep)
           const isActive = i === Math.floor(currentStep) && status !== "delivered"
@@ -168,7 +168,7 @@ function ProgressBar({
               key={label}
               role="listitem"
               aria-current={isActive ? "step" : undefined}
-              className="flex flex-col items-center w-14 min-w-0"
+              className="flex flex-col items-center w-[60px] min-w-0"
             >
               <div className="h-[18px] mb-1 flex items-center justify-center" aria-hidden="true">
                 {isActive ? (
