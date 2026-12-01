@@ -195,7 +195,7 @@ export default function AdminSaudePage() {
           />
           <CheckCard
             title="Falhas de cartão (24h)"
-            help="Clientes com tentativas de cartão recusadas. Se forem muitas, ofereça Pix."
+            help="Pedidos com 3 ou mais tentativas de cartão. Se forem muitas, ofereça Pix."
             items={report.card_failures_24h}
             detail={(o) => `${o.attempts ?? 0} tentativa(s)`}
           />
