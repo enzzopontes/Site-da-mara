@@ -147,7 +147,7 @@ export function CategoryBar({
         <div className="container mx-auto max-w-5xl">
           <div
             style={gridVars}
-            className="grid [grid-template-columns:repeat(var(--cat-cols-m),minmax(0,1fr))] sm:[grid-template-columns:repeat(var(--cat-cols-d),minmax(0,1fr))] [gap:var(--cat-gap-m)] sm:[gap:var(--cat-gap-d)]"
+            className="grid [grid-auto-rows:1fr] items-stretch [grid-template-columns:repeat(var(--cat-cols-m),minmax(0,1fr))] sm:[grid-template-columns:repeat(var(--cat-cols-d),minmax(0,1fr))] [gap:var(--cat-gap-m)] sm:[gap:var(--cat-gap-d)]"
           >
             {orderedItems.map((cat) => {
               const isActive = activeId === cat.id
@@ -165,7 +165,7 @@ export function CategoryBar({
                   <Link
                     href={href}
                     onClick={() => setActiveId(cat.id)}
-                    className={`group relative flex flex-col items-center justify-center min-w-0 [padding:var(--cat-pad-m)] sm:[padding:var(--cat-pad-d)] [border-radius:var(--cat-radius-m)] sm:[border-radius:var(--cat-radius-d)] border transition-all active:scale-[0.95] ${
+                    className={`group relative flex flex-col items-center justify-center min-w-0 h-full [padding:var(--cat-pad-m)] sm:[padding:var(--cat-pad-d)] [border-radius:var(--cat-radius-m)] sm:[border-radius:var(--cat-radius-d)] border transition-all active:scale-[0.95] ${
                       isActive
                         ? "bg-[#FEF8EC] border-[#E3A008] shadow-xs"
                         : "bg-[#F7F4EF] hover:bg-[#FEF8EC] border-[#ECE7E0] hover:border-[#E3A008]/60 shadow-2xs"

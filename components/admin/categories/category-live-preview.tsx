@@ -1281,6 +1281,7 @@ export function CategoryLivePreview({
                   className="grid"
                   style={{
                     gridTemplateColumns: `repeat(${activeCols}, minmax(0, 1fr))`,
+                gridAutoRows: "1fr",
                     columnGap: `${appColGap}px`,
                     rowGap: `${appRowGap}px`,
                   }}
@@ -1470,6 +1471,7 @@ export function CategoryLivePreview({
               className="grid"
               style={{
                 gridTemplateColumns: `repeat(${activeCols}, minmax(0, 1fr))`,
+                gridAutoRows: "1fr",
                 gap: `${previewGap}px`,
               }}
             >
