@@ -94,6 +94,8 @@ npm run build      # next build
 npm run start
 npm run lint       # = tsc --noEmit (checagem de tipos, não ESLint)
 npm test           # node --test tests/**/*.test.mjs
+npm run test:e2e:install  # 1x: baixa o chromium do Playwright
+npm run test:e2e   # E2E Playwright (mobile 375x812), sobe next dev na porta 3100
 ```
 
 ### Banco de Dados
@@ -186,7 +188,12 @@ Removidas: `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` e `GOOGLE_MAPS_API_KEY` (o mapa ago
 
 ## 8. Testing Strategy
 - Runner nativo `node:test` (`npm test`), arquivos em `tests/*.test.mjs`: suíte de segurança por fases (`phase1`–`phase7`), red team (`redteam-batch1`–`5`), open redirect, pedidos malformados, cupom com pedido mínimo, naming de imagens, navegação Waze.
-- Sem testes de UI/E2E: fluxos visuais validados manualmente em `npm run dev` ou preview da Vercel.
+- **E2E (`npm run test:e2e`)**: Playwright/chromium em `e2e/*.spec.ts`, config em `playwright.config.ts`. Roda SÓ em `http://localhost:3100` (webServer, `reuseExistingServer`). Nunca usa produção, conta real nem pagamento real.
+  - Supabase é falso: `next dev` sobe com `NEXT_PUBLIC_SUPABASE_URL=https://e2e-fake.supabase.co` (sobrescreve `.env.local`); `e2e/support/server-fetch-guard.cjs` (NODE_OPTIONS) reescreve esse host para o mock local `e2e/support/mock-supabase-server.mjs` (porta 3199) e BLOQUEIA qualquer outro fetch externo do servidor. No navegador, `page.route()` (`e2e/support/fixtures.ts`) manda o Supabase falso ao mock e aborta tudo fora de localhost (tiles OSM, ViaCEP e geocode têm resposta fixa). Segredos do MP/Meta/Bark ficam vazios.
+  - Nenhum código de produção tem modo de teste; a rota real `/api/user/delete-data` roda, mas o backend é o mock (nada real é apagado).
+  - Cobre: home 375px, cardápio, endereço/mapa/CEP, carrinho→pagamento (sem pagar), login OTP, exclusão de conta (sessão recente sem senha; antiga exige código novo).
+  - Requer a porta 3100 livre e que não haja outro `next dev` usando a mesma pasta `.next`. `test-results/` e `playwright-report/` estão no `.gitignore`.
+- Sem E2E de admin e de pagamento real: validar manualmente em `npm run dev` ou preview da Vercel.
 
 ---
 

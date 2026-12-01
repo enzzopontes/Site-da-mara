@@ -39,3 +39,7 @@ dist/
 
 # agent local checkpoints
 .agents/
+
+# playwright
+test-results/
+playwright-report/
