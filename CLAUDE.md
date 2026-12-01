@@ -97,7 +97,7 @@ npm test           # node --test tests/**/*.test.mjs
 ```
 
 ### Banco de Dados
-Sem ORM nem Supabase CLI configurado. Rodar os SQL de `/scripts` em ordem no editor SQL do Supabase (`001` → `036`). Obs.: existem dois `010_*` (`010_add_address_map_columns.sql` e `010_fix_rls_for_anonymous_orders.sql`). Novas mudanças de schema = novo arquivo numerado (`037_...sql`).
+Sem ORM nem Supabase CLI configurado. Rodar os SQL de `/scripts` em ordem no editor SQL do Supabase (`001` → `039`). Obs.: existem dois `010_*` (`010_add_address_map_columns.sql` e `010_fix_rls_for_anonymous_orders.sql`). Novas mudanças de schema = novo arquivo numerado (`040_...sql`). Antes de aplicar em produção: ler o estado real por SELECT e fazer dry-run em transação revertida (padrão usado nas `037`–`039`).
 
 Marcos importantes:
 - `011` / `013`: coluna `profiles.role`, trigger `protect_profiles_role`, RPCs `admin_add_admin`/`admin_remove_admin` restritas aos donos.
@@ -107,6 +107,9 @@ Marcos importantes:
 - `019` / `027`: fidelidade, LGPD, pedido mínimo.
 - `030`–`034`: categorias dinâmicas, layout do grid da home, barra de categorias, escala de ícones.
 - `036`: rate limit distribuído (`check_rate_limit`).
+- `037`: corrige o bypass `CURRENT_USER` em funções SECURITY DEFINER (`protect_profiles_role`, `merge_order_metadata`, `dispatch_admin_new_order_push`); helper `is_privileged_caller()`; `apply_payment_result` só para `service_role`. **Nunca autorize por `CURRENT_USER` dentro de SECURITY DEFINER** (sempre é o dono da função).
+- `038`: cupom com limite por usuário conta pedidos online `awaiting_payment`; máx. 10 tentativas de cartão por usuário/hora (`reserve_card_payment_attempt`); `delete_order_admin` por `is_admin()`; `handle_new_user` só dá admin com e-mail confirmado.
+- `039`: rastreio de entrega (`delivery_tracking`) só para quem tem pedido em rota listado em `active_order_ids`; limite de cartão por horário da tentativa (`reserved_at`).
 
 ---
 
@@ -124,14 +127,12 @@ Fonte: `.env.example` + uso real no código.
 | `NEXT_PUBLIC_SITE_URL` | Público | URL base (redirects de OAuth/senha). |
 | `ADMIN_EMAILS` | Privado | E-mails admin (CSV), lido só em `lib/supabase/admin-server.ts`. |
 | `BARK_DEVICE_KEY` | Privado | Chave do dispositivo Bark (push iOS para admin). |
-| `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | Público | Google Maps no client. |
-| `GOOGLE_MAPS_API_KEY` | Privado | Geocodificação server-side (`/api/geocode`). |
 | `NEXT_PUBLIC_META_PIXEL_ID` | Público | ID do Meta Pixel. |
 | `META_CAPI_ACCESS_TOKEN` | Privado | Token da Conversions API. |
 | `META_CAPI_TEST_EVENT_CODE` | Privado | Opcional: código de teste no Events Manager. |
 | `META_GRAPH_API_VERSION` | Privado | Opcional: versão da Graph API. |
 
-Removidas: `SISTER_WHATSAPP_NUMBER`, `CALLMEBOT_API_KEY`, `NEXT_PUBLIC_ADMIN_EMAILS`. `NEXT_PUBLIC_BARK_DEVICE_KEY` está no `.env.example` mas não é usada no código.
+Removidas: `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` e `GOOGLE_MAPS_API_KEY` (o mapa agora é OpenStreetMap, sem Google), `SISTER_WHATSAPP_NUMBER`, `CALLMEBOT_API_KEY`, `NEXT_PUBLIC_ADMIN_EMAILS`. `NEXT_PUBLIC_BARK_DEVICE_KEY` está no `.env.example` mas não é usada no código.
 
 ---
 
