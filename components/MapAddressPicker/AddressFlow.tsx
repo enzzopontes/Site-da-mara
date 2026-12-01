@@ -33,6 +33,13 @@ import { mapsService, cleanStreetName, SearchAddressResult } from "@/lib/maps-se
 import { appToast } from "@/lib/app-toast";
 import { useRouter } from "next/navigation";
 import { OutOfAreaDialog } from "@/components/address-selection/out-of-area-dialog";
+import { ManualAddressForm } from "@/components/address-selection/manual-address-form";
+import {
+  buildManualAddressPayload,
+  describeMapsError,
+  shouldUseManualFallback,
+  type ManualAddressValues,
+} from "@/lib/address-fallback";
 
 export interface AddressFlowProps {
   onClose?: () => void;
@@ -318,7 +325,31 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
   const { user } = useAuth();
   const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || "";
 
-  const [step, setStep] = useState<"initial" | "search" | "map" | "details">("initial");
+  const [step, setStep] = useState<"initial" | "search" | "map" | "details" | "manual">("initial");
+
+  // Falha do mapa (chave ausente/inválida, faturamento, referer, API desativada, script)
+  const [mapsFailed, setMapsFailed] = useState<boolean>(false);
+  const mapsOk = !shouldUseManualFallback({ apiKey, authFailed: mapsFailed });
+
+  const handleMapsError = useCallback((error?: unknown) => {
+    console.warn("[AddressFlow] Mapa indisponível:", describeMapsError(error));
+    setMapsFailed(true);
+  }, []);
+
+  useEffect(() => {
+    if (!apiKey) return;
+    // Callback oficial do Google Maps para erro de autenticação/faturamento
+    (window as unknown as { gm_authFailure?: () => void }).gm_authFailure = () =>
+      handleMapsError("gm_authFailure");
+    return () => {
+      delete (window as unknown as { gm_authFailure?: () => void }).gm_authFailure;
+    };
+  }, [apiKey, handleMapsError]);
+
+  // Mapa falhou no meio do fluxo: vai para o formulário digitado
+  useEffect(() => {
+    if (!mapsOk && (step === "map" || step === "search")) setStep("manual");
+  }, [mapsOk, step]);
 
   // Localização rápida do GPS (sem travar)
   const [currentCoords, setCurrentCoords] = useState<Coords>(DEFAULT_IACANGA_COORDS);
@@ -682,6 +713,10 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
   // 4. Clicar em "Usar localização atual": ABRE O MAPA E LOCALIZA COM PRECISÃO
   const handleUseCurrentLocation = async () => {
     resetNewAddressForm();
+    if (!mapsOk) {
+      setStep("manual");
+      return;
+    }
     setStep("map"); // Abre o mapa imediatamente
     setIsResolvingAddress(true);
 
@@ -957,13 +992,73 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
     }
   };
 
+  // 11. Fallback sem mapa: salva pelo mesmo caminho (addressesManager / localStorage de visitante)
+  const handleSaveManualAddress = async (values: ManualAddressValues) => {
+    if (isSaving) return;
+    setIsSaving(true);
+    try {
+      // Melhor esforço: coordenadas pelo geocode do servidor (4s). Sem resultado => null.
+      let coords: { lat: number; lng: number } | null = null;
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 4000);
+        const q = `${values.street}${values.semNumero ? "" : `, ${values.number}`}, ${values.neighborhood}, ${CIDADE_PERMITIDA} ${UF_PERMITIDA}`;
+        const results = await mapsService.searchAddress(q, controller.signal).finally(() => clearTimeout(timer));
+        const hit = results.find((r) => {
+          const a = r.address || {};
+          const city = a.city || a.town || a.municipality || a.village || "";
+          return normalizeText(city) === "iacanga";
+        });
+        if (hit) {
+          const lat = parseFloat(hit.lat);
+          const lng = parseFloat(hit.lon);
+          if (Number.isFinite(lat) && Number.isFinite(lng)) coords = { lat, lng };
+        }
+      } catch {
+        coords = null;
+      }
+
+      const payload = buildManualAddressPayload(values, coords);
+      const addressData: Omit<Address, "id"> = {
+        user_id: user ? user.id : "guest",
+        ...payload,
+        is_default: true,
+        label: null,
+      };
+
+      let saved: Address | null = null;
+      if (user) {
+        saved = await addressesManager.addAddress(addressData);
+      } else {
+        saved = { id: "guest-default", ...addressData };
+        localStorage.setItem(GUEST_STORAGE_KEY, JSON.stringify(saved));
+      }
+      if (!saved) throw new Error("Não foi possível persistir o endereço.");
+
+      window.dispatchEvent(new Event("address-changed"));
+      appToast.success("Endereço salvo com sucesso!", `${saved.street}, ${saved.number}`);
+
+      if (onSuccess) {
+        onSuccess(saved);
+      } else if (onClose) {
+        onClose();
+      } else {
+        router.push(redirectUrl);
+      }
+    } catch (e) {
+      console.error(e);
+      appToast.error("Erro ao salvar endereço.", "Confira os dados e tente novamente.");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   const isDetailsValid =
     (!needsNeighborhoodInput || bairroInput.trim().length >= 2) &&
     (semNumero || numero.trim().length > 0) &&
     (semComplemento || complemento.trim().length > 0);
 
-  return (
-    <APIProvider apiKey={apiKey} libraries={["places", "geocoding"]}>
+  const flowBody = (
       <div className={`relative w-full h-full flex flex-col bg-[#FAF8F5] text-slate-800 ${isModal ? "max-h-[92vh] rounded-3xl overflow-hidden shadow-2xl" : step === "map" ? "h-dvh overflow-hidden" : "min-h-screen"}`}>
 
         {/* ======================================================== */}
@@ -993,7 +1088,7 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
                 type="button"
                 onClick={() => {
                   clearSearch();
-                  setStep("search");
+                  setStep(mapsOk ? "search" : "manual");
                 }}
                 className="w-full flex items-center gap-2.5 px-3.5 py-3 bg-[#F0ECE4]/70 rounded-2xl cursor-pointer hover:bg-[#EAE4DC] transition-colors text-left"
               >
@@ -1335,7 +1430,7 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
         {step === "map" && (
           <MapSelectorView
             center={mapCoords}
-            hasApiKey={Boolean(apiKey)}
+            hasApiKey={mapsOk}
             isMoving={isMapMoving}
             onDragStart={() => {
               preservedCoordsRef.current = null;
@@ -1374,7 +1469,7 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
             <div className="flex-1 overflow-y-auto pb-6">
               {/* Miniatura do Mapa com Ajustar Marcador */}
               <div className="relative h-44 w-full bg-[#E5F2E9] overflow-hidden border-b border-slate-100">
-                {apiKey && (
+                {mapsOk && (
                   <Map
                     defaultCenter={mapCoords}
                     defaultZoom={17}
@@ -1615,12 +1710,33 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
           </div>
         )}
 
+        {step === "manual" && (
+          <ManualAddressForm
+            isSaving={isSaving}
+            showMapNotice={!mapsOk}
+            onBack={() => setStep("initial")}
+            onSubmit={handleSaveManualAddress}
+          />
+        )}
+
         <OutOfAreaDialog
           isOpen={outOfAreaOpen}
           onClose={handleCloseOutOfArea}
           onRecenterIacanga={handleRecenterIacanga}
         />
       </div>
+  );
+
+  // Sem mapa (chave ausente ou Google recusou): não monta o provider, então o overlay do Google some
+  if (!mapsOk) return flowBody;
+
+  return (
+    <APIProvider
+      apiKey={apiKey}
+      libraries={["places", "geocoding"]}
+      onError={handleMapsError}
+    >
+      {flowBody}
     </APIProvider>
   );
 };
