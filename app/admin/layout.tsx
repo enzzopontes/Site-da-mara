@@ -37,6 +37,7 @@ import {
   Bell,
   Search,
   LayoutGrid,
+  HeartPulse,
   ArrowLeft,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -57,6 +58,7 @@ const navItems = [
   { name: "Cupons de Desconto", href: "/admin/cupons", icon: Ticket },
   { name: "Campanhas Push", href: "/admin/campanhas", icon: Bell },
   { name: "Gestão Financeira", href: "/admin/caixa", icon: DollarSign },
+  { name: "Saúde do Sistema", href: "/admin/saude", icon: HeartPulse },
   { name: "Banco de Imagens", href: "/admin/imagens", icon: ImageIcon },
   { name: "Banner & Promoções", href: "/admin/promocoes", icon: Megaphone },
   { name: "Avaliações", href: "/admin/feedbacks", icon: Star },
