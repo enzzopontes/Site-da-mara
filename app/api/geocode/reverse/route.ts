@@ -44,7 +44,7 @@ interface ReverseGeocodePayload {
   cep: string
   zipCode: string
   displayName?: string
-  source: "google" | "photon" | "nominatim" | "bigdatacloud"
+  source: "photon" | "nominatim" | "bigdatacloud"
 }
 
 interface PhotonFeature {
@@ -179,68 +179,9 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(payload)
   }
 
-  const apiKey = process.env.GOOGLE_MAPS_API_KEY
-
-  // 1. Google Geocoding API (apenas se chave server-side configurada)
-  if (apiKey) {
-    try {
-      const googleUrl = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&language=pt-BR&region=br&key=${apiKey}`
-      const googleRes = await fetch(googleUrl, { signal: AbortSignal.timeout(6000) })
-
-      if (googleRes.ok) {
-        const gData = await googleRes.json()
-        if (gData.status === "OK" && gData.results && gData.results[0]) {
-          const first = gData.results[0]
-          let street = ""
-          let number = ""
-          let neighborhood = ""
-          let city = ""
-          let state = ""
-          let rawCep = ""
-
-          for (const c of first.address_components || []) {
-            const types: string[] = c.types || []
-            if (types.includes("route")) street = c.long_name
-            else if (types.includes("street_number")) number = c.long_name
-            else if (types.includes("sublocality_level_1") || types.includes("sublocality")) {
-              neighborhood = c.long_name
-            } else if (types.includes("administrative_area_level_2")) city = c.long_name
-            else if (!city && types.includes("locality")) city = c.long_name
-            else if (types.includes("administrative_area_level_1")) state = c.short_name
-            else if (types.includes("postal_code")) rawCep = c.long_name
-          }
-
-          if (!street && first.formatted_address) {
-            street = first.formatted_address.split(",")[0]
-          }
-
-          const zipCode = resolveCep(rawCep, city)
-
-          return respond({
-            street: cleanStreetName(street),
-            number,
-            neighborhood,
-            city,
-            state: normalizeBrazilState(state),
-            cep: zipCode,
-            zipCode,
-            displayName: first.formatted_address,
-            source: "google",
-          })
-        } else if (process.env.NODE_ENV !== "production") {
-          console.warn(`[geocode/reverse] Google Geocoding status=${gData.status ?? "unknown"}`)
-        }
-      } else if (process.env.NODE_ENV !== "production") {
-        console.warn(`[geocode/reverse] Google Geocoding HTTP ${googleRes.status}`)
-      }
-    } catch {
-      // Segue para Photon
-    }
-  }
-
   let partialResult: ReverseGeocodePayload | null = null
 
-  // 2. Photon (Komoot / OpenStreetMap)
+  // 1. Photon (Komoot / OpenStreetMap)
   try {
     const photonUrl = `https://photon.komoot.io/reverse?lat=${lat}&lon=${lng}&radius=0.5&limit=3`
     const photonRes = await fetch(photonUrl, {
@@ -297,7 +238,7 @@ export async function GET(req: NextRequest) {
     // Segue para Nominatim
   }
 
-  // 3. Fallback Nominatim (OpenStreetMap) em Português
+  // 2. Fallback Nominatim (OpenStreetMap) em Português
   try {
     const osmUrl = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&addressdetails=1&accept-language=pt-BR,pt;q=0.9`
     const res = await fetch(osmUrl, {
@@ -345,7 +286,7 @@ export async function GET(req: NextRequest) {
     // Segue para BigDataCloud
   }
 
-  // 4. Fallback BigDataCloud (quando Photon e Nominatim falham ou não retornam cidade)
+  // 3. Fallback BigDataCloud (quando Photon e Nominatim falham ou não retornam cidade)
   try {
     const bdcUrl = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=pt`
     const bdcRes = await fetch(bdcUrl, {

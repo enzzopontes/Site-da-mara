@@ -18,7 +18,7 @@ Versões reais do `package.json`:
 - **Formulários/Validação**: `react-hook-form`, `zod` `^4`, `@hookform/resolvers`.
 - **Banco & Auth**: Supabase (`@supabase/supabase-js` `2.90.0`, `@supabase/ssr` `0.8.0`), PostgreSQL com RLS, `pg_cron`. Imagens no **Supabase Storage**.
 - **Pagamentos**: Mercado Pago (Pix, cartão, parcelas, preferência, cartões salvos, webhook).
-- **Mapas/Endereço**: Google Maps (`@vis.gl/react-google-maps`), Leaflet, geocode via rota própria (`/api/geocode/*`), deep link Waze (`lib/waze.ts`).
+- **Mapas/Endereço**: OpenStreetMap + Leaflet (sem Google; área só Iacanga - SP em `lib/delivery-area.ts`), geocode via rota própria (`/api/geocode/*`), deep link Waze (`lib/waze.ts`).
 - **Notificações para admins**: Bark (iOS, `api.day.app`) e Expo Push (`exp.host`). *CallMeBot/WhatsApp foi removido.*
 - **Marketing/Analytics**: Meta Pixel (client) + Meta Conversions API (Purchase server-side, dedup por `event_id` = id do pedido), `@vercel/analytics`.
 - **Impressão Térmica**: ESC/POS via Web Bluetooth / WebUSB (`lib/thermal-printer.ts`, Kapbom KA-1445 58mm).

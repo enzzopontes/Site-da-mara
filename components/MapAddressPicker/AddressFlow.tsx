@@ -6,12 +6,7 @@ import React, {
   useRef,
   useCallback,
 } from "react";
-import {
-  APIProvider,
-  Map,
-  useMap,
-  MapCameraChangedEvent,
-} from "@vis.gl/react-google-maps";
+import dynamic from "next/dynamic";
 import {
   ChevronLeft,
   ChevronRight,
@@ -34,12 +29,32 @@ import { appToast } from "@/lib/app-toast";
 import { useRouter } from "next/navigation";
 import { OutOfAreaDialog } from "@/components/address-selection/out-of-area-dialog";
 import { ManualAddressForm } from "@/components/address-selection/manual-address-form";
+import { MapErrorBoundary } from "@/components/address-selection/map-error-boundary";
 import {
   buildManualAddressPayload,
-  describeMapsError,
-  shouldUseManualFallback,
   type ManualAddressValues,
 } from "@/lib/address-fallback";
+import {
+  IACANGA_CENTER,
+  OUT_OF_AREA_MESSAGE,
+  decidePinConfirmation,
+  isInsideDeliveryBbox,
+  isIacangaSP,
+  isOutOfAreaDecision,
+} from "@/lib/delivery-area";
+
+// Leaflet usa window: carrega só no cliente
+const LeafletAddressMap = dynamic(
+  () => import("@/components/address-selection/leaflet-address-map"),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-full w-full items-center justify-center bg-[#EFE9DD]" aria-busy="true">
+        <Loader2 className="h-6 w-6 animate-spin text-[#E59500]" aria-label="Carregando mapa" />
+      </div>
+    ),
+  }
+);
 
 export interface AddressFlowProps {
   onClose?: () => void;
@@ -53,10 +68,7 @@ interface Coords {
   lng: number;
 }
 
-const DEFAULT_IACANGA_COORDS: Coords = {
-  lat: -21.8928,
-  lng: -49.0226, // Centro de Iacanga - SP
-};
+const DEFAULT_IACANGA_COORDS: Coords = IACANGA_CENTER; // Centro de Iacanga - SP
 
 const GUEST_STORAGE_KEY = "batata_top_guest_address";
 const CIDADE_PERMITIDA = "Iacanga";
@@ -74,11 +86,7 @@ function normalizeText(value?: string | null): string {
     .toLowerCase();
 }
 
-function isWithinDeliveryArea(city?: string | null, state?: string | null): boolean {
-  const normCity = normalizeText(city);
-  const normState = normalizeText(state);
-  return normCity === "iacanga" && (normState === "sp" || normState === "sao paulo");
-}
+const isWithinDeliveryArea = isIacangaSP;
 
 function getAddressLabelText(label?: string | null): string {
   const normalized = normalizeText(label);
@@ -136,38 +144,40 @@ const FloatingCenterPin: React.FC<{ isMoving: boolean }> = ({ isMoving }) => {
 };
 
 // -------------------------------------------------------------
-// Mapa em Tela Cheia
+// Mapa em Tela Cheia (OpenStreetMap + Leaflet)
 // -------------------------------------------------------------
 interface MapSelectorViewProps {
   center: Coords;
-  hasApiKey: boolean;
+  mapFailed: boolean;
+  outOfArea: boolean;
   isMoving: boolean;
   onDragStart: () => void;
   onCameraIdle: (coords: Coords) => void;
+  onMapFatal: (reason: string) => void;
   onConfirm: () => void;
   isResolving: boolean;
   onBack: () => void;
   onLocateMe: () => void;
+  onManual: () => void;
   isLocatingGps: boolean;
 }
 
-const COORD_EPSILON = 0.00005;
-
 const MapSelectorView: React.FC<MapSelectorViewProps> = ({
   center,
-  hasApiKey,
+  mapFailed,
+  outOfArea,
   isMoving,
   onDragStart,
   onCameraIdle,
+  onMapFatal,
   onConfirm,
   isResolving,
   onBack,
   onLocateMe,
+  onManual,
   isLocatingGps,
 }) => {
-  const map = useMap();
-  const idleTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const lastUserCenterRef = useRef<Coords | null>(null);
+  const idleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [isCameraPending, setIsCameraPending] = useState(false);
 
   // Limpa timer pendente ao desmontar
@@ -177,36 +187,8 @@ const MapSelectorView: React.FC<MapSelectorViewProps> = ({
     };
   }, []);
 
-  // Recentraliza o mapa apenas quando a mudança for programática e > 0.00005 graus
-  useEffect(() => {
-    if (!map || !center) return;
-
-    const lastUser = lastUserCenterRef.current;
-    if (
-      lastUser &&
-      Math.abs(lastUser.lat - center.lat) <= COORD_EPSILON &&
-      Math.abs(lastUser.lng - center.lng) <= COORD_EPSILON
-    ) {
-      return;
-    }
-
-    const currentCenter = map.getCenter();
-    if (
-      currentCenter &&
-      Math.abs(currentCenter.lat() - center.lat) <= COORD_EPSILON &&
-      Math.abs(currentCenter.lng() - center.lng) <= COORD_EPSILON
-    ) {
-      return;
-    }
-
-    map.panTo(center);
-  }, [map, center]);
-
-  const handleCameraChange = useCallback(
-    (ev: MapCameraChangedEvent) => {
-      const c = ev.detail.center;
-      if (!c) return;
-      lastUserCenterRef.current = { lat: c.lat, lng: c.lng };
+  const handleMoveEnd = useCallback(
+    (c: Coords) => {
       setIsCameraPending(true);
       if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
       idleTimerRef.current = setTimeout(() => {
@@ -218,96 +200,126 @@ const MapSelectorView: React.FC<MapSelectorViewProps> = ({
   );
 
   return (
-    <div className="relative flex flex-col flex-1 h-full w-full bg-[#E5F2E9] overflow-hidden">
+    <div className="relative flex flex-col flex-1 h-full w-full bg-[#EFE9DD] overflow-hidden">
       {/* Header do Mapa com cantos inferiores arredondados */}
       <div className="z-30 flex items-center justify-between px-4 py-3.5 bg-white rounded-b-2xl shadow-sm shrink-0">
         <button
           type="button"
           onClick={onBack}
-          className="p-1 text-[#E59500] hover:opacity-80 active:scale-95 transition-all cursor-pointer"
+          className="flex h-11 w-11 -ml-2 items-center justify-center text-[#E59500] hover:opacity-80 active:scale-95 transition-all cursor-pointer"
           title="Voltar"
+          aria-label="Voltar"
         >
           <ChevronLeft className="w-6 h-6 stroke-[2.5]" />
         </button>
         <h1 className="text-[13px] font-extrabold tracking-wider text-slate-800 uppercase">
           Endereço de entrega
         </h1>
-        <div className="w-6" />
+        <div className="w-9" />
       </div>
 
       {/* Mapa */}
       <div className="relative flex-1 w-full h-full">
-        {hasApiKey ? (
-          <>
-            <Map
-              defaultCenter={center}
-              defaultZoom={17}
-              gestureHandling="greedy"
-              disableDefaultUI={true}
-              onDragstart={onDragStart}
-              onCameraChanged={handleCameraChange}
-              className="h-full w-full"
-            />
-            <FloatingCenterPin isMoving={isMoving} />
-          </>
-        ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center bg-[#FAF8F5] px-6 pb-20 text-center">
+        {mapFailed ? (
+          <div className="flex h-full w-full flex-col items-center justify-center bg-[#FAF8F5] px-6 pb-24 text-center">
             <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#E59500]/15 text-[#E59500]">
               <MapPin className="h-7 w-7" />
             </div>
-            <p className="text-sm font-extrabold text-slate-800">
-              Mapa indisponível no momento
-            </p>
+            <p className="text-sm font-extrabold text-slate-800">Mapa indisponível no momento</p>
             <p className="mt-1.5 max-w-xs text-xs text-slate-500 leading-relaxed">
-              Você ainda pode usar sua localização atual pelo GPS, voltar para buscar o endereço ou confirmar a posição selecionada.
+              Não conseguimos carregar o mapa. Digite seu endereço manualmente, é rápido.
             </p>
+            <button
+              type="button"
+              onClick={onManual}
+              className="mt-4 min-h-11 rounded-2xl bg-[#E59500] px-5 text-sm font-bold text-white shadow-md hover:bg-[#D48600] active:scale-[0.99] cursor-pointer"
+            >
+              Digitar endereço manualmente
+            </button>
+          </div>
+        ) : (
+          <>
+            <MapErrorBoundary
+              onError={(e) => onMapFatal(e instanceof Error ? e.message : "render")}
+              fallback={null}
+            >
+              <LeafletAddressMap
+                center={center}
+                onMoveStart={onDragStart}
+                onMoveEnd={handleMoveEnd}
+                onFatal={onMapFatal}
+              />
+            </MapErrorBoundary>
+            <FloatingCenterPin isMoving={isMoving} />
+
+            <button
+              type="button"
+              onClick={onManual}
+              className="absolute left-3 top-3 z-30 min-h-11 rounded-full bg-white/95 px-4 text-xs font-bold text-slate-700 shadow-md hover:bg-white active:scale-95 transition-all cursor-pointer"
+            >
+              Digitar endereço manualmente
+            </button>
+          </>
+        )}
+
+        {isResolving && !mapFailed && (
+          <div
+            role="status"
+            className="pointer-events-none absolute top-16 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 rounded-full bg-white/95 px-3.5 py-1.5 shadow-md backdrop-blur-xs"
+          >
+            <Loader2 className="w-3.5 h-3.5 animate-spin text-[#E59500]" />
+            <span className="text-xs font-semibold text-slate-700">Identificando rua...</span>
           </div>
         )}
 
-        {isResolving && (
-          <div className="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 rounded-full bg-white/95 px-3.5 py-1.5 shadow-md backdrop-blur-xs">
-            <Loader2 className="w-3.5 h-3.5 animate-spin text-[#E59500]" />
-            <span className="text-xs font-semibold text-slate-700">
-              Identificando rua...
-            </span>
+        {outOfArea && !isResolving && !mapFailed && (
+          <div
+            role="alert"
+            className="absolute top-16 left-1/2 z-30 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-2xl bg-[#C1440E] px-4 py-2.5 text-center text-xs font-bold text-white shadow-lg"
+          >
+            {OUT_OF_AREA_MESSAGE}. Mova o pino para dentro da cidade.
           </div>
         )}
 
         {/* Botão Flutuante de Localização Atual no Mapa (GPS) */}
-        <button
-          type="button"
-          onClick={onLocateMe}
-          disabled={isLocatingGps}
-          className="absolute bottom-24 right-4 z-30 w-12 h-12 bg-white text-slate-800 hover:text-[#E59500] active:scale-95 rounded-full shadow-xl border border-slate-200/80 transition-all flex items-center justify-center cursor-pointer group disabled:opacity-75"
-          title="Minha localização atual"
-          aria-label="Minha localização atual"
-        >
-          {isLocatingGps ? (
-            <Loader2 className="w-6 h-6 text-[#E59500] animate-spin" />
-          ) : (
-            <Crosshair className="w-6 h-6 text-slate-700 group-hover:text-[#E59500] transition-colors stroke-[2.2]" />
-          )}
-        </button>
+        {!mapFailed && (
+          <button
+            type="button"
+            onClick={onLocateMe}
+            disabled={isLocatingGps}
+            className="absolute bottom-24 right-4 z-30 w-12 h-12 bg-white text-slate-800 hover:text-[#E59500] active:scale-95 rounded-full shadow-xl border border-slate-200/80 transition-all flex items-center justify-center cursor-pointer group disabled:opacity-75"
+            title="Minha localização atual"
+            aria-label="Minha localização atual"
+          >
+            {isLocatingGps ? (
+              <Loader2 className="w-6 h-6 text-[#E59500] animate-spin" />
+            ) : (
+              <Crosshair className="w-6 h-6 text-slate-700 group-hover:text-[#E59500] transition-colors stroke-[2.2]" />
+            )}
+          </button>
+        )}
       </div>
 
       {/* Botão Inferior Flutuante Confirmar Endereço */}
-      <div className="absolute bottom-5 inset-x-4 z-30 max-w-md mx-auto">
-        <button
-          type="button"
-          onClick={onConfirm}
-          disabled={isResolving || isMoving || isCameraPending}
-          className="w-full py-3.5 px-4 bg-[#E59500] hover:bg-[#D48600] active:scale-[0.99] text-white font-bold text-sm rounded-2xl shadow-lg transition-all flex items-center justify-center cursor-pointer disabled:opacity-60"
-        >
-          {isResolving ? (
-            <div className="flex items-center gap-2">
-              <Loader2 className="w-4 h-4 animate-spin text-white" />
-              <span>Buscando local...</span>
-            </div>
-          ) : (
-            "Confirmar endereço de entrega"
-          )}
-        </button>
-      </div>
+      {!mapFailed && (
+        <div className="absolute bottom-5 inset-x-4 z-30 max-w-md mx-auto">
+          <button
+            type="button"
+            onClick={onConfirm}
+            disabled={isResolving || isMoving || isCameraPending || outOfArea}
+            className="w-full py-3.5 px-4 bg-[#E59500] hover:bg-[#D48600] active:scale-[0.99] text-white font-bold text-sm rounded-2xl shadow-lg transition-all flex items-center justify-center cursor-pointer disabled:opacity-60"
+          >
+            {isResolving ? (
+              <div className="flex items-center gap-2">
+                <Loader2 className="w-4 h-4 animate-spin text-white" />
+                <span>Buscando local...</span>
+              </div>
+            ) : (
+              "Confirmar endereço de entrega"
+            )}
+          </button>
+        </div>
+      )}
     </div>
   );
 };
@@ -323,33 +335,15 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
 }) => {
   const router = useRouter();
   const { user } = useAuth();
-  const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || "";
 
   const [step, setStep] = useState<"initial" | "search" | "map" | "details" | "manual">("initial");
 
-  // Falha do mapa (chave ausente/inválida, faturamento, referer, API desativada, script)
-  const [mapsFailed, setMapsFailed] = useState<boolean>(false);
-  const mapsOk = !shouldUseManualFallback({ apiKey, authFailed: mapsFailed });
-
-  const handleMapsError = useCallback((error?: unknown) => {
-    console.warn("[AddressFlow] Mapa indisponível:", describeMapsError(error));
-    setMapsFailed(true);
+  // Falha do mapa (Leaflet não carregou ou tiles OSM bloqueados): formulário manual segue disponível
+  const [mapFailed, setMapFailed] = useState<boolean>(false);
+  const handleMapFatal = useCallback((reason: string) => {
+    console.warn("[AddressFlow] Mapa indisponível:", reason);
+    setMapFailed(true);
   }, []);
-
-  useEffect(() => {
-    if (!apiKey) return;
-    // Callback oficial do Google Maps para erro de autenticação/faturamento
-    (window as unknown as { gm_authFailure?: () => void }).gm_authFailure = () =>
-      handleMapsError("gm_authFailure");
-    return () => {
-      delete (window as unknown as { gm_authFailure?: () => void }).gm_authFailure;
-    };
-  }, [apiKey, handleMapsError]);
-
-  // Mapa falhou no meio do fluxo: vai para o formulário digitado
-  useEffect(() => {
-    if (!mapsOk && (step === "map" || step === "search")) setStep("manual");
-  }, [mapsOk, step]);
 
   // Localização rápida do GPS (sem travar)
   const [currentCoords, setCurrentCoords] = useState<Coords>(DEFAULT_IACANGA_COORDS);
@@ -398,6 +392,8 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
   const [searchSuggestions, setSearchSuggestions] = useState<NominatimResult[]>([]);
   const [isSearching, setIsSearching] = useState<boolean>(false);
   const [searchNotFound, setSearchNotFound] = useState<boolean>(false);
+  const [searchError, setSearchError] = useState<boolean>(false);
+  const [searchActiveIndex, setSearchActiveIndex] = useState<number>(-1);
   const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const searchAbortRef = useRef<AbortController | null>(null);
 
@@ -459,7 +455,7 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
     loadSavedAddresses();
   }, [loadSavedAddresses]);
 
-  // 2. Geocodificador reverso via mapsService (evita chamadas client-side ao google.maps.Geocoder)
+  // 2. Geocodificador reverso via mapsService (rota própria /api/geocode/reverse)
   const applyReverseGeocode = useCallback(
     async (coords: Coords, updateGpsText = false) => {
       const reqId = ++geocodeRequestIdRef.current;
@@ -537,10 +533,15 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
       return new Promise((resolve) => {
         navigator.geolocation.getCurrentPosition(
           async (pos) => {
-            const coords: Coords = {
+            let coords: Coords = {
               lat: pos.coords.latitude,
               lng: pos.coords.longitude,
             };
+            if (!isInsideDeliveryBbox(coords.lat, coords.lng)) {
+              // Usuário fora de Iacanga: não leva o mapa para longe da cidade
+              appToast.warning(OUT_OF_AREA_MESSAGE, "Mova o pino para o seu endereço dentro da cidade.");
+              coords = DEFAULT_IACANGA_COORDS;
+            }
             preservedCoordsRef.current = coords;
             hasExplicitCoordsRef.current = true;
             setCurrentCoords(coords);
@@ -608,12 +609,16 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
     setSearchQuery("");
     setSearchSuggestions([]);
     setSearchNotFound(false);
+    setSearchError(false);
+    setSearchActiveIndex(-1);
     setIsSearching(false);
   }, []);
 
   const handleSearchChange = useCallback((text: string) => {
     setSearchQuery(text);
     setSearchNotFound(false);
+    setSearchError(false);
+    setSearchActiveIndex(-1);
 
     if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
 
@@ -636,6 +641,15 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
         if (searchAbortRef.current !== controller || controller.signal.aborted) return;
 
         const filtered = (Array.isArray(data) ? data : []).filter((item) => {
+          const itemLat = parseFloat(item.lat);
+          const itemLng = parseFloat(item.lon);
+          if (
+            Number.isFinite(itemLat) &&
+            Number.isFinite(itemLng) &&
+            !isInsideDeliveryBbox(itemLat, itemLng)
+          ) {
+            return false;
+          }
           const city =
             item.address?.city ||
             item.address?.town ||
@@ -650,12 +664,13 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
         });
 
         setSearchSuggestions(filtered);
+        setSearchActiveIndex(-1);
         setSearchNotFound(filtered.length === 0);
       } catch (err: any) {
         if (searchAbortRef.current !== controller || controller.signal.aborted) return;
         if (err?.name !== "AbortError") {
           setSearchSuggestions([]);
-          setSearchNotFound(true);
+          setSearchError(true);
         }
       } finally {
         if (searchAbortRef.current === controller && !controller.signal.aborted) {
@@ -713,7 +728,7 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
   // 4. Clicar em "Usar localização atual": ABRE O MAPA E LOCALIZA COM PRECISÃO
   const handleUseCurrentLocation = async () => {
     resetNewAddressForm();
-    if (!mapsOk) {
+    if (mapFailed) {
       setStep("manual");
       return;
     }
@@ -755,15 +770,23 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
   // 6. Confirma no mapa -> valida área de entrega e vai para detalhes
   const handleConfirmMap = () => {
     if (isResolvingAddress || isMapMoving) return;
-    if (geocodeFailed) {
-      appToast.error(
-        "Não foi possível identificar o endereço",
-        "Mova o pino no mapa ou tente novamente em instantes."
-      );
-      return;
-    }
-    if (!isWithinDeliveryArea(selectedCity, selectedState)) {
-      setOutOfAreaOpen(true);
+    const decision = decidePinConfirmation({
+      lat: mapCoords.lat,
+      lng: mapCoords.lng,
+      city: selectedCity,
+      state: selectedState,
+      isResolving: isResolvingAddress,
+      geocodeFailed,
+    });
+    if (!decision.ok) {
+      if (decision.reason === "geocode_failed") {
+        appToast.error(
+          "Não foi possível identificar o endereço",
+          "Mova o pino no mapa ou tente novamente em instantes."
+        );
+      } else if (isOutOfAreaDecision(decision)) {
+        setOutOfAreaOpen(true);
+      }
       return;
     }
 
@@ -1088,7 +1111,7 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
                 type="button"
                 onClick={() => {
                   clearSearch();
-                  setStep(mapsOk ? "search" : "manual");
+                  setStep("search");
                 }}
                 className="w-full flex items-center gap-2.5 px-3.5 py-3 bg-[#F0ECE4]/70 rounded-2xl cursor-pointer hover:bg-[#EAE4DC] transition-colors text-left"
               >
@@ -1306,7 +1329,7 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
         )}
 
         {/* ======================================================== */}
-        {/* ESTADO 1.5: BUSCA DE ENDEREÇO VIA NOMINATIM (IACANGA/SP) */}
+        {/* ESTADO 1.5: BUSCA DE ENDEREÇO (ROTA PRÓPRIA, IACANGA/SP) */}
         {/* ======================================================== */}
         {step === "search" && (
           <div className="flex flex-col h-full flex-1 bg-white">
@@ -1318,24 +1341,50 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
                     clearSearch();
                     setStep("initial");
                   }}
-                  className="p-0.5 text-[#E59500] hover:opacity-80 active:scale-95 transition-all cursor-pointer shrink-0"
+                  className="flex h-11 w-11 -ml-2 items-center justify-center text-[#E59500] hover:opacity-80 active:scale-95 transition-all cursor-pointer shrink-0"
                   title="Voltar"
+                  aria-label="Voltar"
                 >
                   <ChevronLeft className="w-5 h-5 stroke-[2.5]" />
                 </button>
                 <input
                   type="text"
                   autoFocus
+                  role="combobox"
+                  aria-expanded={searchSuggestions.length > 0}
+                  aria-controls="address-search-listbox"
+                  aria-autocomplete="list"
+                  aria-activedescendant={
+                    searchActiveIndex >= 0 ? `address-search-option-${searchActiveIndex}` : undefined
+                  }
+                  aria-label="Buscar endereço e número"
                   value={searchQuery}
                   onChange={(e) => handleSearchChange(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "ArrowDown" && searchSuggestions.length > 0) {
+                      e.preventDefault();
+                      setSearchActiveIndex((i) => (i + 1) % searchSuggestions.length);
+                    } else if (e.key === "ArrowUp" && searchSuggestions.length > 0) {
+                      e.preventDefault();
+                      setSearchActiveIndex((i) =>
+                        i <= 0 ? searchSuggestions.length - 1 : i - 1
+                      );
+                    } else if (e.key === "Enter" && searchActiveIndex >= 0) {
+                      e.preventDefault();
+                      handleSelectSearchSuggestion(searchSuggestions[searchActiveIndex]);
+                    } else if (e.key === "Escape" && searchQuery) {
+                      e.preventDefault();
+                      clearSearch();
+                    }
+                  }}
                   placeholder="Buscar endereço e número"
-                  className="flex-1 bg-transparent text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
+                  className="flex-1 min-h-11 bg-transparent text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={clearSearch}
-                    className="p-0.5 text-slate-400 hover:text-slate-600 cursor-pointer shrink-0"
+                    className="flex h-11 w-11 -mr-2 items-center justify-center text-slate-400 hover:text-slate-600 cursor-pointer shrink-0"
                     aria-label="Limpar busca"
                   >
                     <X className="w-4 h-4" />
@@ -1343,11 +1392,11 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
                 )}
               </div>
               <p className="text-[10px] text-slate-400 text-right mt-1.5 pr-1">
-                powered by OpenStreetMap • Iacanga/SP
+                Dados © OpenStreetMap contributors • Iacanga - SP
               </p>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-4">
+            <div className="flex-1 overflow-y-auto p-4" aria-live="polite">
               {isSearching && (
                 <div className="flex items-center justify-center py-8 gap-2 text-slate-500">
                   <Loader2 className="w-5 h-5 animate-spin text-[#E59500]" />
@@ -1357,30 +1406,41 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
 
               {!isSearching && searchSuggestions.length > 0 && (
                 <div className="divide-y divide-slate-100">
-                  {searchSuggestions.map((item) => (
-                    <button
-                      key={String(item.place_id)}
-                      type="button"
-                      onClick={() => handleSelectSearchSuggestion(item)}
-                      className="w-full flex items-center gap-3 py-3 px-2 hover:bg-[#FAF8F5] rounded-xl text-left transition-colors cursor-pointer"
-                    >
-                      <MapPin className="w-4 h-4 text-[#E59500] shrink-0" />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-semibold text-slate-800 truncate">
-                          {item.address?.road || item.display_name.split(",")[0]}
-                        </p>
-                        <p className="text-xs text-slate-500 truncate mt-0.5">
-                          {item.display_name}
-                        </p>
-                      </div>
-                      <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
-                    </button>
-                  ))}
+                  <ul id="address-search-listbox" role="listbox" aria-label="Endereços encontrados">
+                    {searchSuggestions.map((item, idx) => (
+                      <li
+                        key={String(item.place_id)}
+                        id={`address-search-option-${idx}`}
+                        role="option"
+                        aria-selected={idx === searchActiveIndex}
+                      >
+                        <button
+                          type="button"
+                          tabIndex={-1}
+                          onClick={() => handleSelectSearchSuggestion(item)}
+                          className={`w-full min-h-11 flex items-center gap-3 py-3 px-2 hover:bg-[#FAF8F5] rounded-xl text-left transition-colors cursor-pointer ${
+                            idx === searchActiveIndex ? "bg-[#FAF8F5] ring-2 ring-[#E59500]/40" : ""
+                          }`}
+                        >
+                          <MapPin className="w-4 h-4 text-[#E59500] shrink-0" />
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-semibold text-slate-800 truncate">
+                              {item.address?.road || item.display_name.split(",")[0]}
+                            </p>
+                            <p className="text-xs text-slate-500 truncate mt-0.5">
+                              {item.display_name}
+                            </p>
+                          </div>
+                          <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
                   <div className="pt-4 text-center">
                     <button
                       type="button"
                       onClick={handleOpenMapFromSearch}
-                      className="text-sm font-bold text-[#E59500] hover:underline cursor-pointer"
+                      className="min-h-11 text-sm font-bold text-[#E59500] hover:underline cursor-pointer"
                     >
                       Buscar pelo mapa
                     </button>
@@ -1388,7 +1448,32 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
                 </div>
               )}
 
-              {!isSearching && searchNotFound && (
+              {!isSearching && searchError && (
+                <div role="alert" className="py-10 px-4 text-center space-y-2">
+                  <p className="text-sm font-bold text-slate-800">
+                    Não conseguimos buscar agora
+                  </p>
+                  <p className="text-xs text-slate-500">
+                    Verifique sua conexão e tente de novo, ou escolha o ponto pelo mapa.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => handleSearchChange(searchQuery)}
+                    className="mt-2 mr-4 min-h-11 text-sm font-bold text-[#E59500] hover:underline cursor-pointer"
+                  >
+                    Tentar novamente
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleOpenMapFromSearch}
+                    className="mt-2 min-h-11 text-sm font-bold text-[#E59500] hover:underline cursor-pointer"
+                  >
+                    Buscar pelo mapa
+                  </button>
+                </div>
+              )}
+
+              {!isSearching && !searchError && searchNotFound && (
                 <div className="py-10 px-4 text-center space-y-2">
                   <p className="text-sm font-bold text-slate-800">
                     Não encontramos esse endereço
@@ -1399,27 +1484,40 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
                   <button
                     type="button"
                     onClick={handleOpenMapFromSearch}
-                    className="mt-2 inline-flex items-center gap-1.5 text-sm font-bold text-[#E59500] hover:underline cursor-pointer"
+                    className="mt-2 inline-flex items-center gap-1.5 min-h-11 text-sm font-bold text-[#E59500] hover:underline cursor-pointer"
                   >
                     Buscar pelo mapa
                   </button>
                 </div>
               )}
 
-              {!isSearching && !searchNotFound && searchSuggestions.length === 0 && (
+              {!isSearching && !searchError && !searchNotFound && searchSuggestions.length === 0 && (
                 <div className="py-10 px-4 text-center space-y-2">
                   <p className="text-xs text-slate-400">
-                    Digite pelo menos {MIN_SEARCH_CHARS} caracteres para buscar em Iacanga/SP.
+                    Digite pelo menos {MIN_SEARCH_CHARS} caracteres para buscar em Iacanga - SP.
                   </p>
                   <button
                     type="button"
                     onClick={handleOpenMapFromSearch}
-                    className="mt-2 inline-flex items-center gap-1.5 text-sm font-bold text-[#E59500] hover:underline cursor-pointer"
+                    className="mt-2 inline-flex items-center gap-1.5 min-h-11 text-sm font-bold text-[#E59500] hover:underline cursor-pointer"
                   >
                     Buscar pelo mapa
                   </button>
                 </div>
               )}
+
+              <div className="pt-2 text-center">
+                <button
+                  type="button"
+                  onClick={() => {
+                    clearSearch();
+                    setStep("manual");
+                  }}
+                  className="min-h-11 text-xs font-semibold text-slate-500 hover:text-slate-700 underline cursor-pointer"
+                >
+                  Digitar endereço manualmente
+                </button>
+              </div>
             </div>
           </div>
         )}
@@ -1430,12 +1528,27 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
         {step === "map" && (
           <MapSelectorView
             center={mapCoords}
-            hasApiKey={mapsOk}
+            mapFailed={mapFailed}
+            outOfArea={
+              !isResolvingAddress &&
+              !isMapMoving &&
+              isOutOfAreaDecision(
+                decidePinConfirmation({
+                  lat: mapCoords.lat,
+                  lng: mapCoords.lng,
+                  city: selectedCity,
+                  state: selectedState,
+                  geocodeFailed,
+                })
+              )
+            }
             isMoving={isMapMoving}
             onDragStart={() => {
               preservedCoordsRef.current = null;
               setIsMapMoving(true);
             }}
+            onMapFatal={handleMapFatal}
+            onManual={() => setStep("manual")}
             onCameraIdle={handleCameraIdle}
             onConfirm={handleConfirmMap}
             isResolving={isResolvingAddress}
@@ -1469,14 +1582,10 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
             <div className="flex-1 overflow-y-auto pb-6">
               {/* Miniatura do Mapa com Ajustar Marcador */}
               <div className="relative h-44 w-full bg-[#E5F2E9] overflow-hidden border-b border-slate-100">
-                {mapsOk && (
-                  <Map
-                    defaultCenter={mapCoords}
-                    defaultZoom={17}
-                    gestureHandling="none"
-                    disableDefaultUI={true}
-                    className="h-full w-full pointer-events-none"
-                  />
+                {!mapFailed && (
+                  <MapErrorBoundary onError={() => {}} fallback={null}>
+                    <LeafletAddressMap center={mapCoords} interactive={false} />
+                  </MapErrorBoundary>
                 )}
 
                 <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-full flex flex-col items-center">
@@ -1713,7 +1822,7 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
         {step === "manual" && (
           <ManualAddressForm
             isSaving={isSaving}
-            showMapNotice={!mapsOk}
+            showMapNotice={mapFailed}
             onBack={() => setStep("initial")}
             onSubmit={handleSaveManualAddress}
           />
@@ -1726,19 +1835,7 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
         />
       </div>
   );
-
-  // Sem mapa (chave ausente ou Google recusou): não monta o provider, então o overlay do Google some
-  if (!mapsOk) return flowBody;
-
-  return (
-    <APIProvider
-      apiKey={apiKey}
-      libraries={["places", "geocoding"]}
-      onError={handleMapsError}
-    >
-      {flowBody}
-    </APIProvider>
-  );
+  return flowBody;
 };
 
 export default AddressFlow;
