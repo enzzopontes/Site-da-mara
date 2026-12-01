@@ -76,9 +76,9 @@ export function isRecentSession(
   if (iat === null) return false
   const maxMs = maxMinutes * 60 * 1000
   if (nowMs - iat * 1000 > maxMs || iat * 1000 - nowMs > 60 * 1000) return false
-  if (lastSignInAt) {
-    const last = Date.parse(lastSignInAt)
-    if (!Number.isFinite(last) || nowMs - last > maxMs) return false
-  }
+  // last_sign_in_at obrigatório: o refresh de token renova o iat, então só o iat não prova login recente.
+  if (!lastSignInAt) return false
+  const last = Date.parse(lastSignInAt)
+  if (!Number.isFinite(last) || nowMs - last > maxMs) return false
   return true
 }

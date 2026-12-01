@@ -35,6 +35,19 @@ test("reauth: JWT recente passa; last_sign_in_at antigo nega", () => {
   assert.equal(isRecentSession(fresh, new Date(now - 3600_000).toISOString(), now), false)
 })
 
+test("reauth: last_sign_in_at nulo/invalido nega mesmo com JWT recente", () => {
+  const now = Date.now()
+  const fresh = jwt(Math.floor(now / 1000) - 30)
+  assert.equal(isRecentSession(fresh, null, now), false)
+  assert.equal(isRecentSession(fresh, undefined, now), false)
+  assert.equal(isRecentSession(fresh, "nao-e-data", now), false)
+})
+
+test("reauth: sessao OTP recente com iat e last_sign_in_at validos passa", () => {
+  const now = Date.now()
+  assert.equal(isRecentSession(jwt(Math.floor(now / 1000) - 60), new Date(now - 60_000).toISOString(), now), true)
+})
+
 test("reauth: conta OTP-only (provider email, sem senha) com sessao recente passa", () => {
   const now = Date.now()
   const user = { app_metadata: { provider: "email", providers: ["email"] }, last_sign_in_at: new Date(now - 2 * 60_000).toISOString() }
