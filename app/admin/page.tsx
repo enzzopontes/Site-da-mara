@@ -29,6 +29,7 @@ import {
   RefreshCw,
   Sparkles,
   Bell,
+  UserCog,
 } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -200,7 +201,84 @@ export default function AdminPage() {
     },
   ]
 
+  const brl = (v: number) => `R$ ${v.toFixed(2).replace(".", ",")}`
+  const mobileShortcuts = [
+    { label: "Cardápio", href: "/admin/produtos", icon: Package },
+    { label: "Caixa", href: "/admin/caixa", icon: DollarSign },
+    { label: "Cupons", href: "/admin/cupons", icon: Ticket },
+    { label: "Campanhas", href: "/admin/campanhas", icon: Bell },
+    { label: "Fotos", href: "/admin/imagens", icon: ImageIcon },
+    { label: "Promoções", href: "/admin/promocoes", icon: Megaphone },
+    { label: "Avaliações", href: "/admin/feedbacks", icon: Star },
+    { label: "Equipe", href: "/admin/administradores", icon: UserCog },
+  ]
+  const mobileMetrics = [
+    { label: "Pedidos Hoje", value: String(stats.totalOrders), color: "text-[#1F1B16]" },
+    { label: "Pendentes", value: String(stats.pendingOrders), color: "text-[#C1440E]" },
+    { label: "Na Cozinha", value: String(stats.preparingOrders), color: "text-blue-700" },
+    { label: "Faturamento", value: brl(stats.totalSales), color: "text-emerald-700" },
+  ]
+
   return (
+    <>
+    {/* LAYOUT MOBILE (< lg), igual ao painel do app */}
+    <div className="lg:hidden p-3 space-y-3">
+      <Link
+        href="/admin/pedidos"
+        className="flex items-center justify-between gap-3 rounded-2xl bg-[#E3A008] px-4 py-3.5 text-[#1F1B16] active:opacity-90"
+      >
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="h-10 w-10 shrink-0 rounded-xl bg-[#1F1B16]/10 flex items-center justify-center">
+            <ShoppingBag className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-base font-black leading-tight">Gestor de Pedidos</p>
+            <p className="text-xs font-semibold text-[#1F1B16]/70 truncate">
+              {stats.preparingOrders} na cozinha • {stats.totalOrders} hoje
+            </p>
+          </div>
+        </div>
+        <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-[#1F1B16] px-3 py-1.5 text-xs font-bold text-white">
+          Abrir <ArrowRight className="h-3.5 w-3.5" />
+        </span>
+      </Link>
+
+      <div className="grid grid-cols-4 gap-y-3 rounded-2xl border border-stone-200 bg-white p-3">
+        {mobileShortcuts.map((item) => {
+          const Icon = item.icon
+          return (
+            <Link key={item.href} href={item.href} className="flex flex-col items-center gap-1.5 active:opacity-70">
+              <span className="h-12 w-12 rounded-xl bg-amber-50 border border-amber-200/60 flex items-center justify-center text-[#C1440E]">
+                <Icon className="h-5 w-5" />
+              </span>
+              <span className="text-[11px] font-semibold text-stone-700 truncate max-w-full">{item.label}</span>
+            </Link>
+          )
+        })}
+      </div>
+
+      <div className="rounded-2xl border border-stone-200 bg-white overflow-hidden">
+        <div className="flex items-center gap-2 border-b border-stone-200 bg-stone-50/80 px-3 py-2.5">
+          <div className="h-3 w-3 rounded-full bg-[#E3A008]" />
+          <h2 className="text-sm font-bold text-stone-900">Horário &amp; Funcionamento</h2>
+        </div>
+        <div className="p-3">
+          <BusinessHours showToggle={true} />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2">
+        {mobileMetrics.map((m) => (
+          <div key={m.label} className="rounded-2xl border border-stone-200 bg-white p-3">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-stone-500">{m.label}</p>
+            <p className={`mt-0.5 text-xl font-black tabular-nums ${m.color}`}>{m.value}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    {/* LAYOUT DESKTOP (>= lg), inalterado */}
+    <div className="hidden lg:block">
     <div className="p-3 md:p-8 space-y-4 md:space-y-8 max-w-7xl mx-auto">
       {/* CABEÇALHO DO DASHBOARD */}
       <div className="flex flex-row items-center justify-between gap-2 lg:gap-4 pb-2 border-b border-stone-200">
@@ -446,5 +524,7 @@ export default function AdminPage() {
         </div>
       </section>
     </div>
+    </div>
+    </>
   )
 }
