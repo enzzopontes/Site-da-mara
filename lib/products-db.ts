@@ -363,7 +363,7 @@ class ProductsManager {
         badge_text: p.badge_text || null,
         isFeatured: Boolean(p.is_featured),
         is_featured: Boolean(p.is_featured),
-        image: p.image_url || "/products/placeholder.jpg",
+        image: p.image_url || "/ui/placeholder.jpg",
         category: p.category,
         categoryId: p.category_id ?? null,
         category_id: p.category_id ?? null,
