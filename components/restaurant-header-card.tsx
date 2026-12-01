@@ -282,8 +282,8 @@ export function RestaurantHeaderCard({
                   </div>
 
                   {/* Linha 2: Categorias */}
-                  <p className="text-xs sm:text-sm text-[#717171] font-medium mt-0.5 line-clamp-2 leading-snug">
-                    Batatas Recheadas • Massas • Omeletes • Saladas • Bebidas
+                  <p className="text-xs sm:text-sm text-[#717171] font-medium mt-0.5 line-clamp-3 text-balance leading-snug">
+                    Batatas • Massas • Omeletes • Saladas • Bebidas
                   </p>
                 </div>
 

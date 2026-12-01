@@ -15,9 +15,15 @@ export const dynamic = "force-dynamic"
 type Json = Record<string, any>
 
 class ApiError extends Error {
-  constructor(public status: number, message: string) {
+  constructor(public status: number, message: string, public code?: string) {
     super(message)
   }
+}
+
+// Erro de banco: detalhe (tabela/coluna) só no log do servidor; cliente recebe mensagem fixa + code.
+function dbError(message: string, detail: unknown): ApiError {
+  console.error("[api/admin/products] db:", message, detail)
+  return new ApiError(500, message, "db_error")
 }
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -25,7 +31,8 @@ const SAFE_TEXT_ID_REGEX = /^[a-zA-Z0-9_-]{1,128}$/
 const MAX_ADICIONAIS_PER_PRODUCT = 100
 
 const ok = (data: unknown, status = 200) => NextResponse.json({ success: true, data }, { status })
-const fail = (error: string, status = 400) => NextResponse.json({ success: false, error }, { status })
+const fail = (error: string, status = 400, code?: string) =>
+  NextResponse.json(code ? { success: false, error, code } : { success: false, error }, { status })
 
 function getServiceClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -275,7 +282,7 @@ async function fetchProductCategoryRef(
     error = retry.error
   }
 
-  if (error) throw new ApiError(500, `Erro ao buscar produto: ${error.message}`)
+  if (error) throw dbError("Erro ao buscar produto.", error)
   if (!data) throw new ApiError(404, "Produto não encontrado.")
   return {
     category: data.category ? String(data.category) : null,
@@ -298,10 +305,10 @@ async function syncAdicionais(
     .from("product_adicionais")
     .select("adicional_id")
     .eq("product_id", productId)
-  if (readErr) throw new ApiError(500, `Erro ao ler adicionais atuais: ${readErr.message}`)
+  if (readErr) throw dbError("Erro ao ler adicionais atuais.", readErr)
 
   const { error: delErr } = await service.from("product_adicionais").delete().eq("product_id", productId)
-  if (delErr) throw new ApiError(500, `Erro ao limpar adicionais: ${delErr.message}`)
+  if (delErr) throw dbError("Erro ao limpar adicionais.", delErr)
 
   if (adicionalIds.length === 0) return
 
@@ -316,7 +323,7 @@ async function syncAdicionais(
         .from("product_adicionais")
         .insert(old.map((r: Json) => ({ product_id: productId, adicional_id: r.adicional_id })))
     }
-    throw new ApiError(500, `Erro ao vincular adicionais: ${insErr.message}`)
+    throw dbError("Erro ao vincular adicionais.", insErr)
   }
 }
 
@@ -362,7 +369,7 @@ export async function POST(request: NextRequest) {
         product = retry.data
         error = retry.error
       }
-      if (error || !product) throw new ApiError(500, `Erro ao criar produto: ${error?.message ?? "sem retorno"}`)
+      if (error || !product) throw dbError("Erro ao criar produto.", error)
 
       // Produto salvo mesmo que vínculo falhe; erro vira aviso, não perde o produto.
       let warning: string | undefined
@@ -370,7 +377,7 @@ export async function POST(request: NextRequest) {
         try {
           await syncAdicionais(service, String(product.id), adicionalIds)
         } catch (e: any) {
-          warning = e?.message || "Produto criado, mas adicionais não foram vinculados."
+          warning = "Produto criado, mas adicionais não foram vinculados."
         }
       }
       try {
@@ -425,7 +432,7 @@ export async function POST(request: NextRequest) {
           data = retry.data
           error = retry.error
         }
-        if (error) throw new ApiError(500, `Erro ao atualizar produto: ${error.message}`)
+        if (error) throw dbError("Erro ao atualizar produto.", error)
         if (!data) throw new ApiError(404, "Produto não encontrado.")
         product = data
       }
@@ -465,20 +472,20 @@ export async function POST(request: NextRequest) {
       if (!UUID_REGEX.test(productId)) throw new ApiError(400, "productId inválido.")
 
       const { error: relErr } = await service.from("product_adicionais").delete().eq("product_id", productId)
-      if (relErr) throw new ApiError(500, `Erro ao remover vínculos de adicionais: ${relErr.message}`)
+      if (relErr) throw dbError("Erro ao remover vínculos de adicionais.", relErr)
 
       const { error: oiErr } = await service
         .from("order_items")
         .update({ product_id: null })
         .eq("product_id", productId)
-      if (oiErr) throw new ApiError(500, `Erro ao desvincular itens de pedidos: ${oiErr.message}`)
+      if (oiErr) throw dbError("Erro ao desvincular itens de pedidos.", oiErr)
 
       const { data: deleted, error: delErr } = await service
         .from("products")
         .delete()
         .eq("id", productId)
         .select("id")
-      if (delErr) throw new ApiError(500, `Erro ao excluir produto: ${delErr.message}`)
+      if (delErr) throw dbError("Erro ao excluir produto.", delErr)
       if (!deleted || deleted.length === 0) throw new ApiError(404, "Produto não encontrado.")
 
       revalidateMenuCache()
@@ -523,7 +530,7 @@ export async function POST(request: NextRequest) {
         .insert([parsed.data])
         .select()
         .single()
-      if (error || !adicional) throw new ApiError(500, `Erro ao criar adicional: ${error?.message ?? "sem retorno"}`)
+      if (error || !adicional) throw dbError("Erro ao criar adicional.", error)
       revalidateMenuCache()
       return ok({ adicional }, 201)
     }
@@ -556,7 +563,7 @@ export async function POST(request: NextRequest) {
         .eq("id", adicionalId)
         .select()
         .maybeSingle()
-      if (error) throw new ApiError(500, `Erro ao atualizar adicional: ${error.message}`)
+      if (error) throw dbError("Erro ao atualizar adicional.", error)
       if (!adicional) throw new ApiError(404, "Adicional não encontrado.")
       revalidateMenuCache()
       return ok({ adicional })
@@ -568,14 +575,14 @@ export async function POST(request: NextRequest) {
       if (!SAFE_TEXT_ID_REGEX.test(adicionalId)) throw new ApiError(400, "adicionalId inválido.")
 
       const { error: relErr } = await service.from("product_adicionais").delete().eq("adicional_id", adicionalId)
-      if (relErr) throw new ApiError(500, `Erro ao remover vínculos do adicional: ${relErr.message}`)
+      if (relErr) throw dbError("Erro ao remover vínculos do adicional.", relErr)
 
       const { data: deleted, error: delErr } = await service
         .from("adicionais")
         .delete()
         .eq("id", adicionalId)
         .select("id")
-      if (delErr) throw new ApiError(500, `Erro ao excluir adicional: ${delErr.message}`)
+      if (delErr) throw dbError("Erro ao excluir adicional.", delErr)
       if (!deleted || deleted.length === 0) throw new ApiError(404, "Adicional não encontrado.")
 
       revalidateMenuCache()
@@ -587,8 +594,8 @@ export async function POST(request: NextRequest) {
       400
     )
   } catch (e: any) {
-    if (e instanceof ApiError) return fail(e.message, e.status)
+    if (e instanceof ApiError) return fail(e.message, e.status, e.code)
     console.error("[api/admin/products]", e)
-    return fail("Erro interno do servidor.", 500)
+    return fail("Erro interno do servidor.", 500, "internal_error")
   }
 }
