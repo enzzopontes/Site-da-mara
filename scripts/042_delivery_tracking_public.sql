@@ -10,7 +10,6 @@
 -- ROLLBACK (comentado):
 --   DROP TRIGGER IF EXISTS trg_sync_delivery_tracking_public ON public.delivery_tracking;
 --   DROP FUNCTION IF EXISTS public.sync_delivery_tracking_public();
---   ALTER PUBLICATION supabase_realtime DROP TABLE public.delivery_tracking_public;
 --   DROP TABLE IF EXISTS public.delivery_tracking_public;
 
 BEGIN;
