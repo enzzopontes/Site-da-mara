@@ -4,23 +4,9 @@ import { appToast } from "@/lib/app-toast"
 
 import type React from "react"
 import { useEffect, useState, useMemo, useCallback } from "react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
 import { useAuth } from "@/lib/auth-context"
 import { useRouter } from "next/navigation"
-import { AdminTableSkeleton } from "@/components/skeletons/admin-skeleton"
+import { cn } from "@/lib/utils"
 import { PhotoBankPicker } from "@/components/photo-bank-picker"
 import {
   Ticket,
@@ -49,6 +35,59 @@ import {
 import { couponsManager, type Coupon } from "@/lib/cupons-manager"
 import { isAdmin as checkIsAdmin } from "@/lib/supabase/admin"
 import { getSupabaseBrowserClient } from "@/lib/supabase/client"
+import {
+  AdminButton,
+  AdminChips,
+  AdminEmptyState,
+  AdminErrorBanner,
+  AdminHeader,
+  AdminHeaderAction,
+  AdminIconChip,
+  AdminPill,
+  AdminScreen,
+  AdminSectionTitle,
+  AdminSkeleton,
+  AdminSwitch,
+  GlassCard,
+  adminButtonClass,
+  adminFocus,
+  useAdminIsDesktop,
+} from "@/components/admin/admin-kit"
+import {
+  AdminField,
+  AdminImageArea,
+  AdminSegmented,
+  AdminSheet,
+  AdminSheetBlock,
+  AdminSheetButton,
+  adminInputClass,
+} from "@/components/admin/admin-sheet"
+import { AdminConfirmSheet, AdminMarketingSkeleton, AdminSwitchRow } from "@/components/admin/marketing-mobile-kit"
+import {
+  DesktopButton,
+  DesktopCard,
+  DesktopChips,
+  DesktopEmptyState,
+  DesktopIconChip,
+  DesktopModalButton,
+  DesktopModalContent,
+  DesktopNotice,
+  DesktopPage,
+  DesktopPageHeader,
+  DesktopPill,
+  DesktopSectionTitle,
+  DesktopStatCard,
+  desktopButtonClass,
+  desktopFocus,
+  useAdminOffline,
+} from "@/components/admin/admin-desktop-kit"
+import {
+  DesktopConfirmModal,
+  DesktopMarketingSkeleton,
+  DesktopModalSectionLabel,
+  DesktopSwitchRow,
+} from "@/components/admin/marketing-desktop-kit"
+import { ADMIN_MORE_HREF } from "@/components/admin/admin-nav"
 
 function isSafeBannerUrl(url: string): boolean {
   const trimmed = url.trim()
@@ -320,6 +359,12 @@ interface LibraryImageItem {
 export default function AdminCuponsPage() {
   const { user, loading } = useAuth()
   const router = useRouter()
+  const isDesktop = useAdminIsDesktop()
+  const isOffline = useAdminOffline()
+  // Passos do formulário no mobile e cartão inativo expandido
+  const [formStep, setFormStep] = useState<1 | 2>(1)
+  const [expandedId, setExpandedId] = useState<string | null>(null)
+  const [listLoaded, setListLoaded] = useState(false)
 
   const [isAdmin, setIsAdmin] = useState(false)
   const [checkingAuth, setCheckingAuth] = useState(true)
@@ -374,6 +419,8 @@ export default function AdminCuponsPage() {
     } catch (err) {
       console.error("Erro ao carregar cupons:", err)
       setLoadError(true)
+    } finally {
+      setListLoaded(true)
     }
   }, [])
 
@@ -559,6 +606,7 @@ export default function AdminCuponsPage() {
       })
     )
     setTemplateOrigin(tmpl.tag)
+    setFormStep(1)
     setIsModalOpen(true)
   }
 
@@ -597,6 +645,7 @@ export default function AdminCuponsPage() {
       })
     )
     setTemplateOrigin("custom")
+    setFormStep(1)
     setIsModalOpen(true)
   }
 
@@ -626,6 +675,7 @@ export default function AdminCuponsPage() {
     setRulesText(coupon.rulesText || "")
     setRulesEdited(Boolean(coupon.rulesText))
     setTemplateOrigin(coupon.templateOrigin || "custom")
+    setFormStep(1)
     setIsModalOpen(true)
   }
 
@@ -682,23 +732,22 @@ export default function AdminCuponsPage() {
     }
   }, [discount, type, code, showCodeInTitle, minOrder, badgeLabel, restrictedCategories])
 
-  const handleSave = async (e: React.FormEvent) => {
-    e.preventDefault()
-
+  // Validações dos campos de desconto e vitrine (passo 1 no mobile)
+  const validateDiscountStep = (): { valNum: number; minOrderVal: number | null } | null => {
     if (isBannerHighlight && !bannerImageUrl.trim()) {
       appToast.warning("Imagem necessária", "Informe a URL da imagem ou escolha da Galeria.")
-      return
+      return null
     }
 
     const valNum = parseFloat(discount.replace(",", "."))
     if (isNaN(valNum) || valNum <= 0) {
       appToast.warning("Valor inválido", "Informe um valor de desconto válido.")
-      return
+      return null
     }
 
     if (type === "percentage" && (valNum <= 0 || valNum > 100)) {
       appToast.warning("Desconto inválido", "O desconto percentual deve estar entre 1% e 100%.")
-      return
+      return null
     }
 
     let minOrderVal: number | null = null
@@ -706,9 +755,28 @@ export default function AdminCuponsPage() {
       minOrderVal = parseFloat(minOrder.replace(",", "."))
       if (isNaN(minOrderVal) || minOrderVal <= 0) {
         appToast.warning("Valor inválido", "Valor mínimo do pedido deve ser maior que zero.")
-        return
+        return null
       }
     }
+
+    return { valNum, minOrderVal }
+  }
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault()
+
+    // No mobile, Enter no passo 1 só avança
+    if (!isDesktop && formStep === 1) {
+      if (validateDiscountStep()) setFormStep(2)
+      return
+    }
+
+    const checked = validateDiscountStep()
+    if (!checked) {
+      setFormStep(1)
+      return
+    }
+    const { valNum, minOrderVal } = checked
 
     const finalCode =
       code.trim().toUpperCase().replace(/\s+/g, "") || generateCode(valNum, type)
@@ -718,6 +786,7 @@ export default function AdminCuponsPage() {
     )
     if (duplicate) {
       appToast.error("Cupom duplicado", "Já existe um cupom com esse código.")
+      setFormStep(1)
       return
     }
 
@@ -850,7 +919,18 @@ export default function AdminCuponsPage() {
   }
 
   if (checkingAuth) {
-    return <AdminTableSkeleton rows={6} />
+    return isDesktop ? (
+      <DesktopMarketingSkeleton stats={4} />
+    ) : (
+      <>
+        <div className="lg:hidden">
+          <AdminMarketingSkeleton />
+        </div>
+        <div className="hidden lg:block">
+          <DesktopMarketingSkeleton stats={4} />
+        </div>
+      </>
+    )
   }
 
   if (!isAdmin) return null
@@ -862,1049 +942,1486 @@ export default function AdminCuponsPage() {
     (c) => c.isBannerHighlight && Boolean(c.bannerImageUrl)
   ).length
 
+  /* --------------------------- Cartão (>= 1024px) --------------------------- */
+
+  const desktopCount = (count: number) => <DesktopPill tone="neutral">{count}</DesktopPill>
+
   const renderTicketCard = (c: Coupon) => {
+    const isExpired = Boolean(c.expiresAt && new Date(c.expiresAt) < new Date())
+    const isCopied = copiedId === c.id
+    const desktopToggleClass = (on: boolean) =>
+      desktopButtonClass("ghost", {
+        className: cn(
+          "min-w-0 px-3.5",
+          on && "border-[#E3A008]/40 bg-[#E3A008]/14 text-[#A16207] hover:bg-[#E3A008]/22",
+        ),
+      })
+
+    return (
+      <DesktopCard key={c.id} className={cn("min-w-0", !c.isActive && "opacity-80")}>
+        <div className="flex items-start gap-3">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-[#E3A008]/14">
+            <img src="/assets/cuponverde.png" alt="" className="h-7 w-7 object-contain" />
+          </span>
+
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => handleCopyCode(c.code, c.id)}
+                aria-label={`Copiar código ${c.code}`}
+                title="Clique para copiar o código"
+                className={cn(
+                  "inline-flex h-8 min-w-0 items-center gap-1.5 rounded-full bg-[#E3A008]/14 px-3 text-[12px] font-extrabold text-[#A16207] transition-colors hover:bg-[#E3A008]/22",
+                  desktopFocus,
+                )}
+              >
+                <Ticket aria-hidden className="h-3.5 w-3.5" />
+                <span className="truncate">{c.code}</span>
+                {isCopied ? (
+                  <Check aria-hidden className="h-3.5 w-3.5 text-[#15803D]" />
+                ) : (
+                  <Copy aria-hidden className="h-3.5 w-3.5" />
+                )}
+              </button>
+              <span className="text-[15px] font-extrabold tabular-nums text-[#1F1B16]">{discountText(c)}</span>
+            </div>
+            {c.title && c.title !== c.code && (
+              <p className="mt-1.5 truncate text-[14px] font-bold text-[#1F1B16]">{c.title}</p>
+            )}
+          </div>
+
+          <div className="flex shrink-0 flex-col items-end gap-1">
+            <AdminSwitch
+              checked={c.isActive}
+              onCheckedChange={() => handleToggleActive(c)}
+              label={`Cupom ${c.code} ativo`}
+            />
+            <span className="text-[11px] font-bold text-[#6B6157]">{c.isActive ? "Ativo" : "Pausado"}</span>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-1.5">
+          {c.badgeLabel && <DesktopPill>{c.badgeLabel}</DesktopPill>}
+          {c.showOnHome && (
+            <DesktopPill tone="amberText">
+              <Home aria-hidden className="h-3 w-3" /> Vitrine
+            </DesktopPill>
+          )}
+          {c.isBannerHighlight && (
+            <DesktopPill tone="green">
+              <ImageIcon aria-hidden className="h-3 w-3" /> Banner
+            </DesktopPill>
+          )}
+          <DesktopPill tone={c.isActive ? "green" : "neutral"}>{c.isActive ? "Ativo" : "Pausado"}</DesktopPill>
+          {isExpired && <DesktopPill tone="red">Expirado</DesktopPill>}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] font-medium text-[#6B6157]">
+          <span className="flex items-center gap-1.5">
+            <ShoppingCart aria-hidden className="h-3.5 w-3.5 text-[#9C9188]" />
+            {c.minOrderValue ? `Mínimo: R$ ${formatBR(c.minOrderValue)}` : "Sem mínimo"}
+          </span>
+          <span className="flex items-center gap-1.5 tabular-nums">
+            <Users aria-hidden className="h-3.5 w-3.5 text-[#9C9188]" />
+            Usos: {c.usageCount || 0}
+            {c.maxUsage ? `/${c.maxUsage}` : " (ilimitado)"}
+          </span>
+          <span className="flex items-center gap-1.5">
+            <Calendar aria-hidden className="h-3.5 w-3.5 text-[#9C9188]" />
+            Validade: {c.expiresAt ? new Date(c.expiresAt).toLocaleDateString("pt-BR") : "Permanente"}
+          </span>
+        </div>
+
+        {/* Banner anexado ao cupom (igual ao TicketCard do App) */}
+        {c.bannerImageUrl && (
+          <div className="flex items-center gap-3 rounded-[18px] border border-[#ECE7E0] bg-white/75 p-2.5">
+            <img
+              src={c.bannerImageUrl}
+              alt={`Banner do cupom ${c.code}`}
+              loading="lazy"
+              decoding="async"
+              className="aspect-[16/9] w-32 shrink-0 rounded-[12px] bg-[#1F1B16]/5 object-cover"
+            />
+            <div className="flex min-w-0 flex-col gap-1">
+              <DesktopPill tone={c.isBannerHighlight ? "green" : "neutral"} className="self-start">
+                <ImageIcon aria-hidden className="h-3 w-3" />
+                {c.isBannerHighlight ? "No carrossel da Home" : "Fora do carrossel"}
+              </DesktopPill>
+              {c.badgeLabel && <p className="text-[11px] font-bold text-[#A16207]">Selo: {c.badgeLabel}</p>}
+              <p className="text-[11px] font-medium text-[#6B6157]">Prioridade na Home: {c.homePriority ?? 0}</p>
+            </div>
+          </div>
+        )}
+
+        <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-[#ECE7E0] pt-3">
+          <button
+            type="button"
+            aria-pressed={!!c.isBannerHighlight}
+            onClick={() => handleToggleBannerHighlight(c)}
+            title="Destacar ou remover do Carrossel de Banners da Home"
+            className={desktopToggleClass(!!c.isBannerHighlight)}
+          >
+            <ImageIcon aria-hidden className="h-4 w-4" />
+            {c.isBannerHighlight ? "Banner ON" : "Banner"}
+          </button>
+          <button
+            type="button"
+            aria-pressed={!!c.showOnHome}
+            onClick={() => handleToggleHome(c)}
+            title="Destacar ou remover da vitrine da Home"
+            className={desktopToggleClass(!!c.showOnHome)}
+          >
+            <Home aria-hidden className="h-4 w-4" />
+            {c.showOnHome ? "Vitrine ON" : "Vitrine"}
+          </button>
+          <DesktopButton variant="ghost" className="ml-auto min-w-0 px-3.5" onClick={() => handleOpenEdit(c)}>
+            <Edit aria-hidden className="h-4 w-4" /> Editar
+          </DesktopButton>
+          <DesktopButton
+            variant="danger"
+            icon
+            aria-label={`Excluir cupom ${c.code}`}
+            title="Excluir cupom"
+            onClick={() => handleDelete(c)}
+          >
+            <Trash2 aria-hidden className="h-4 w-4" />
+          </DesktopButton>
+        </div>
+      </DesktopCard>
+    )
+  }
+
+  /* ---------------------------- Lista (< 1024px) ---------------------------- */
+
+  const discountText = (c: Coupon) =>
+    c.type === "percentage" ? `${formatBR(c.discount)}% OFF` : `R$ ${formatBR(c.discount)} OFF`
+
+  const carouselCoupons = coupons.filter((c) => c.isBannerHighlight && Boolean(c.bannerImageUrl))
+
+  const toggleButtonClass = (on: boolean) =>
+    adminButtonClass("ghost", `min-w-0 px-1 ${on ? "border-[#E3A008] bg-[#E3A008]/14 text-[#A16207]" : ""}`)
+
+  const renderMobileCard = (c: Coupon) => {
     const isExpired = c.expiresAt && new Date(c.expiresAt) < new Date()
     const isCopied = copiedId === c.id
 
     return (
-      <div
-        key={c.id}
-        className={`bg-white rounded-xl lg:rounded-2xl border border-[#ECE7E0] p-3 lg:p-4 flex flex-col gap-2.5 lg:gap-3 transition-shadow hover:shadow-xs ${
-          !c.isActive ? "opacity-75" : ""
-        }`}
-      >
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 md:gap-4">
-          <div className="flex items-start gap-2.5 lg:gap-3.5">
-            <div className="w-10 h-10 lg:w-12 lg:h-12 rounded-lg lg:rounded-xl bg-[#FEF8EC] border border-[#FCE8C3] flex items-center justify-center shrink-0">
-              <img src="/assets/cuponverde.png" alt="Cupom" className="w-6 h-6 lg:w-7 lg:h-7 object-contain" />
-            </div>
-
-            <div className="space-y-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <button
-                  type="button"
-                  onClick={() => handleCopyCode(c.code, c.id)}
-                  className="font-black text-sm text-[#C1440E] px-2.5 py-0.5 rounded-lg bg-[#FEF2F2] border border-[#FECACA] flex items-center gap-1.5 cursor-pointer hover:bg-[#FEE2E2] transition-colors"
-                  title="Clique para copiar o código"
-                >
-                  <Ticket className="w-3.5 h-3.5 text-[#C1440E]" />
-                  <span>{c.code}</span>
-                  {isCopied ? (
-                    <Check className="w-3.5 h-3.5 text-emerald-600" />
-                  ) : (
-                    <Copy className="w-3.5 h-3.5 text-stone-400" />
-                  )}
-                </button>
-
-                <span className="text-sm font-black text-[#1F1B16]">
-                  {c.type === "percentage"
-                    ? `${formatBR(c.discount)}% OFF`
-                    : `R$ ${formatBR(c.discount)} OFF`}
-                </span>
-
-                {c.badgeLabel && (
-                  <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E]">
-                    {c.badgeLabel}
-                  </span>
-                )}
-                {c.showOnHome && (
-                  <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E] flex items-center gap-1">
-                    <Home className="w-2.5 h-2.5 text-[#D97706]" /> Vitrine
-                  </span>
-                )}
-                {c.isBannerHighlight && (
-                  <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-[#DCFCE7] text-[#15803D] flex items-center gap-1">
-                    <ImageIcon className="w-2.5 h-2.5 text-[#15803D]" /> Banner
-                  </span>
-                )}
-                <span
-                  className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                    c.isActive
-                      ? "bg-emerald-50 text-emerald-700"
-                      : "bg-stone-100 text-stone-500"
-                  }`}
-                >
-                  {c.isActive ? "Ativo" : "Pausado"}
-                </span>
-                {isExpired && (
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-700">
-                    Expirado
-                  </span>
-                )}
-              </div>
-
-              {c.title && c.title !== c.code && (
-                <p className="text-xs font-bold text-[#374151]">{c.title}</p>
-              )}
-
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#6B6157]">
-                <span className="flex items-center gap-1">
-                  <ShoppingCart className="h-3 w-3 text-stone-400" />
-                  {c.minOrderValue
-                    ? `Mínimo: R$ ${formatBR(c.minOrderValue)}`
-                    : "Sem mínimo"}
-                </span>
-                <span>•</span>
-                <span className="flex items-center gap-1">
-                  <Users className="h-3 w-3 text-stone-400" />
-                  Usos: {c.usageCount || 0}
-                  {c.maxUsage ? `/${c.maxUsage}` : " (ilimitado)"}
-                </span>
-                <span>•</span>
-                <span className="flex items-center gap-1">
-                  <Calendar className="h-3 w-3 text-stone-400" />
-                  Validade:{" "}
-                  {c.expiresAt
-                    ? new Date(c.expiresAt).toLocaleDateString("pt-BR")
-                    : "Permanente"}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1.5 self-end md:self-center shrink-0 flex-wrap">
-            <Button
-              onClick={() => handleToggleBannerHighlight(c)}
-              variant="outline"
-              size="sm"
-              className={`h-10 lg:h-8 px-2.5 text-xs font-bold rounded-lg cursor-pointer ${
-                c.isBannerHighlight
-                  ? "bg-[#DCFCE7] border-[#86EFAC] text-[#15803D]"
-                  : "border-stone-200 text-stone-600 hover:bg-stone-100"
-              }`}
-              title="Destacar ou remover do Carrossel de Banners da Home"
-            >
-              <ImageIcon className="h-3.5 w-3.5 mr-1" />
-              <span>{c.isBannerHighlight ? "Banner ON" : "Banner"}</span>
-            </Button>
-
-            <Button
-              onClick={() => handleToggleHome(c)}
-              variant="outline"
-              size="sm"
-              className={`h-10 lg:h-8 px-2.5 text-xs font-bold rounded-lg cursor-pointer ${
-                c.showOnHome
-                  ? "bg-[#FEF8EC] border-[#E3A008] text-[#8A6100]"
-                  : "border-stone-200 text-stone-600 hover:bg-stone-100"
-              }`}
-            >
-              <Home className="h-3.5 w-3.5 mr-1 text-[#E3A008]" />
-              <span>{c.showOnHome ? "Vitrine ON" : "Vitrine"}</span>
-            </Button>
-
-            <Button
-              onClick={() => handleToggleActive(c)}
-              variant="outline"
-              size="sm"
-              className={`h-10 lg:h-8 px-2 text-xs font-bold rounded-lg cursor-pointer ${
-                c.isActive
-                  ? "border-emerald-200 text-emerald-700 hover:bg-emerald-50"
-                  : "border-stone-200 text-stone-500 hover:bg-stone-100"
-              }`}
-            >
-              <Power className="h-3.5 w-3.5 mr-1" />
-              <span>{c.isActive ? "Ativo" : "Pausado"}</span>
-            </Button>
-
-            <Button
-              onClick={() => handleOpenEdit(c)}
-              variant="ghost"
-              size="sm"
-              className="h-10 w-10 lg:h-8 lg:w-8 p-0 text-stone-600 hover:text-[#1F1B16] rounded-lg cursor-pointer"
-            >
-              <Edit className="h-4 w-4" />
-            </Button>
-
-            <Button
-              onClick={() => handleDelete(c)}
-              variant="ghost"
-              size="sm"
-              className="h-10 w-10 lg:h-8 lg:w-8 p-0 text-stone-400 hover:text-red-600 rounded-lg cursor-pointer"
-            >
-              <Trash2 className="h-4 w-4" />
-            </Button>
-          </div>
+      <GlassCard key={c.id}>
+        <div className="flex items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => handleCopyCode(c.code, c.id)}
+            aria-label={`Copiar código ${c.code}`}
+            className={`inline-flex min-h-9 min-w-0 items-center gap-1.5 rounded-full bg-[#E3A008]/14 px-3 text-[12px] font-extrabold text-[#A16207] ${adminFocus}`}
+          >
+            <span className="truncate">{c.code}</span>
+            {isCopied ? <Check className="h-3.5 w-3.5 text-[#15803D]" /> : <Copy className="h-3.5 w-3.5" />}
+          </button>
+          <AdminSwitch
+            checked={c.isActive}
+            onCheckedChange={() => handleToggleActive(c)}
+            label={`Cupom ${c.code} ativo`}
+          />
         </div>
 
-        {/* Visualização do Banner anexado ao Cupom (Idêntico ao TicketCard do App) */}
+        <p className="text-[14px] font-extrabold text-[#1F1B16]">
+          {c.title && c.title !== c.code ? c.title : discountText(c)}
+        </p>
+        <div className="flex flex-wrap gap-1.5">
+          <AdminPill tone="red">{discountText(c)}</AdminPill>
+          {c.badgeLabel && <AdminPill>{c.badgeLabel}</AdminPill>}
+          <AdminPill tone={c.isActive ? "green" : "neutral"}>{c.isActive ? "Ativo" : "Pausado"}</AdminPill>
+          {isExpired && <AdminPill tone="red">Expirado</AdminPill>}
+        </div>
+        <p className="text-[12px] font-medium text-[#6B6157]">
+          {c.minOrderValue ? `Mínimo R$ ${formatBR(c.minOrderValue)}` : "Sem mínimo"}
+          {" · "}Usos: {c.usageCount || 0}
+          {c.maxUsage ? `/${c.maxUsage}` : " (ilimitado)"}
+          {" · "}
+          {c.expiresAt ? `até ${new Date(c.expiresAt).toLocaleDateString("pt-BR")}` : "Permanente"}
+        </p>
+
         {c.bannerImageUrl && (
-          <div className="mt-1 pt-3 border-t border-stone-100 flex flex-col sm:flex-row sm:items-center gap-3">
-            <div className="w-full sm:w-44 aspect-[16/9] rounded-xl overflow-hidden bg-stone-100 border border-stone-200 shrink-0 relative">
-              <img
-                src={c.bannerImageUrl}
-                alt={c.code}
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <div className="flex flex-col gap-1">
-              <div className="flex items-center gap-2">
-                <span
-                  className={`inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
-                    c.isBannerHighlight
-                      ? "bg-[#DCFCE7] text-[#15803D]"
-                      : "bg-stone-100 text-stone-600"
-                  }`}
-                >
-                  <ImageIcon className="w-3 h-3" />
-                  {c.isBannerHighlight ? "No Carrossel da Home" : "Fora do Carrossel"}
-                </span>
-                {c.badgeLabel && (
-                  <span className="text-[11px] font-bold text-[#92400E]">
-                    Selo: {c.badgeLabel}
-                  </span>
-                )}
-              </div>
-              <p className="text-[11px] text-stone-500">
-                Prioridade na Home: {c.homePriority ?? 0}
-              </p>
+          <div className="flex items-center gap-3">
+            <img
+              src={c.bannerImageUrl}
+              alt={`Banner do cupom ${c.code}`}
+              loading="lazy"
+              decoding="async"
+              className="aspect-[16/9] w-24 shrink-0 rounded-[12px] bg-[#1F1B16]/5 object-cover"
+            />
+            <div className="min-w-0 text-[11px] font-medium text-[#6B6157]">
+              <p className="font-bold">{c.isBannerHighlight ? "No carrossel da Home" : "Fora do carrossel"}</p>
+              <p>Prioridade na Home: {c.homePriority ?? 0}</p>
             </div>
           </div>
         )}
+
+        <div className="grid grid-cols-[1fr_1fr_1fr_44px] gap-2">
+          <button
+            type="button"
+            aria-pressed={!!c.showOnHome}
+            onClick={() => handleToggleHome(c)}
+            className={toggleButtonClass(!!c.showOnHome)}
+          >
+            {c.showOnHome && <Check className="h-3.5 w-3.5" />}
+            Vitrine
+          </button>
+          <button
+            type="button"
+            aria-pressed={!!c.isBannerHighlight}
+            onClick={() => handleToggleBannerHighlight(c)}
+            className={toggleButtonClass(!!c.isBannerHighlight)}
+          >
+            {c.isBannerHighlight && <Check className="h-3.5 w-3.5" />}
+            Banner
+          </button>
+          <AdminButton variant="ghost" className="min-w-0 px-1" onClick={() => handleOpenEdit(c)}>
+            <Edit className="h-4 w-4" /> Editar
+          </AdminButton>
+          <AdminButton
+            variant="danger"
+            className="px-0"
+            aria-label={`Excluir cupom ${c.code}`}
+            onClick={() => handleDelete(c)}
+          >
+            <Trash2 className="h-4 w-4" />
+          </AdminButton>
+        </div>
+      </GlassCard>
+    )
+  }
+
+  const renderInactiveItem = (c: Coupon) => {
+    const expanded = expandedId === c.id
+    return (
+      <div key={c.id} className="flex flex-col gap-2">
+        <button
+          type="button"
+          aria-expanded={expanded}
+          onClick={() => setExpandedId(expanded ? null : c.id)}
+          className={`flex w-full items-center gap-3 rounded-[22px] border-[1.5px] border-white/95 bg-white/64 p-3 text-left shadow-[0_10px_28px_rgba(122,90,32,0.08)] ${adminFocus}`}
+        >
+          <AdminIconChip icon={Ticket} />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[14px] font-extrabold">{c.code}</span>
+            <span className="block truncate text-[11px] font-medium text-[#6B6157]">
+              {c.title && c.title !== c.code ? c.title : discountText(c)} · Pausado
+            </span>
+          </span>
+          <ChevronRight
+            aria-hidden
+            className={`h-5 w-5 shrink-0 text-[#9C9188] transition-transform ${expanded ? "rotate-90" : ""}`}
+          />
+        </button>
+        {expanded && renderMobileCard(c)}
       </div>
     )
   }
 
-  return (
-    <div className="p-3 md:p-8 max-w-6xl mx-auto space-y-3 lg:space-y-6">
-      {/* Header Gestão de Cupons (Idêntico ao App) */}
-      <div className="flex flex-row items-center justify-between gap-2 md:gap-4 pb-2 lg:pb-4 border-b border-[#ECE7E0]">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <h1 className="text-lg lg:text-2xl font-black text-[#1F1B16] tracking-tight">
-              Gestão de Cupons
-            </h1>
-            <span className="text-[11px] lg:text-xs font-extrabold px-2 lg:px-2.5 py-0.5 rounded-full bg-[#FEF8EC] text-[#8A6100] border border-[#FCE8C3]">
-              {activeCoupons.length} ativo(s) · {activeBannersCount} banner(s) no ar
-            </span>
-          </div>
-          <p className="hidden lg:block text-xs text-[#6B6157] mt-1 font-medium">
-            Crie cupons promocionais, vincule banners 16:9 no carrossel da Home e sincronize com o App e Site.
-          </p>
-        </div>
+  const sectionTitle = (title: string, count: number) => (
+    <div className="flex items-center justify-between gap-3">
+      <AdminSectionTitle title={title} />
+      <span className="text-[12px] font-bold text-[#A16207]">{count}</span>
+    </div>
+  )
 
-        <Button
-          onClick={handleStartCreation}
-          className="shrink-0 bg-[#C1440E] hover:bg-[#A33608] text-white font-bold h-10 px-3 lg:px-4 rounded-xl shadow-xs flex items-center gap-2 cursor-pointer transition-transform active:scale-95"
-        >
-          <Plus className="h-4 w-4" />
-          <span>Novo Cupom</span>
-        </Button>
-      </div>
+  const emptyActive = (
+    <GlassCard>
+      <AdminEmptyState
+        icon={Ticket}
+        title="Nenhum cupom ativo no momento"
+        description="Crie um cupom ou reative um pausado."
+        action={<AdminButton onClick={handleStartCreation}>Novo cupom</AdminButton>}
+      />
+    </GlassCard>
+  )
 
-      {/* Abas de Navegação / Filtro (Idêntico ao App: Todos / Banners Home / Ativos) */}
-      <div className="flex items-center gap-2 flex-wrap">
-        <button
-          type="button"
-          onClick={() => setFilterTab("all")}
-          className={`px-4 py-2 rounded-full text-xs font-extrabold transition-all cursor-pointer border ${
-            filterTab === "all"
-              ? "bg-[#C1440E] text-white border-[#C1440E] shadow-xs"
-              : "bg-white text-[#6B6157] border-[#ECE7E0] hover:bg-stone-50"
-          }`}
-        >
-          Todos ({coupons.length})
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setFilterTab("banners")}
-          className={`px-4 py-2 rounded-full text-xs font-extrabold transition-all cursor-pointer border flex items-center gap-1.5 ${
-            filterTab === "banners"
-              ? "bg-[#C1440E] text-white border-[#C1440E] shadow-xs"
-              : "bg-white text-[#C1440E] border-[#ECE7E0] hover:bg-stone-50"
-          }`}
-        >
-          <ImageIcon className="w-3.5 h-3.5" />
-          <span>Banners Home ({activeBannersCount})</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setFilterTab("active")}
-          className={`px-4 py-2 rounded-full text-xs font-extrabold transition-all cursor-pointer border ${
-            filterTab === "active"
-              ? "bg-[#C1440E] text-white border-[#C1440E] shadow-xs"
-              : "bg-white text-[#6B6157] border-[#ECE7E0] hover:bg-stone-50"
-          }`}
-        >
-          Ativos ({activeCoupons.length})
-        </button>
-      </div>
+  const mobileList = (
+    <AdminScreen
+      header={
+        <AdminHeader
+          variant="inner"
+          backHref={ADMIN_MORE_HREF}
+          backLabel="Voltar para Mais"
+          kicker={`${activeCoupons.length} ativo(s) · ${activeBannersCount} banner(s) no ar`}
+          title="Cupons"
+          action={<AdminHeaderAction icon={Plus} label="Novo cupom" primary onClick={handleStartCreation} />}
+        />
+      }
+    >
+      <AdminChips
+        ariaLabel="Filtrar cupons"
+        value={filterTab}
+        onChange={setFilterTab}
+        options={[
+          { value: "all", label: "Todos", count: coupons.length },
+          { value: "banners", label: "Banners Home", count: activeBannersCount },
+          { value: "active", label: "Ativos", count: activeCoupons.length },
+        ]}
+      />
 
       {loadError && (
-        <div className="bg-[#FEF2F2] border border-[#FECACA] rounded-xl lg:rounded-2xl p-3 lg:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 text-sm font-bold text-[#C1440E]">
-            <Ticket className="h-4 w-4 shrink-0 text-[#C1440E]" />
-            <span>Não foi possível carregar os cupons. Verifique sua conexão.</span>
-          </div>
-          <Button
-            type="button"
-            onClick={loadCoupons}
-            variant="outline"
-            size="sm"
-            className="h-10 lg:h-8 px-3 text-xs font-bold rounded-lg border-[#FECACA] bg-white text-[#C1440E] hover:bg-[#FEE2E2] cursor-pointer shrink-0 self-start sm:self-center"
-          >
-            Tentar novamente
-          </Button>
-        </div>
+        <AdminErrorBanner
+          title="Não foi possível carregar os cupons"
+          description="Verifique sua conexão."
+          onRetry={loadCoupons}
+        />
       )}
 
-      {/* Lista de Cupons Filtrada por Aba */}
-      <div className="space-y-3 lg:space-y-4">
-        {filterTab === "banners" ? (
-          <>
-            <div className="flex items-center gap-2">
-              <h2 className="text-sm font-black text-[#1F1B16] uppercase tracking-wider">
-                Banners Promocionais da Home
-              </h2>
-              <span className="text-xs font-extrabold px-2 py-0.5 rounded-full bg-stone-200 text-stone-700">
-                {bannerCoupons.length}
-              </span>
-            </div>
-            {bannerCoupons.length === 0 ? (
-              <div className="bg-white rounded-xl lg:rounded-2xl border border-dashed border-[#ECE7E0] p-5 lg:p-12 text-center">
-                <ImageIcon className="h-8 w-8 lg:h-10 lg:w-10 text-stone-300 mx-auto mb-2" />
-                <p className="text-sm font-bold text-[#1F1B16]">Nenhum banner cadastrado</p>
-                <p className="text-xs text-[#6B6157] mt-1">
-                  Edite ou crie um cupom e ative a opção &quot;Destacar como Banner no Carrossel&quot;.
-                </p>
-              </div>
-            ) : (
-              bannerCoupons.map(renderTicketCard)
-            )}
-          </>
-        ) : filterTab === "active" ? (
-          <>
-            <div className="flex items-center gap-2">
-              <h2 className="text-sm font-black text-[#1F1B16] uppercase tracking-wider">
-                Cupons Ativos
-              </h2>
-              <span className="text-xs font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
-                {activeCoupons.length}
-              </span>
-            </div>
-            {activeCoupons.length === 0 ? (
-              <div className="bg-white rounded-xl lg:rounded-2xl border border-dashed border-[#ECE7E0] p-5 lg:p-12 text-center">
-                <Ticket className="h-8 w-8 lg:h-10 lg:w-10 text-stone-300 mx-auto mb-2" />
-                <p className="text-sm font-bold text-[#1F1B16]">Nenhum cupom ativo no momento</p>
-              </div>
-            ) : (
-              activeCoupons.map(renderTicketCard)
-            )}
-          </>
-        ) : (
-          <>
-            {/* Seção: Ativos */}
-            <div className="space-y-3">
-              <div className="flex items-center gap-2">
-                <h2 className="text-sm font-black text-[#1F1B16] uppercase tracking-wider">
-                  Cupons Ativos
-                </h2>
-                <span className="text-xs font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
-                  {activeCoupons.length}
-                </span>
-              </div>
-              {activeCoupons.length === 0 ? (
-                <div className="bg-white rounded-xl lg:rounded-2xl border border-dashed border-[#ECE7E0] p-5 lg:p-10 text-center">
-                  <Ticket className="h-8 w-8 lg:h-9 lg:w-9 text-stone-300 mx-auto mb-2" />
-                  <p className="text-sm font-bold text-[#1F1B16]">Nenhum cupom ativo no momento</p>
-                </div>
-              ) : (
-                activeCoupons.map(renderTicketCard)
-              )}
-            </div>
-
-            {/* Seção: Inativos / Pausados */}
-            {inactiveCoupons.length > 0 && (
-              <div className="space-y-3 pt-2 lg:pt-4">
-                <div className="flex items-center gap-2">
-                  <h2 className="text-sm font-black text-stone-500 uppercase tracking-wider">
-                    Inativos / Pausados
-                  </h2>
-                  <span className="text-xs font-extrabold px-2 py-0.5 rounded-full bg-stone-200 text-stone-600">
-                    {inactiveCoupons.length}
+      {!listLoaded ? (
+        <>
+          <AdminSkeleton className="h-[120px] rounded-[22px]" />
+          <AdminSkeleton className="h-[200px] rounded-[22px]" />
+          <AdminSkeleton className="h-[200px] rounded-[22px]" />
+        </>
+      ) : loadError && coupons.length === 0 ? null : filterTab === "banners" ? (
+        <>
+          {sectionTitle("Banners promocionais da home", bannerCoupons.length)}
+          {bannerCoupons.length === 0 ? (
+            <GlassCard>
+              <AdminEmptyState
+                icon={ImageIcon}
+                title="Nenhum banner cadastrado"
+                description={'Edite ou crie um cupom e ative a opção "Destacar como banner".'}
+                action={<AdminButton onClick={handleStartCreation}>Novo cupom</AdminButton>}
+              />
+            </GlassCard>
+          ) : (
+            bannerCoupons.map(renderMobileCard)
+          )}
+        </>
+      ) : (
+        <>
+          {filterTab === "all" && carouselCoupons.length > 0 && (
+            <>
+              {sectionTitle("Banners promocionais da home", carouselCoupons.length)}
+              {carouselCoupons.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => handleOpenEdit(c)}
+                  aria-label={`Editar banner do cupom ${c.code}`}
+                  className={`relative flex min-h-[120px] flex-col items-start justify-end gap-1 overflow-hidden rounded-[28px] border-[1.5px] border-white/95 bg-gradient-to-br from-[#E0620F] to-[#C1440E] p-5 text-left text-white ${adminFocus}`}
+                >
+                  <img
+                    src={c.bannerImageUrl as string}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="absolute inset-0 h-full w-full object-cover"
+                  />
+                  <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/80 to-black/25" />
+                  <span className="relative rounded-full bg-white/20 px-2.5 py-[5px] text-[11px] font-bold uppercase leading-none">
+                    No carrossel
                   </span>
-                </div>
-                {inactiveCoupons.map(renderTicketCard)}
-              </div>
-            )}
-          </>
-        )}
+                  <span className="relative text-[20px] font-extrabold leading-tight">{c.title || c.code}</span>
+                  <span className="relative text-[12px] font-medium text-white/85">
+                    {c.minOrderValue ? `Pedido mínimo R$ ${formatBR(c.minOrderValue)}` : "Sem pedido mínimo"}
+                  </span>
+                </button>
+              ))}
+            </>
+          )}
+
+          {sectionTitle("Cupons ativos", activeCoupons.length)}
+          {activeCoupons.length === 0 ? emptyActive : activeCoupons.map(renderMobileCard)}
+
+          {filterTab === "all" && inactiveCoupons.length > 0 && (
+            <>
+              {sectionTitle("Cupons inativos", inactiveCoupons.length)}
+              {inactiveCoupons.map(renderInactiveItem)}
+            </>
+          )}
+        </>
+      )}
+    </AdminScreen>
+  )
+
+  return (
+    <>
+      {!isDesktop ? (
+        mobileList
+      ) : (
+    <DesktopPage>
+      <DesktopPageHeader
+        kicker={`${activeCoupons.length} ativo(s) · ${activeBannersCount} banner(s) no ar`}
+        title="Gestão de Cupons"
+        subtitle="Crie cupons promocionais, vincule banners 16:9 no carrossel da Home e sincronize com o App e Site."
+        actions={
+          <DesktopButton onClick={handleStartCreation}>
+            <Plus aria-hidden className="h-4 w-4" /> Novo cupom
+          </DesktopButton>
+        }
+      />
+
+      <div className="grid grid-cols-4 gap-5">
+        <DesktopStatCard
+          label="Cupons ativos"
+          value={listLoaded ? activeCoupons.length : "—"}
+          detail="Disponíveis para os clientes"
+          icon={Ticket}
+          iconTone="green"
+          valueTone="green"
+        />
+        <DesktopStatCard
+          label="Banners no ar"
+          value={listLoaded ? activeBannersCount : "—"}
+          detail="No carrossel da Home"
+          icon={ImageIcon}
+          valueTone="amber"
+        />
+        <DesktopStatCard
+          label="Na vitrine"
+          value={listLoaded ? coupons.filter((c) => c.showOnHome).length : "—"}
+          detail="Destacados na tela inicial"
+          icon={Home}
+          iconTone="blue"
+        />
+        <DesktopStatCard
+          label="Pausados"
+          value={listLoaded ? inactiveCoupons.length : "—"}
+          detail="Fora do ar para os clientes"
+          icon={Power}
+          iconTone="neutral"
+        />
       </div>
 
-      {/* Modal 1: Seletor de Template de Cupons (Idêntico ao CouponTemplateSelectorModal do App) */}
-      <Dialog open={isTemplateModalOpen} onOpenChange={setIsTemplateModalOpen}>
-        <DialogContent className="max-w-xl rounded-xl lg:rounded-2xl p-4 lg:p-6 bg-white max-h-[90vh] overflow-y-auto">
-          <DialogHeader className="pb-3 border-b border-[#ECE7E0]">
-            <DialogTitle className="text-lg font-black text-[#1F1B16]">
-              Como quer criar o cupom?
-            </DialogTitle>
-            <p className="text-xs text-[#6B6157] font-medium">
-              Escolha uma ideia de sucesso ou configure o cupom do zero.
-            </p>
-          </DialogHeader>
+      {/* Filtro (igual ao App: Todos / Banners Home / Ativos) */}
+      <DesktopChips
+        ariaLabel="Filtrar cupons"
+        value={filterTab}
+        onChange={setFilterTab}
+        options={[
+          { value: "all", label: "Todos", count: coupons.length },
+          { value: "banners", label: "Banners Home", count: activeBannersCount },
+          { value: "active", label: "Ativos", count: activeCoupons.length },
+        ]}
+      />
 
-          <div className="space-y-3 pt-3">
-            {/* Opção Criar do Zero */}
-            <div
-              onClick={handleSelectScratch}
-              className="p-3.5 rounded-xl border-2 border-dashed border-[#ECE7E0] hover:border-[#E3A008] bg-[#FAFAF9] hover:bg-[#FEF8EC]/50 transition-all cursor-pointer flex items-center justify-between group"
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-white border border-[#ECE7E0] group-hover:border-[#E3A008] flex items-center justify-center text-[#E3A008]">
-                  <Plus className="h-5 w-5" />
-                </div>
-                <div>
-                  <p className="text-sm font-bold text-[#1F1B16]">Criar do Zero</p>
-                  <p className="text-xs text-[#6B6157]">
-                    Configurar valores, regras, banners e códigos manualmente
-                  </p>
-                </div>
+      {isOffline && (
+        <DesktopNotice
+          tone="offline"
+          title="Você está sem internet"
+          description="Os cupons podem estar desatualizados e as alterações só serão salvas quando a conexão voltar."
+        />
+      )}
+
+      {loadError && (
+        <DesktopNotice
+          tone="error"
+          title="Não foi possível carregar os cupons"
+          description="Verifique sua conexão."
+          onRetry={loadCoupons}
+        />
+      )}
+
+      {!listLoaded ? (
+        <div role="status" aria-busy="true" aria-label="Carregando cupons" className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+          {[0, 1, 2, 3].map((i) => (
+            <AdminSkeleton key={i} className="h-[232px] rounded-[22px]" />
+          ))}
+        </div>
+      ) : loadError && coupons.length === 0 ? null : filterTab === "banners" ? (
+        <section className="flex flex-col gap-3">
+          <DesktopSectionTitle title="Banners promocionais da Home" aside={desktopCount(bannerCoupons.length)} />
+          {bannerCoupons.length === 0 ? (
+            <DesktopEmptyState
+              icon={ImageIcon}
+              title="Nenhum banner cadastrado"
+              description={'Edite ou crie um cupom e ative a opção "Destacar como Banner no Carrossel".'}
+              action={<DesktopButton onClick={handleStartCreation}>Novo cupom</DesktopButton>}
+            />
+          ) : (
+            <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">{bannerCoupons.map(renderTicketCard)}</div>
+          )}
+        </section>
+      ) : (
+        <>
+          {filterTab === "all" && carouselCoupons.length > 0 && (
+            <section className="flex flex-col gap-3">
+              <DesktopSectionTitle title="Banners promocionais da Home" aside={desktopCount(carouselCoupons.length)} />
+              <div className="grid grid-cols-2 gap-5 xl:grid-cols-3">
+                {carouselCoupons.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => handleOpenEdit(c)}
+                    aria-label={`Editar banner do cupom ${c.code}`}
+                    className={cn(
+                      "relative flex aspect-[16/8] flex-col items-start justify-end gap-1 overflow-hidden rounded-[22px] border-[1.5px] border-white/95 bg-gradient-to-br from-[#E0620F] to-[#C1440E] p-5 text-left text-white shadow-[0_10px_28px_rgba(122,90,32,0.08)] transition-transform duration-150 hover:-translate-y-0.5 motion-reduce:transition-none",
+                      desktopFocus,
+                    )}
+                  >
+                    <img
+                      src={c.bannerImageUrl as string}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      className="absolute inset-0 h-full w-full object-cover"
+                    />
+                    <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/80 to-black/20" />
+                    <span className="relative rounded-full bg-white/20 px-2.5 py-[5px] text-[11px] font-bold uppercase leading-none">
+                      No carrossel · Prioridade {c.homePriority ?? 0}
+                    </span>
+                    <span className="relative truncate text-[20px] font-extrabold leading-tight">{c.title || c.code}</span>
+                    <span className="relative text-[12px] font-medium text-white/85">
+                      {c.code} · {c.minOrderValue ? `Pedido mínimo R$ ${formatBR(c.minOrderValue)}` : "Sem pedido mínimo"}
+                    </span>
+                  </button>
+                ))}
               </div>
-              <ChevronRight className="h-4 w-4 text-stone-400 group-hover:text-[#E3A008]" />
-            </div>
+            </section>
+          )}
 
-            <div className="flex items-center gap-3 py-1">
-              <div className="flex-1 h-[1px] bg-[#ECE7E0]" />
-              <span className="text-[10px] font-bold text-[#6B6157] uppercase tracking-wider">
+          <section className="flex flex-col gap-3">
+            <DesktopSectionTitle title="Cupons ativos" aside={desktopCount(activeCoupons.length)} />
+            {activeCoupons.length === 0 ? (
+              <DesktopEmptyState
+                icon={Ticket}
+                title="Nenhum cupom ativo no momento"
+                description="Crie um cupom ou reative um pausado."
+                action={<DesktopButton onClick={handleStartCreation}>Novo cupom</DesktopButton>}
+              />
+            ) : (
+              <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">{activeCoupons.map(renderTicketCard)}</div>
+            )}
+          </section>
+
+          {filterTab === "all" && inactiveCoupons.length > 0 && (
+            <section className="flex flex-col gap-3">
+              <DesktopSectionTitle title="Inativos / Pausados" aside={desktopCount(inactiveCoupons.length)} />
+              <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">{inactiveCoupons.map(renderTicketCard)}</div>
+            </section>
+          )}
+        </>
+      )}
+    </DesktopPage>
+      )}
+
+      {/* Modal 1: Seletor de Template de Cupons (Idêntico ao CouponTemplateSelectorModal do App) */}
+      <AdminSheet
+        open={isTemplateModalOpen}
+        onOpenChange={setIsTemplateModalOpen}
+        title="Como quer criar o cupom?"
+        subtitle="Do zero ou a partir de uma ideia"
+        desktop={
+          <DesktopModalContent
+            title="Como quer criar o cupom?"
+            subtitle="Escolha uma ideia de sucesso ou configure o cupom do zero."
+          >
+            {/* Opção criar do zero */}
+            <button
+              type="button"
+              onClick={handleSelectScratch}
+              className={cn(
+                "group flex w-full shrink-0 items-center gap-4 rounded-[18px] border-[1.5px] border-dashed border-[#E3A008]/45 bg-[#E3A008]/[0.06] p-4 text-left transition-colors hover:bg-[#E3A008]/[0.12]",
+                desktopFocus,
+              )}
+            >
+              <DesktopIconChip icon={Plus} size={44} />
+              <span className="min-w-0 flex-1">
+                <span className="block text-[15px] font-extrabold text-[#1F1B16]">Criar do zero</span>
+                <span className="block text-[12px] font-medium text-[#6B6157]">
+                  Configurar valores, regras, banners e códigos manualmente
+                </span>
+              </span>
+              <ChevronRight aria-hidden className="h-5 w-5 shrink-0 text-[#9C9188] group-hover:text-[#A16207]" />
+            </button>
+
+            <div className="flex shrink-0 items-center gap-3">
+              <span aria-hidden className="h-px flex-1 bg-[#ECE7E0]" />
+              <span className="text-[11px] font-bold uppercase tracking-[0.04em] text-[#6B6157]">
                 Ou escolha um template guia
               </span>
-              <div className="flex-1 h-[1px] bg-[#ECE7E0]" />
+              <span aria-hidden className="h-px flex-1 bg-[#ECE7E0]" />
             </div>
 
-            {/* Templates Cards */}
-            <div className="space-y-2.5">
+            {/* Templates */}
+            <div className="grid grid-cols-2 gap-3">
               {COUPON_TEMPLATES.map((tmpl) => {
                 const IconComponent = tmpl.icon
                 return (
-                  <div
+                  <button
                     key={tmpl.id}
+                    type="button"
                     onClick={() => handleSelectTemplate(tmpl)}
-                    className="p-3.5 rounded-xl border border-[#ECE7E0] hover:border-[#E3A008] bg-white hover:bg-[#FEF8EC]/30 transition-all cursor-pointer flex items-center justify-between group"
+                    className={cn(
+                      "group flex min-w-0 flex-col gap-2.5 rounded-[18px] border border-[#ECE7E0] bg-white/75 p-4 text-left transition-colors hover:border-[#E3A008]/60 hover:bg-white",
+                      desktopFocus,
+                    )}
                   >
-                    <div className="flex items-start gap-3">
-                      <div
-                        className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-                        style={{ backgroundColor: `${tmpl.iconColor}15`, color: tmpl.iconColor }}
+                    <span className="flex items-start gap-3">
+                      <span
+                        aria-hidden
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px]"
+                        style={{ backgroundColor: `${tmpl.iconColor}24`, color: tmpl.iconColor }}
                       >
                         <IconComponent className="h-5 w-5" />
-                      </div>
-
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2">
-                          <p className="text-sm font-bold text-[#1F1B16]">{tmpl.title}</p>
-                          <span
-                            className="text-[9px] font-black px-2 py-0.5 rounded-full"
-                            style={{
-                              backgroundColor: `${tmpl.iconColor}20`,
-                              color: tmpl.iconColor,
-                            }}
-                          >
-                            {tmpl.badge}
-                          </span>
-                        </div>
-                        <p className="text-xs text-[#6B6157] leading-snug">{tmpl.subtitle}</p>
-
-                        <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-stone-100 text-stone-700">
-                            {tmpl.suggestedType === "percentage"
-                              ? `${tmpl.suggestedValue}% OFF`
-                              : `R$ ${tmpl.suggestedValue} OFF`}
-                          </span>
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-stone-100 text-stone-700">
-                            Mínimo R$ {tmpl.suggestedMinOrder}
-                          </span>
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-stone-100 text-[#E3A008]">
-                            {tmpl.suggestedCode}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <ChevronRight className="h-4 w-4 text-stone-400 group-hover:text-[#E3A008] shrink-0 ml-2" />
-                  </div>
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="flex flex-wrap items-center gap-2">
+                          <span className="text-[14px] font-extrabold text-[#1F1B16]">{tmpl.title}</span>
+                          <DesktopPill tone="amberText">{tmpl.badge}</DesktopPill>
+                        </span>
+                        <span className="mt-1 block text-[12px] font-medium leading-snug text-[#6B6157]">
+                          {tmpl.subtitle}
+                        </span>
+                      </span>
+                    </span>
+                    <span className="flex flex-wrap items-center gap-1.5">
+                      <DesktopPill tone="neutral">
+                        {tmpl.suggestedType === "percentage"
+                          ? `${tmpl.suggestedValue}% OFF`
+                          : `R$ ${tmpl.suggestedValue} OFF`}
+                      </DesktopPill>
+                      <DesktopPill tone="neutral">Mínimo R$ {tmpl.suggestedMinOrder}</DesktopPill>
+                      <DesktopPill tone="amber">{tmpl.suggestedCode}</DesktopPill>
+                      <span className="ml-auto inline-flex items-center gap-1 text-[12px] font-bold text-[#A16207]">
+                        Usar ideia <ChevronRight aria-hidden className="h-4 w-4" />
+                      </span>
+                    </span>
+                  </button>
                 )
               })}
             </div>
-          </div>
-        </DialogContent>
-      </Dialog>
+          </DesktopModalContent>
+        }
+      >
+        <AdminSheetButton className="shrink-0" onClick={handleSelectScratch}>
+          <Plus className="h-4 w-4" /> Criar do zero
+        </AdminSheetButton>
+        {COUPON_TEMPLATES.map((tmpl) => (
+          <button
+            key={tmpl.id}
+            type="button"
+            onClick={() => handleSelectTemplate(tmpl)}
+            className={`flex shrink-0 flex-col gap-1 rounded-[18px] border border-[#ECE7E0] bg-white/75 p-3.5 text-left ${adminFocus}`}
+          >
+            <span className="flex items-center justify-between gap-3">
+              <span className="text-[13px] font-extrabold">{tmpl.title}</span>
+              <span className="shrink-0 text-[12px] font-bold text-[#A16207]">Usar ideia ›</span>
+            </span>
+            <span className="text-[11px] font-medium text-[#6B6157]">{tmpl.subtitle}</span>
+            <span className="text-[11px] font-bold text-[#9C9188]">
+              {tmpl.badge} ·{" "}
+              {tmpl.suggestedType === "percentage" ? `${tmpl.suggestedValue}% OFF` : `R$ ${tmpl.suggestedValue} OFF`}
+              {" · "}Mínimo R$ {tmpl.suggestedMinOrder} · {tmpl.suggestedCode}
+            </span>
+          </button>
+        ))}
+      </AdminSheet>
 
       {/* Modal 2: Formulário Completo com Banner Carrossel e Live Ticket Preview (Idêntico ao AdminCupons do App) */}
-      <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <DialogContent className="max-w-xl rounded-xl lg:rounded-2xl p-4 lg:p-6 bg-white max-h-[92vh] overflow-y-auto">
-          <DialogHeader className="pb-3 border-b border-[#ECE7E0]">
-            <DialogTitle className="text-lg font-black text-[#1F1B16]">
-              {editingCoupon ? `Editar Cupom (${editingCoupon.code})` : "Novo Cupom"}
-            </DialogTitle>
-          </DialogHeader>
+      <AdminSheet
+        open={isModalOpen}
+        onOpenChange={setIsModalOpen}
+        preventOutsideClose
+        title={
+          formStep === 2
+            ? "Validade e limites"
+            : editingCoupon
+            ? `Editar cupom (${editingCoupon.code})`
+            : "Configurar cupom"
+        }
+        subtitle={formStep === 1 ? "Desconto e vitrine" : "Passo 2 do cupom"}
+        footer={
+          formStep === 1 ? (
+            <>
+              <AdminSheetButton key="cancel" variant="ghost" onClick={() => setIsModalOpen(false)}>
+                Cancelar
+              </AdminSheetButton>
+              <AdminSheetButton
+                key="next"
+                onClick={() => {
+                  if (validateDiscountStep()) setFormStep(2)
+                }}
+              >
+                Continuar
+              </AdminSheetButton>
+            </>
+          ) : (
+            <>
+              <AdminSheetButton key="back" variant="ghost" onClick={() => setFormStep(1)} disabled={isSaving}>
+                Voltar
+              </AdminSheetButton>
+              <AdminSheetButton key="save" type="submit" form="coupon-mobile-form" disabled={isSaving}>
+                {isSaving ? "Salvando..." : editingCoupon ? "Salvar alterações" : "Criar cupom"}
+              </AdminSheetButton>
+            </>
+          )
+        }
+        desktop={
+          <DesktopModalContent
+            preventOutsideClose
+            title={editingCoupon ? `Editar cupom (${editingCoupon.code})` : "Novo cupom"}
+            subtitle="Desconto, vitrine da Home, validade e regras do cupom"
+            footer={
+              <>
+                <DesktopModalButton variant="ghost" onClick={() => setIsModalOpen(false)} disabled={isSaving}>
+                  Cancelar
+                </DesktopModalButton>
+                <DesktopModalButton type="submit" form="coupon-desktop-form" disabled={isSaving}>
+                  {isSaving ? "Salvando..." : editingCoupon ? "Salvar alterações" : "Criar cupom"}
+                </DesktopModalButton>
+              </>
+            }
+          >
+            <form id="coupon-desktop-form" onSubmit={handleSave} className="grid grid-cols-2 gap-6">
+              {/* Coluna esquerda: desconto e vitrine */}
+              <div className="flex min-w-0 flex-col gap-4">
+                <DesktopModalSectionLabel>Desconto e vitrine</DesktopModalSectionLabel>
 
-          <form onSubmit={handleSave} className="space-y-4 pt-2">
-            {/* Tipo e Valor de Desconto */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <Label className="text-xs font-bold text-[#1F1B16] mb-1 block">
-                  Tipo de Desconto *
-                </Label>
-                <div className="grid grid-cols-2 gap-1 p-1 bg-stone-100 rounded-xl">
-                  <button
-                    type="button"
-                    onClick={() => setType("fixed")}
-                    className={`py-2 text-xs font-extrabold rounded-lg transition-all cursor-pointer ${
-                      type === "fixed"
-                        ? "bg-[#C1440E] text-white shadow-2xs"
-                        : "text-[#6B6157]"
-                    }`}
-                  >
-                    Valor Fixo (R$)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setType("percentage")}
-                    className={`py-2 text-xs font-extrabold rounded-lg transition-all cursor-pointer ${
-                      type === "percentage"
-                        ? "bg-[#C1440E] text-white shadow-2xs"
-                        : "text-[#6B6157]"
-                    }`}
-                  >
-                    Porcentagem (%)
-                  </button>
-                </div>
-              </div>
-
-              <div>
-                <Label className="text-xs font-bold text-[#1F1B16] mb-1 block">
-                  {type === "fixed" ? "Valor do Desconto (R$) *" : "Percentual de Desconto (%) *"}
-                </Label>
-                <Input
-                  type="number"
-                  step="0.01"
-                  value={discount}
-                  onChange={(e) => setDiscount(e.target.value)}
-                  placeholder={type === "fixed" ? "Ex: 10,00" : "Ex: 15"}
-                  className="h-10 rounded-xl border-[#ECE7E0]"
-                  required
-                />
-              </div>
-            </div>
-
-            {/* Código Customizado */}
-            <div>
-              <Label className="text-xs font-bold text-[#1F1B16] mb-1 block">
-                Código do Cupom (opcional)
-              </Label>
-              <Input
-                value={code}
-                onChange={(e) => setCode(e.target.value.toUpperCase())}
-                placeholder="Vazio = gera automático (ex: DESCONTO10PCT)"
-                className="h-10 font-bold uppercase rounded-xl border-[#ECE7E0]"
-                maxLength={20}
-              />
-            </div>
-
-            {/* Badge / Etiqueta Promocional */}
-            <div>
-              <Label className="text-xs font-bold text-[#1F1B16] mb-1 block">
-                Badge / Etiqueta Promocional (opcional)
-              </Label>
-              <Input
-                value={badgeLabel}
-                onChange={(e) => setBadgeLabel(e.target.value.toUpperCase())}
-                placeholder="Ex: NOVIDADE, 1º PEDIDO, IMPERDÍVEL"
-                className="h-10 rounded-xl border-[#ECE7E0]"
-                maxLength={18}
-              />
-            </div>
-
-            {/* Pedido Mínimo */}
-            <div>
-              <Label className="text-xs font-bold text-[#1F1B16] mb-1 block">
-                Pedido Mínimo (R$)
-              </Label>
-              <Input
-                type="number"
-                step="0.01"
-                value={minOrder}
-                onChange={(e) => setMinOrder(e.target.value)}
-                placeholder="Ex: 30,00 (deixe vazio se não houver)"
-                className="h-10 rounded-xl border-[#ECE7E0]"
-              />
-            </div>
-
-            {/* Switches: Mostrar código no título & Exibir na Home */}
-            <div className="space-y-2.5">
-              <div className="p-3 rounded-xl border border-[#ECE7E0] bg-[#FAFAF9] flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-bold text-[#1F1B16]">Mostrar código no título</p>
-                  <p className="text-[11px] text-[#6B6157]">
-                    Exibe o código no card em vez de &quot;10% OFF&quot;
-                  </p>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={showCodeInTitle}
-                  onChange={(e) => setShowCodeInTitle(e.target.checked)}
-                  className="h-4 w-4 rounded accent-[#E3A008] cursor-pointer"
-                />
-              </div>
-
-              <div className="p-3 rounded-xl border border-[#ECE7E0] bg-[#FAFAF9] flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-bold text-[#1F1B16]">Exibir na Home</p>
-                  <p className="text-[11px] text-[#6B6157]">
-                    Destaca o cupom na vitrine da tela inicial
-                  </p>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={showOnHome}
-                  onChange={(e) => setShowOnHome(e.target.checked)}
-                  className="h-4 w-4 rounded accent-[#E3A008] cursor-pointer"
-                />
-              </div>
-
-              {/* Destacar como Banner no Carrossel (Idêntico ao App) */}
-              <div className="p-3 rounded-xl border border-[#FCE8C3] bg-[#FEF8EC] flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-bold text-[#1F1B16]">
-                    Destacar como Banner no Carrossel
-                  </p>
-                  <p className="text-[11px] text-[#8A6100]">
-                    Vincular imagem promocional de destaque na Home (App & Site)
-                  </p>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={isBannerHighlight}
-                  onChange={(e) => setIsBannerHighlight(e.target.checked)}
-                  className="h-4 w-4 rounded accent-[#E3A008] cursor-pointer"
-                />
-              </div>
-            </div>
-
-            {/* Caixa de Configuração do Banner (Idêntico ao s.bannerConfigBox do App) */}
-            {isBannerHighlight && (
-              <div className="p-4 rounded-2xl border-2 border-[#FCE8C3] bg-[#FFFDF9] space-y-3">
-                <p className="text-[11px] text-[#92400E] bg-[#FEF3C7]/70 p-2.5 rounded-xl font-medium leading-relaxed">
-                  💡 Proporção recomendada: 16:9 (ex: 1920×1080 ou 1080×608). O carrossel da Home no App e no Site se adapta automaticamente e aplica o cupom ao clicar.
-                </p>
-
-                <div className="space-y-2.5">
-                  <Label className="text-xs font-bold text-[#1F1B16] block">
-                    Imagem do Banner *
-                  </Label>
-
-                  <PhotoBankPicker
-                    value={bannerImageUrl}
-                    onSelect={setBannerImageUrl}
-                    enabled={isModalOpen && isBannerHighlight}
-                    usedUrls={usedBannerUrls}
-                    category="promo"
-                    emptyUsedMessage="Todas as fotos do banco já estão em uso em outros cupons."
-                    hidePreview
+                <div className="flex flex-col gap-1.5">
+                  <p className="text-[11px] font-bold text-[#6B6157]">Tipo de desconto *</p>
+                  <AdminSegmented
+                    ariaLabel="Tipo de desconto"
+                    value={type}
+                    onChange={setType}
+                    options={[
+                      { value: "fixed", label: "Valor fixo (R$)" },
+                      { value: "percentage", label: "Porcentagem (%)" },
+                    ]}
                   />
-
-                  <div>
-                    <Label className="text-[11px] font-semibold text-[#6B6157] mb-1 block">
-                      Ou cole uma URL manualmente
-                    </Label>
-                    <Input
-                      value={bannerImageUrl}
-                      onChange={(e) => setBannerImageUrl(e.target.value)}
-                      placeholder="https://... ou /api/images/..."
-                      className="h-9 rounded-xl border-[#ECE7E0] bg-white text-xs"
-                    />
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      loadLibraryImages()
-                      setLibraryModalVisible(true)
-                    }}
-                    className="h-10 px-3 rounded-xl border border-[#FCD34D] bg-[#FEF3C7]/60 hover:bg-[#FEF3C7] text-[#C1440E] text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
-                  >
-                    <ImageIcon className="w-3.5 h-3.5" />
-                    <span>Abrir biblioteca completa</span>
-                  </button>
                 </div>
 
-                <div>
-                  <Label className="text-xs font-bold text-[#1F1B16] mb-1 block">
-                    Prioridade na Home (0 a 100)
-                  </Label>
-                  <Input
+                <AdminField
+                  label={type === "fixed" ? "Valor do desconto (R$) *" : "Percentual de desconto (%) *"}
+                  htmlFor="cpd-discount"
+                >
+                  <input
+                    id="cpd-discount"
                     type="number"
-                    value={homePriority}
-                    onChange={(e) => setHomePriority(e.target.value)}
-                    placeholder="0"
-                    className="h-10 rounded-xl border-[#ECE7E0] bg-white text-xs"
+                    inputMode="decimal"
+                    step="0.01"
+                    value={discount}
+                    onChange={(e) => setDiscount(e.target.value)}
+                    placeholder={type === "fixed" ? "Ex: 10,00" : "Ex: 15"}
+                    required
+                    className={adminInputClass}
                   />
+                </AdminField>
+
+                <AdminField label="Código do cupom (opcional)" htmlFor="cpd-code" hint="Vazio = gera automático (ex: DESCONTO10PCT)">
+                  <input
+                    id="cpd-code"
+                    value={code}
+                    onChange={(e) => setCode(e.target.value.toUpperCase())}
+                    placeholder="Ex: BATATA10"
+                    maxLength={20}
+                    className={`${adminInputClass} uppercase`}
+                  />
+                </AdminField>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <AdminField label="Badge / etiqueta (opcional)" htmlFor="cpd-badge">
+                    <input
+                      id="cpd-badge"
+                      value={badgeLabel}
+                      onChange={(e) => setBadgeLabel(e.target.value.toUpperCase())}
+                      placeholder="Ex: NOVIDADE, 1º PEDIDO"
+                      maxLength={18}
+                      className={adminInputClass}
+                    />
+                  </AdminField>
+                  <AdminField label="Pedido mínimo (R$)" htmlFor="cpd-min">
+                    <input
+                      id="cpd-min"
+                      type="number"
+                      inputMode="decimal"
+                      step="0.01"
+                      value={minOrder}
+                      onChange={(e) => setMinOrder(e.target.value)}
+                      placeholder="Vazio = sem mínimo"
+                      className={adminInputClass}
+                    />
+                  </AdminField>
                 </div>
 
-                {Boolean(bannerImageUrl.trim()) && (
-                  <div className="pt-1">
-                    <div className="flex items-center justify-between gap-2 mb-1.5">
-                      <Label className="text-xs font-bold text-[#1F1B16]">
-                        Pré-visualização do Banner
-                      </Label>
-                      <button
-                        type="button"
-                        onClick={() => setBannerImageUrl("")}
-                        className="inline-flex items-center gap-1 rounded-md border border-[#ECE7E0] bg-white min-h-[32px] px-2.5 py-1 text-[11px] font-semibold text-[#6B6157] hover:border-red-200 hover:bg-red-50 hover:text-red-700 transition-colors cursor-pointer shrink-0"
-                      >
-                        <X className="h-3 w-3" aria-hidden="true" />
-                        <span>Remover</span>
-                      </button>
+                <DesktopSwitchRow
+                  label="Mostrar código no título"
+                  hint={'Exibe o código no card em vez de "10% OFF"'}
+                  checked={showCodeInTitle}
+                  onCheckedChange={setShowCodeInTitle}
+                />
+                <DesktopSwitchRow
+                  label="Exibir na Home"
+                  hint="Destaca o cupom na vitrine da tela inicial"
+                  checked={showOnHome}
+                  onCheckedChange={setShowOnHome}
+                />
+                <DesktopSwitchRow
+                  tone="amber"
+                  label="Destacar como banner no carrossel"
+                  hint="Vincular imagem promocional de destaque na Home (App & Site)"
+                  checked={isBannerHighlight}
+                  onCheckedChange={setIsBannerHighlight}
+                />
+
+                {/* Configuração do banner (igual ao bannerConfigBox do App) */}
+                {isBannerHighlight && (
+                  <AdminSheetBlock className="gap-3">
+                    <p className="text-[13px] font-extrabold text-[#1F1B16]">Imagem do banner *</p>
+                    <p className="rounded-[12px] bg-[#E3A008]/[0.10] p-2.5 text-[11px] font-medium leading-relaxed text-[#7A4B00]">
+                      Proporção recomendada: 16:9 (ex: 1920×1080 ou 1080×608). O carrossel da Home no App e no Site se
+                      adapta automaticamente e aplica o cupom ao clicar.
+                    </p>
+
+                    <PhotoBankPicker
+                      value={bannerImageUrl}
+                      onSelect={setBannerImageUrl}
+                      enabled={isModalOpen && isBannerHighlight}
+                      usedUrls={usedBannerUrls}
+                      category="promo"
+                      emptyUsedMessage="Todas as fotos do banco já estão em uso em outros cupons."
+                      hidePreview
+                    />
+
+                    <AdminField label="Ou cole uma URL manualmente" htmlFor="cpd-url">
+                      <input
+                        id="cpd-url"
+                        value={bannerImageUrl}
+                        onChange={(e) => setBannerImageUrl(e.target.value)}
+                        placeholder="https://... ou /api/images/..."
+                        className={adminInputClass}
+                      />
+                    </AdminField>
+
+                    <DesktopButton
+                      variant="amberSoft"
+                      onClick={() => {
+                        loadLibraryImages()
+                        setLibraryModalVisible(true)
+                      }}
+                    >
+                      <ImageIcon aria-hidden className="h-4 w-4" /> Abrir biblioteca completa
+                    </DesktopButton>
+
+                    <AdminField label="Prioridade na Home (0 a 100)" htmlFor="cpd-priority">
+                      <input
+                        id="cpd-priority"
+                        type="number"
+                        inputMode="numeric"
+                        value={homePriority}
+                        onChange={(e) => setHomePriority(e.target.value)}
+                        placeholder="0"
+                        className={adminInputClass}
+                      />
+                    </AdminField>
+
+                    {Boolean(bannerImageUrl.trim()) && (
+                      <div className="flex flex-col gap-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="text-[11px] font-bold text-[#6B6157]">Pré-visualização do banner</p>
+                          <button
+                            type="button"
+                            onClick={() => setBannerImageUrl("")}
+                            className={cn(
+                              "inline-flex h-8 items-center gap-1 rounded-[10px] px-2.5 text-[12px] font-bold text-[#C1440E] hover:bg-[#C1440E]/10",
+                              desktopFocus,
+                            )}
+                          >
+                            <X aria-hidden className="h-3.5 w-3.5" /> Remover
+                          </button>
+                        </div>
+                        <AdminImageArea className="aspect-[16/9] w-full">
+                          {!isSafeBannerUrl(bannerImageUrl) || bannerPreviewError ? (
+                            <span className="flex flex-col items-center gap-1.5 px-4 text-center text-[12px] font-bold text-[#5A3A00]">
+                              <ImageIcon aria-hidden className="h-6 w-6" />
+                              {!isSafeBannerUrl(bannerImageUrl)
+                                ? "URL inválida para pré-visualização"
+                                : "Não foi possível carregar a imagem do banner"}
+                            </span>
+                          ) : (
+                            <img
+                              src={bannerImageUrl.trim()}
+                              alt="Preview do banner"
+                              onError={() => setBannerPreviewError(true)}
+                              className="h-full w-full object-cover"
+                            />
+                          )}
+                          {Boolean(badgeLabel) && (
+                            <span className="absolute left-2.5 top-2.5 rounded-full bg-black/75 px-2.5 py-1 text-[10px] font-extrabold text-white">
+                              {badgeLabel}
+                            </span>
+                          )}
+                        </AdminImageArea>
+                      </div>
+                    )}
+                  </AdminSheetBlock>
+                )}
+              </div>
+
+              {/* Coluna direita: validade, limites, regras e prévia */}
+              <div className="flex min-w-0 flex-col gap-4">
+                <DesktopModalSectionLabel>Validade e limites</DesktopModalSectionLabel>
+
+                <DesktopSwitchRow
+                  label="Cupom permanente"
+                  hint="Sem data de expiração"
+                  checked={isPermanent}
+                  onCheckedChange={setIsPermanent}
+                />
+                {!isPermanent && (
+                  <AdminField label="Data de expiração *" htmlFor="cpd-expires">
+                    <input
+                      id="cpd-expires"
+                      type="date"
+                      value={expiresAt}
+                      onChange={(e) => setExpiresAt(e.target.value)}
+                      min={new Date().toISOString().split("T")[0]}
+                      required
+                      className={adminInputClass}
+                    />
+                  </AdminField>
+                )}
+
+                <div className="grid grid-cols-2 gap-3">
+                  <AdminField label="Limite global" htmlFor="cpd-max">
+                    <input
+                      id="cpd-max"
+                      type="number"
+                      inputMode="numeric"
+                      value={maxUsage}
+                      onChange={(e) => setMaxUsage(e.target.value)}
+                      placeholder="Ilimitado"
+                      className={adminInputClass}
+                    />
+                  </AdminField>
+                  <AdminField label="Limite por pessoa" htmlFor="cpd-max-user">
+                    <input
+                      id="cpd-max-user"
+                      type="number"
+                      inputMode="numeric"
+                      value={maxUsagePerUser}
+                      onChange={(e) => setMaxUsagePerUser(e.target.value)}
+                      placeholder="Ilimitado"
+                      className={adminInputClass}
+                    />
+                  </AdminField>
+                </div>
+
+                {availableCategories.length > 0 && (
+                  <div role="group" aria-label="Categorias válidas" className="flex flex-col gap-1.5">
+                    <p className="text-[11px] font-bold text-[#6B6157]">Categorias válidas (opcional)</p>
+                    <div className="flex flex-wrap gap-2">
+                      {availableCategories.map((cat) => {
+                        const selected = restrictedCategories.includes(cat)
+                        return (
+                          <button
+                            key={cat}
+                            type="button"
+                            aria-pressed={selected}
+                            onClick={() => toggleCategory(cat)}
+                            className={cn(
+                              "h-9 rounded-full px-3.5 text-[12px] font-bold transition-colors",
+                              selected
+                                ? "bg-[#1F1B16] text-white"
+                                : "border border-[#ECE7E0] bg-white text-[#6B6157] hover:text-[#1F1B16]",
+                              desktopFocus,
+                            )}
+                          >
+                            {cat}
+                          </button>
+                        )
+                      })}
                     </div>
-                    <div className="relative w-full aspect-[16/9] rounded-xl overflow-hidden border border-[#ECE7E0] bg-stone-100 flex items-center justify-center">
-                      {!isSafeBannerUrl(bannerImageUrl) || bannerPreviewError ? (
-                        <div className="flex flex-col items-center justify-center gap-1.5 p-4 text-center text-stone-400">
-                          <ImageIcon className="h-6 w-6" aria-hidden="true" />
-                          <span className="text-xs font-medium text-stone-500">
-                            {!isSafeBannerUrl(bannerImageUrl)
-                              ? "URL inválida para pré-visualização"
-                              : "Não foi possível carregar a imagem do banner"}
-                          </span>
+                  </div>
+                )}
+
+                <AdminField label="Regras do cupom (editável)" htmlFor="cpd-rules">
+                  <textarea
+                    id="cpd-rules"
+                    rows={5}
+                    value={rulesText}
+                    onChange={(e) => {
+                      setRulesText(e.target.value)
+                      setRulesEdited(true)
+                    }}
+                    className={adminInputClass}
+                  />
+                </AdminField>
+
+                {/* Prévia do ticket (design da Home) */}
+                {discount.trim() !== "" && (
+                  <div className="flex flex-col gap-2">
+                    <DesktopModalSectionLabel>Pré-visualização (design da Home)</DesktopModalSectionLabel>
+                    <div className="flex w-full flex-col rounded-[18px] bg-[#F7F4EF] p-2">
+                      <div className="rounded-t-2xl border-x-[1.5px] border-t-[1.5px] border-[#E5E7EB] bg-white px-3.5 pb-2 pt-3">
+                        <div className="flex items-center gap-2.5">
+                          <img src="/assets/cuponverde.png" alt="" className="h-10 w-10 shrink-0 object-contain" />
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5">
+                              <p className="truncate text-base font-black leading-tight tracking-tight text-[#1F1B16]">
+                                {preview.discountLabel}
+                              </p>
+                              {preview.badge && (
+                                <span className="rounded-full bg-[#E3A008]/20 px-1.5 py-0.5 text-[9px] font-extrabold text-[#8A6100]">
+                                  {preview.badge}
+                                </span>
+                              )}
+                            </div>
+                            <p className="mt-0.5 truncate text-[11px] font-medium text-[#6B7280]">{preview.minOrderText}</p>
+                          </div>
                         </div>
-                      ) : (
-                        <img
-                          src={bannerImageUrl.trim()}
-                          alt="Preview do Banner"
-                          onError={() => setBannerPreviewError(true)}
-                          className="w-full h-full object-cover"
-                        />
-                      )}
-                      {Boolean(badgeLabel) && (
-                        <div className="absolute top-2.5 left-2.5 bg-black/75 text-white text-[10px] font-black px-2.5 py-1 rounded-full">
-                          {badgeLabel}
+                      </div>
+                      <div aria-hidden className="relative flex h-3.5 items-center justify-between bg-white">
+                        <div className="relative h-3.5 w-2 shrink-0 overflow-hidden">
+                          <div className="absolute -left-[7px] top-0 h-3.5 w-3.5 rounded-full border-[1.5px] border-[#E5E7EB] bg-[#F7F4EF]" />
                         </div>
-                      )}
+                        <div className="mx-2 flex-1 border-t border-dashed border-[#D1D5DB]" />
+                        <div className="relative h-3.5 w-2 shrink-0 overflow-hidden">
+                          <div className="absolute -right-[7px] top-0 h-3.5 w-3.5 rounded-full border-[1.5px] border-[#E5E7EB] bg-[#F7F4EF]" />
+                        </div>
+                      </div>
+                      <div className="rounded-b-2xl border-x-[1.5px] border-b-[1.5px] border-[#E5E7EB] bg-white px-3 pb-2.5 pt-1.5">
+                        <div className="flex w-full items-center justify-between rounded-lg border-[1.2px] border-dashed border-[#D1D5DB] bg-[#F9FAFB] px-2.5 py-1.5">
+                          <div className="flex items-center gap-1.5 truncate">
+                            <Copy aria-hidden className="h-3.5 w-3.5 shrink-0 text-[#A16207]" />
+                            <span className="truncate text-xs font-black tracking-wide text-[#1F1B16]">{preview.code}</span>
+                          </div>
+                          <span className="ml-1.5 shrink-0 text-[11px] font-extrabold text-[#A16207]">Copiar</span>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 )}
               </div>
-            )}
-
-            {/* Validade / Permanente */}
-            <div className="p-3 rounded-xl border border-[#ECE7E0] bg-[#FAFAF9] space-y-2.5">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-bold text-[#1F1B16]">Cupom Permanente</p>
-                  <p className="text-[11px] text-[#6B6157]">Sem data de expiração</p>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={isPermanent}
-                  onChange={(e) => setIsPermanent(e.target.checked)}
-                  className="h-4 w-4 rounded accent-[#E3A008] cursor-pointer"
-                />
+            </form>
+          </DesktopModalContent>
+        }
+      >
+        <form id="coupon-mobile-form" onSubmit={handleSave} className="flex flex-col gap-3">
+          {formStep === 1 ? (
+            <>
+              <AdminSegmented
+                ariaLabel="Tipo de desconto"
+                value={type}
+                onChange={setType}
+                options={[
+                  { value: "percentage", label: "Percentual %" },
+                  { value: "fixed", label: "Valor R$" },
+                ]}
+              />
+              <div className="grid grid-cols-2 gap-3">
+                <AdminField label={type === "fixed" ? "Valor (R$) *" : "Percentual (%) *"} htmlFor="cp-discount">
+                  <input
+                    id="cp-discount"
+                    type="number"
+                    inputMode="decimal"
+                    step="0.01"
+                    value={discount}
+                    onChange={(e) => setDiscount(e.target.value)}
+                    placeholder={type === "fixed" ? "Ex: 10,00" : "Ex: 15"}
+                    className={adminInputClass}
+                  />
+                </AdminField>
+                <AdminField label="Código (opcional)" htmlFor="cp-code">
+                  <input
+                    id="cp-code"
+                    value={code}
+                    onChange={(e) => setCode(e.target.value.toUpperCase())}
+                    placeholder="Automático"
+                    maxLength={20}
+                    className={`${adminInputClass} uppercase`}
+                  />
+                </AdminField>
+                <AdminField label="Badge (opcional)" htmlFor="cp-badge">
+                  <input
+                    id="cp-badge"
+                    value={badgeLabel}
+                    onChange={(e) => setBadgeLabel(e.target.value.toUpperCase())}
+                    placeholder="Ex: NOVIDADE"
+                    maxLength={18}
+                    className={adminInputClass}
+                  />
+                </AdminField>
+                <AdminField label="Pedido mínimo (R$)" htmlFor="cp-min">
+                  <input
+                    id="cp-min"
+                    type="number"
+                    inputMode="decimal"
+                    step="0.01"
+                    value={minOrder}
+                    onChange={(e) => setMinOrder(e.target.value)}
+                    placeholder="Sem mínimo"
+                    className={adminInputClass}
+                  />
+                </AdminField>
               </div>
+              <AdminSwitchRow
+                label="Mostrar código no título"
+                hint={'Exibe o código no card em vez de "10% OFF"'}
+                checked={showCodeInTitle}
+                onCheckedChange={setShowCodeInTitle}
+              />
+              <AdminSwitchRow
+                label="Exibir na Home"
+                hint="Destaca o cupom na vitrine da tela inicial"
+                checked={showOnHome}
+                onCheckedChange={setShowOnHome}
+              />
+              <AdminSwitchRow
+                label="Destacar como banner"
+                hint="Imagem promocional no carrossel da Home (App e Site)"
+                checked={isBannerHighlight}
+                onCheckedChange={setIsBannerHighlight}
+              />
 
+              {isBannerHighlight && (
+                <>
+                  <AdminSheetBlock>
+                    <p className="text-[13px] font-extrabold">Imagem do banner *</p>
+                    <p className="text-[11px] font-medium text-[#6B6157]">
+                      Proporção recomendada 16:9 (ex: 1920×1080). Ao clicar no banner, o cupom é aplicado.
+                    </p>
+                    {Boolean(bannerImageUrl.trim()) && (
+                      <>
+                        <AdminImageArea className="aspect-[16/9] w-full">
+                          {!isSafeBannerUrl(bannerImageUrl) || bannerPreviewError ? (
+                            <span className="px-4 text-center text-[12px] font-bold text-[#5A3A00]">
+                              {!isSafeBannerUrl(bannerImageUrl)
+                                ? "URL inválida para pré-visualização"
+                                : "Não foi possível carregar a imagem do banner"}
+                            </span>
+                          ) : (
+                            <img
+                              src={bannerImageUrl.trim()}
+                              alt="Preview do banner"
+                              onError={() => setBannerPreviewError(true)}
+                              className="h-full w-full object-cover"
+                            />
+                          )}
+                          {Boolean(badgeLabel) && (
+                            <span className="absolute left-2.5 top-2.5 rounded-full bg-black/75 px-2.5 py-1 text-[10px] font-extrabold text-white">
+                              {badgeLabel}
+                            </span>
+                          )}
+                        </AdminImageArea>
+                        <AdminButton variant="danger" onClick={() => setBannerImageUrl("")}>
+                          <X className="h-4 w-4" /> Remover imagem
+                        </AdminButton>
+                      </>
+                    )}
+                    <PhotoBankPicker
+                      value={bannerImageUrl}
+                      onSelect={setBannerImageUrl}
+                      enabled={isModalOpen && isBannerHighlight}
+                      usedUrls={usedBannerUrls}
+                      category="promo"
+                      emptyUsedMessage="Todas as fotos do banco já estão em uso em outros cupons."
+                      hidePreview
+                    />
+                    <AdminField label="Ou cole uma URL manualmente" htmlFor="cp-url">
+                      <input
+                        id="cp-url"
+                        value={bannerImageUrl}
+                        onChange={(e) => setBannerImageUrl(e.target.value)}
+                        placeholder="https://... ou /api/images/..."
+                        className={adminInputClass}
+                      />
+                    </AdminField>
+                    <AdminButton
+                      variant="ghost"
+                      onClick={() => {
+                        loadLibraryImages()
+                        setLibraryModalVisible(true)
+                      }}
+                    >
+                      <ImageIcon className="h-4 w-4" /> Abrir biblioteca completa
+                    </AdminButton>
+                  </AdminSheetBlock>
+                  <AdminField label="Prioridade na Home (0 a 100)" htmlFor="cp-priority">
+                    <input
+                      id="cp-priority"
+                      type="number"
+                      inputMode="numeric"
+                      value={homePriority}
+                      onChange={(e) => setHomePriority(e.target.value)}
+                      placeholder="0"
+                      className={adminInputClass}
+                    />
+                  </AdminField>
+                </>
+              )}
+            </>
+          ) : (
+            <>
+              <AdminSwitchRow
+                label="Cupom permanente"
+                hint="Sem data de expiração"
+                checked={isPermanent}
+                onCheckedChange={setIsPermanent}
+              />
               {!isPermanent && (
-                <div>
-                  <Label className="text-xs font-bold text-[#1F1B16] mb-1 block">
-                    Data de Expiração *
-                  </Label>
-                  <Input
+                <AdminField label="Data de expiração *" htmlFor="cp-expires">
+                  <input
+                    id="cp-expires"
                     type="date"
                     value={expiresAt}
                     onChange={(e) => setExpiresAt(e.target.value)}
                     min={new Date().toISOString().split("T")[0]}
-                    className="h-10 rounded-xl border-[#ECE7E0] bg-white"
-                    required={!isPermanent}
+                    required
+                    className={adminInputClass}
                   />
+                </AdminField>
+              )}
+              <div className="grid grid-cols-2 gap-3">
+                <AdminField label="Limite global" htmlFor="cp-max">
+                  <input
+                    id="cp-max"
+                    type="number"
+                    inputMode="numeric"
+                    value={maxUsage}
+                    onChange={(e) => setMaxUsage(e.target.value)}
+                    placeholder="Ilimitado"
+                    className={adminInputClass}
+                  />
+                </AdminField>
+                <AdminField label="Por pessoa" htmlFor="cp-max-user">
+                  <input
+                    id="cp-max-user"
+                    type="number"
+                    inputMode="numeric"
+                    value={maxUsagePerUser}
+                    onChange={(e) => setMaxUsagePerUser(e.target.value)}
+                    placeholder="Ilimitado"
+                    className={adminInputClass}
+                  />
+                </AdminField>
+              </div>
+              {availableCategories.length > 0 && (
+                <div role="group" aria-label="Categorias válidas" className="flex flex-col gap-1.5">
+                  <p className="text-[11px] font-bold text-[#6B6157]">Categorias válidas (opcional)</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {availableCategories.map((cat) => {
+                      const selected = restrictedCategories.includes(cat)
+                      return (
+                        <button
+                          key={cat}
+                          type="button"
+                          aria-pressed={selected}
+                          onClick={() => toggleCategory(cat)}
+                          className={`min-h-9 rounded-full px-3.5 text-[12px] font-bold ${
+                            selected ? "bg-[#1F1B16] text-white" : "border border-[#ECE7E0] bg-white text-[#6B6157]"
+                          } ${adminFocus}`}
+                        >
+                          {cat}
+                        </button>
+                      )
+                    })}
+                  </div>
                 </div>
               )}
-            </div>
-
-            {/* Limites de Uso */}
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <Label className="text-xs font-bold text-[#1F1B16] mb-1 block">
-                  Limite Global
-                </Label>
-                <Input
-                  type="number"
-                  value={maxUsage}
-                  onChange={(e) => setMaxUsage(e.target.value)}
-                  placeholder="Ilimitado"
-                  className="h-10 rounded-xl border-[#ECE7E0]"
+              <AdminField label="Regras do cupom (editável)" htmlFor="cp-rules">
+                <textarea
+                  id="cp-rules"
+                  rows={5}
+                  value={rulesText}
+                  onChange={(e) => {
+                    setRulesText(e.target.value)
+                    setRulesEdited(true)
+                  }}
+                  className={adminInputClass}
                 />
-              </div>
-
-              <div>
-                <Label className="text-xs font-bold text-[#1F1B16] mb-1 block">
-                  Limite por Pessoa
-                </Label>
-                <Input
-                  type="number"
-                  value={maxUsagePerUser}
-                  onChange={(e) => setMaxUsagePerUser(e.target.value)}
-                  placeholder="Ilimitado"
-                  className="h-10 rounded-xl border-[#ECE7E0]"
-                />
-              </div>
-            </div>
-
-            {/* Categorias Restritas */}
-            {availableCategories.length > 0 && (
-              <div>
-                <Label className="text-xs font-bold text-[#1F1B16] mb-1.5 block">
-                  Categorias Válidas (opcional)
-                </Label>
-                <div className="flex items-center gap-2 flex-wrap">
-                  {availableCategories.map((cat) => {
-                    const selected = restrictedCategories.includes(cat)
-                    return (
-                      <button
-                        key={cat}
-                        type="button"
-                        onClick={() => toggleCategory(cat)}
-                        className={`h-8 px-3 rounded-full text-xs font-bold transition-all border cursor-pointer ${
-                          selected
-                            ? "bg-[#FEF8EC] border-[#E3A008] text-[#8A6100]"
-                            : "bg-white border-[#ECE7E0] text-[#6B6157] hover:bg-stone-50"
-                        }`}
-                      >
-                        {cat}
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
-            )}
-
-            {/* Regras do Cupom (editável - idêntico ao App) */}
-            <div>
-              <Label className="text-xs font-bold text-[#1F1B16] mb-1 block">
-                Regras do Cupom (editável)
-              </Label>
-              <textarea
-                rows={4}
-                value={rulesText}
-                onChange={(e) => {
-                  setRulesText(e.target.value)
-                  setRulesEdited(true)
-                }}
-                className="w-full rounded-xl border border-[#ECE7E0] p-3 text-xs text-[#1F1B16] focus:outline-none focus:ring-2 focus:ring-[#E3A008]"
-              />
-            </div>
-
-            {/* Live Preview do Ticket (Design da Home) */}
-            {discount.trim() !== "" && (
-              <div className="pt-1">
-                <p className="text-[11px] font-bold text-[#6B6157] uppercase tracking-wider mb-2">
-                  Pré-visualização (Design da Home)
-                </p>
-
-                <div className="w-full max-w-sm mx-auto flex flex-col shadow-xs bg-[#F7F4EF] p-2 rounded-2xl">
-                  <div className="bg-white rounded-t-2xl border-x-[1.5px] border-t-[1.5px] border-[#E5E7EB] px-3.5 pt-3 pb-2">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-10 h-10 flex items-center justify-center shrink-0">
-                        <img
-                          src="/assets/cuponverde.png"
-                          alt="Cupom"
-                          className="w-10 h-10 object-contain"
-                        />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <h3 className="text-base font-black text-[#1F1B16] tracking-tight leading-tight truncate">
-                            {preview.discountLabel}
-                          </h3>
-                          {preview.badge && (
-                            <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-[#E3A008]/20 text-[#8A6100]">
-                              {preview.badge}
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-[11px] text-[#6B7280] font-medium truncate mt-0.5">
-                          {preview.minOrderText}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="relative h-3.5 bg-white flex items-center justify-between">
-                    <div className="w-2 h-3.5 overflow-hidden relative shrink-0">
-                      <div className="w-3.5 h-3.5 rounded-full bg-[#F7F4EF] border-[1.5px] border-[#E5E7EB] absolute -left-[7px] top-0" />
-                    </div>
-                    <div className="flex-1 border-t border-dashed border-[#D1D5DB] mx-2" />
-                    <div className="w-2 h-3.5 overflow-hidden relative shrink-0">
-                      <div className="w-3.5 h-3.5 rounded-full bg-[#F7F4EF] border-[1.5px] border-[#E5E7EB] absolute -right-[7px] top-0" />
-                    </div>
-                  </div>
-
-                  <div className="bg-white rounded-b-2xl border-x-[1.5px] border-b-[1.5px] border-[#E5E7EB] px-3 pt-1.5 pb-2.5">
-                    <div className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg border-[1.2px] border-dashed border-[#D1D5DB] bg-[#F9FAFB]">
-                      <div className="flex items-center gap-1.5 truncate">
-                        <Copy className="w-3.5 h-3.5 text-[#FFB800] shrink-0" />
-                        <span className="text-xs font-black tracking-wide text-[#1F1B16] truncate">
-                          {preview.code}
-                        </span>
-                      </div>
-                      <span className="text-[11px] font-extrabold text-[#FFB800] shrink-0 ml-1.5">
-                        Copiar
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Ações */}
-            <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#ECE7E0]">
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => setIsModalOpen(false)}
-                className="h-10 rounded-xl text-xs font-bold text-stone-600 cursor-pointer"
-                disabled={isSaving}
-              >
-                Cancelar
-              </Button>
-              <Button
-                type="submit"
-                className="h-10 px-6 rounded-xl bg-[#C1440E] hover:bg-[#A33608] text-white font-bold text-xs shadow-xs cursor-pointer"
-                disabled={isSaving}
-              >
-                {isSaving ? "Salvando..." : editingCoupon ? "Salvar Alterações" : "Criar Cupom"}
-              </Button>
-            </div>
-          </form>
-        </DialogContent>
-      </Dialog>
+              </AdminField>
+              {discount.trim() !== "" && (
+                <AdminSheetBlock>
+                  <p className="text-[11px] font-bold uppercase text-[#9C9188]">Prévia na Home</p>
+                  <AdminImageArea className="min-h-[96px] flex-col gap-0.5 p-3 text-center text-[#5A3A00]">
+                    <p className="text-[15px] font-extrabold">{preview.discountLabel}</p>
+                    {preview.badge && <p className="text-[11px] font-extrabold">{preview.badge}</p>}
+                    <p className="text-[11px] font-medium">{preview.minOrderText}</p>
+                    <p className="text-[12px] font-bold">Use {preview.code}</p>
+                  </AdminImageArea>
+                </AdminSheetBlock>
+              )}
+            </>
+          )}
+        </form>
+      </AdminSheet>
 
       {/* Modal 3: Seletor do Banco de Imagens do App (Idêntico ao libraryModalVisible do App) */}
-      <Dialog open={libraryModalVisible} onOpenChange={setLibraryModalVisible}>
-        <DialogContent className="max-w-2xl rounded-xl lg:rounded-2xl p-4 lg:p-6 bg-white max-h-[88vh] flex flex-col">
-          <DialogHeader className="pb-3 border-b border-[#ECE7E0]">
-            <DialogTitle className="text-base font-black text-[#1F1B16]">
-              Banco de Imagens do App & Site
-            </DialogTitle>
-            <p className="text-xs text-[#6B6157]">
-              Clique em uma imagem para vinculá-la ao banner promocional
-            </p>
-          </DialogHeader>
-
-          <div className="flex items-center gap-2 py-2 flex-wrap">
-            <button
-              type="button"
-              onClick={() => setLibraryCategory("all")}
-              className={`px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer border ${
-                libraryCategory === "all"
-                  ? "bg-[#C1440E] text-white border-[#C1440E]"
-                  : "bg-white text-stone-600 border-stone-200"
-              }`}
-            >
-              Todas ({libraryImages.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setLibraryCategory("products")}
-              className={`px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer border ${
-                libraryCategory === "products"
-                  ? "bg-[#C1440E] text-white border-[#C1440E]"
-                  : "bg-white text-stone-600 border-stone-200"
-              }`}
-            >
-              Cardápio ({libraryImages.filter((i) => i.category === "products").length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setLibraryCategory("banners")}
-              className={`px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer border ${
-                libraryCategory === "banners"
-                  ? "bg-[#C1440E] text-white border-[#C1440E]"
-                  : "bg-white text-stone-600 border-stone-200"
-              }`}
-            >
-              Galeria & Banners ({libraryImages.filter((i) => i.category === "banners").length})
-            </button>
-          </div>
-
-          <div className="flex-1 overflow-y-auto py-2">
+      <AdminSheet
+        open={libraryModalVisible}
+        onOpenChange={setLibraryModalVisible}
+        title="Banco de imagens"
+        subtitle="Toque em uma imagem para vinculá-la ao banner"
+        desktop={
+          <DesktopModalContent
+            title="Banco de imagens do App & Site"
+            subtitle="Clique em uma imagem para vinculá-la ao banner promocional"
+          >
+            <DesktopChips
+              className="shrink-0"
+              ariaLabel="Filtrar imagens"
+              value={libraryCategory}
+              onChange={setLibraryCategory}
+              options={[
+                { value: "all", label: "Todas", count: libraryImages.length },
+                { value: "products", label: "Cardápio", count: libraryImages.filter((i) => i.category === "products").length },
+                {
+                  value: "banners",
+                  label: "Galeria & Banners",
+                  count: libraryImages.filter((i) => i.category === "banners").length,
+                },
+              ]}
+            />
             {loadingLibrary ? (
-              <div className="py-12 text-center text-xs text-stone-500 animate-pulse">
-                Carregando imagens do catálogo...
+              <div role="status" aria-busy="true" aria-label="Carregando imagens do catálogo" className="grid grid-cols-4 gap-3">
+                {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+                  <AdminSkeleton key={i} className="aspect-[16/13] rounded-[14px]" />
+                ))}
               </div>
-            ) : libraryImages.length === 0 ? (
-              <div className="py-12 text-center text-xs text-stone-500">
-                Nenhuma imagem encontrada no banco. Use o botão &quot;Subir da Galeria&quot;.
-              </div>
+            ) : libraryImages.filter((img) => libraryCategory === "all" || img.category === libraryCategory).length === 0 ? (
+              <DesktopEmptyState
+                icon={ImageIcon}
+                title={libraryImages.length === 0 ? "Nenhuma imagem encontrada no banco" : "Nenhuma imagem nesta categoria"}
+                description={
+                  libraryImages.length === 0
+                    ? 'Use o botão "Subir da Galeria" no cupom ou cole uma URL manualmente.'
+                    : "Escolha outra categoria acima."
+                }
+                action={
+                  libraryImages.length === 0 ? (
+                    <DesktopButton variant="ghost" onClick={loadLibraryImages}>
+                      Tentar de novo
+                    </DesktopButton>
+                  ) : undefined
+                }
+              />
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-4 gap-3">
                 {libraryImages
-                  .filter(
-                    (img) => libraryCategory === "all" || img.category === libraryCategory
-                  )
+                  .filter((img) => libraryCategory === "all" || img.category === libraryCategory)
                   .map((img) => {
                     const isSelected = bannerImageUrl === img.url
                     return (
-                      <div
+                      <button
                         key={img.id}
+                        type="button"
+                        aria-pressed={isSelected}
                         onClick={() => {
                           setBannerImageUrl(img.url)
                           setLibraryModalVisible(false)
                           appToast.success("Imagem vinculada ao banner!")
                         }}
-                        className={`group relative rounded-xl border overflow-hidden cursor-pointer transition-all ${
-                          isSelected
-                            ? "border-2 border-emerald-600 ring-2 ring-emerald-500/20"
-                            : "border-stone-200 hover:border-[#C1440E]"
-                        }`}
+                        className={cn(
+                          "group relative min-w-0 overflow-hidden rounded-[14px] border-2 bg-white text-left transition-colors",
+                          isSelected ? "border-[#E3A008]" : "border-[#ECE7E0] hover:border-[#E3A008]/60",
+                          desktopFocus,
+                        )}
                       >
-                        <div className="aspect-[16/10] bg-stone-100 overflow-hidden">
+                        <span className="block aspect-[16/10] overflow-hidden bg-[#1F1B16]/5">
                           <img
                             src={img.previewUri}
-                            alt={img.name}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                            className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none"
                           />
-                        </div>
-                        <div className="p-2 bg-white">
-                          <span className="inline-block text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-stone-100 text-stone-600 mb-0.5">
-                            {img.categoryLabel}
+                        </span>
+                        {isSelected && (
+                          <span className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#E3A008] text-[#1F1B16]">
+                            <Check aria-hidden className="h-3.5 w-3.5" />
                           </span>
-                          <p className="text-[11px] font-bold text-stone-800 truncate">
-                            {img.name}
-                          </p>
-                        </div>
-                      </div>
+                        )}
+                        <span className="block p-2">
+                          <span className="block text-[9px] font-extrabold uppercase text-[#9C9188]">{img.categoryLabel}</span>
+                          <span className="block truncate text-[12px] font-bold text-[#1F1B16]">{img.name}</span>
+                        </span>
+                      </button>
                     )
                   })}
               </div>
             )}
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      <AlertDialog
-        open={Boolean(couponToDelete)}
-        onOpenChange={(open) => {
-          if (!open) setCouponToDelete(null)
-        }}
+          </DesktopModalContent>
+        }
       >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Excluir cupom?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Excluir o cupom &quot;{couponToDelete?.code}&quot;? Esta ação não pode ser desfeita.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction
-              className="bg-destructive text-white hover:bg-destructive/90"
-              onClick={() => {
-                void confirmDeleteCoupon()
-              }}
-            >
-              Excluir
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </div>
+        <AdminChips
+          ariaLabel="Filtrar imagens"
+          value={libraryCategory}
+          onChange={setLibraryCategory}
+          options={[
+            { value: "all", label: "Todas", count: libraryImages.length },
+            { value: "products", label: "Cardápio", count: libraryImages.filter((i) => i.category === "products").length },
+            { value: "banners", label: "Galeria & Banners", count: libraryImages.filter((i) => i.category === "banners").length },
+          ]}
+        />
+        {loadingLibrary ? (
+          <div className="grid grid-cols-2 gap-2.5">
+            {[0, 1, 2, 3].map((i) => (
+              <AdminSkeleton key={i} className="aspect-[16/12]" />
+            ))}
+          </div>
+        ) : libraryImages.length === 0 ? (
+          <AdminEmptyState
+            icon={ImageIcon}
+            title="Nenhuma imagem encontrada"
+            description="Volte ao cupom e envie uma foto, ou cole uma URL."
+            action={
+              <AdminButton variant="ghost" onClick={loadLibraryImages}>
+                Tentar de novo
+              </AdminButton>
+            }
+          />
+        ) : (
+          <div className="grid grid-cols-2 gap-2.5">
+            {libraryImages
+              .filter((img) => libraryCategory === "all" || img.category === libraryCategory)
+              .map((img) => (
+                <button
+                  key={img.id}
+                  type="button"
+                  aria-pressed={bannerImageUrl === img.url}
+                  onClick={() => {
+                    setBannerImageUrl(img.url)
+                    setLibraryModalVisible(false)
+                    appToast.success("Imagem vinculada ao banner!")
+                  }}
+                  className={`min-w-0 overflow-hidden rounded-[14px] border-2 bg-white text-left ${
+                    bannerImageUrl === img.url ? "border-[#E3A008]" : "border-[#ECE7E0]"
+                  } ${adminFocus}`}
+                >
+                  <img
+                    src={img.previewUri}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="aspect-[16/10] w-full object-cover"
+                  />
+                  <span className="block p-2">
+                    <span className="block text-[9px] font-extrabold uppercase text-[#9C9188]">{img.categoryLabel}</span>
+                    <span className="block truncate text-[11px] font-bold">{img.name}</span>
+                  </span>
+                </button>
+              ))}
+          </div>
+        )}
+      </AdminSheet>
+
+      {!isDesktop && (
+        <AdminConfirmSheet
+          open={Boolean(couponToDelete)}
+          onClose={() => setCouponToDelete(null)}
+          title="Excluir cupom?"
+          description={`Excluir o cupom "${couponToDelete?.code ?? ""}"? Esta ação não pode ser desfeita.`}
+          confirmLabel="Excluir"
+          destructive
+          onConfirm={() => void confirmDeleteCoupon()}
+        />
+      )}
+
+      <DesktopConfirmModal
+        open={isDesktop && Boolean(couponToDelete)}
+        onClose={() => setCouponToDelete(null)}
+        title="Excluir cupom?"
+        description={`Excluir o cupom "${couponToDelete?.code ?? ""}"? Esta ação não pode ser desfeita.`}
+        confirmLabel="Excluir"
+        destructive
+        onConfirm={() => void confirmDeleteCoupon()}
+      />
+    </>
   )
 }

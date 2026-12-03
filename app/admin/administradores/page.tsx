@@ -3,27 +3,11 @@
 import { appToast } from "@/lib/app-toast"
 
 import { useEffect, useState, useCallback, useMemo } from "react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Badge } from "@/components/ui/badge"
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
 import { useAuth } from "@/lib/auth-context"
 import { useRouter } from "next/navigation"
 import { AdminTableSkeleton } from "@/components/skeletons/admin-skeleton"
 import {
   ShieldCheck,
-  ArrowLeft,
   Plus,
   Trash2,
   Crown,
@@ -37,7 +21,25 @@ import {
 import { useAdminHeaderSearch } from "@/components/admin/admin-header-search-context"
 import { isAdmin as checkIsAdmin } from "@/lib/supabase/admin"
 import { getSupabaseBrowserClient } from "@/lib/supabase/client"
-import Link from "next/link"
+import { AdminSkeleton, useAdminIsDesktop } from "@/components/admin/admin-kit"
+import { AdminSheet, AdminSheetButton, adminInputClass } from "@/components/admin/admin-sheet"
+import {
+  DesktopButton,
+  DesktopCard,
+  DesktopCardTitle,
+  DesktopEmptyState,
+  DesktopIconChip,
+  DesktopModal,
+  DesktopModalButton,
+  DesktopNotice,
+  DesktopPage,
+  DesktopPageHeader,
+  DesktopPill,
+  DesktopStatCard,
+  desktopListRowClass,
+  useAdminOffline,
+} from "@/components/admin/admin-desktop-kit"
+import { AdministradoresMobileView } from "./mobile-view"
 
 interface AdminItem {
   user_id: string
@@ -73,12 +75,14 @@ function getInitials(email: string): string {
 export default function AdminAdministradoresPage() {
   const { user, loading } = useAuth()
   const router = useRouter()
+  const isDesktop = useAdminIsDesktop()
+  const offline = useAdminOffline()
   const [isAdmin, setIsAdmin] = useState(false)
   const [checking, setChecking] = useState(true)
 
   const [admins, setAdmins] = useState<AdminItem[]>([])
   const [loadingAdmins, setLoadingAdmins] = useState(true)
-  const { query: searchTerm } = useAdminHeaderSearch({
+  const { query: searchTerm, setQuery: setSearchTerm } = useAdminHeaderSearch({
     placeholder: "Filtrar por e-mail...",
     ariaLabel: "Filtrar administradores por e-mail",
   })
@@ -229,291 +233,284 @@ export default function AdminAdministradoresPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F9FA]">
-      <main className="flex-1 py-3 px-3 md:px-6 lg:py-8">
-        <div className="container mx-auto max-w-5xl">
-          {/* Top Bar Navigation */}
-          <div className="mb-3 lg:mb-6">
-            <Link href="/admin" className="hidden lg:inline-block">
-              <Button
-                variant="ghost"
-                className="mb-4 text-gray-600 hover:text-[#C1440E] hover:bg-amber-50 font-semibold gap-2 -ml-2"
-              >
-                <ArrowLeft className="h-4 w-4" />
-                Voltar ao Painel
-              </Button>
-            </Link>
+    <div className="min-h-screen flex flex-col">
+      {!isDesktop ? (
+        <AdministradoresMobileView
+          members={filteredAdmins}
+          total={admins.length}
+          owners={ownersCount}
+          loading={loadingAdmins}
+          onReload={loadAdmins}
+          search={searchTerm}
+          onSearch={setSearchTerm}
+          error={errorMessage}
+          success={successMessage}
+          canManage={isCurrentUserOwner}
+          newEmail={newEmail}
+          onNewEmail={setNewEmail}
+          submitting={submitting}
+          onSubmit={handleAddAdmin}
+          currentEmail={user?.email}
+          removingEmail={removingEmail}
+          onRemove={setConfirmRemoveEmail}
+        />
+      ) : (
+      <DesktopPage>
+        <DesktopPageHeader
+          kicker="Segurança"
+          title="Gestão de Acessos"
+          subtitle="Controle de usuários, perfis de acesso e privilégios da equipe"
+          actions={
+            <>
+              <DesktopPill tone="amber">
+                <ShieldCheck className="h-3.5 w-3.5" aria-hidden />
+                Portal Parceiro
+              </DesktopPill>
+              <DesktopButton variant="ghost" onClick={loadAdmins} disabled={loadingAdmins} aria-label="Atualizar lista">
+                <RefreshCw className={`h-4 w-4 text-[#A16207] ${loadingAdmins ? "animate-spin motion-reduce:animate-none" : ""}`} aria-hidden />
+                {loadingAdmins ? "Atualizando..." : "Atualizar"}
+              </DesktopButton>
+            </>
+          }
+        />
 
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 md:gap-4 pb-3 md:pb-4 border-b border-gray-200">
-              <div className="flex items-center gap-3.5">
-                <div className="hidden md:flex h-12 w-12 bg-gradient-to-br from-amber-500 to-[#C1440E] rounded-2xl items-center justify-center shadow-sm">
-                  <ShieldCheck className="h-6 w-6 text-white" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h1 className="text-lg md:text-3xl font-black text-gray-900 tracking-tight">
-                      Gestão de Acessos
-                    </h1>
-                    <Badge variant="outline" className="hidden md:inline-flex border-amber-300 text-amber-800 bg-amber-50 text-xs font-bold px-2 py-0.5">
-                      Portal Parceiro
-                    </Badge>
-                  </div>
-                  <p className="hidden md:block text-gray-500 text-xs md:text-sm mt-0.5">
-                    Controle de usuários, perfis de acesso e privilégios da equipe
-                  </p>
-                </div>
-              </div>
+        {offline && (
+          <DesktopNotice
+            tone="offline"
+            title="Você está sem internet"
+            description="Convites e revogações só funcionam com conexão. O e-mail digitado fica preservado."
+          />
+        )}
 
-              {/* Status Counters */}
-              <div className="grid grid-cols-3 md:flex items-center gap-2">
-                <div className="bg-white border border-gray-200 rounded-lg md:rounded-xl px-2 py-1.5 md:px-3.5 md:py-2 text-center shadow-none md:shadow-xs">
-                  <span className="text-[11px] md:text-xs font-semibold text-gray-500 md:text-gray-400 block uppercase tracking-wider">Total</span>
-                  <span className="text-base font-extrabold text-gray-900">{admins.length}</span>
-                </div>
-                <div className="bg-amber-50 border border-amber-200 rounded-lg md:rounded-xl px-2 py-1.5 md:px-3.5 md:py-2 text-center shadow-none md:shadow-xs">
-                  <span className="text-[11px] md:text-xs font-semibold text-amber-700 block uppercase tracking-wider">Donos</span>
-                  <span className="text-base font-extrabold text-amber-900">{ownersCount}</span>
-                </div>
-                <div className="bg-white border border-gray-200 rounded-lg md:rounded-xl px-2 py-1.5 md:px-3.5 md:py-2 text-center shadow-none md:shadow-xs">
-                  <span className="text-[11px] md:text-xs font-semibold text-gray-500 md:text-gray-400 block uppercase tracking-wider">Admins</span>
-                  <span className="text-base font-extrabold text-gray-900">{teamCount}</span>
-                </div>
-              </div>
-            </div>
+        {errorMessage && (
+          <DesktopNotice tone="error" title={errorMessage} icon={AlertCircle} onDismiss={() => setErrorMessage(null)} />
+        )}
+
+        {successMessage && (
+          <div
+            role="status"
+            className="flex items-center gap-3 rounded-[18px] border border-[#15803D]/20 bg-[#15803D]/[0.08] px-4 py-3"
+          >
+            <CheckCircle2 aria-hidden className="h-5 w-5 shrink-0 text-[#15803D]" />
+            <p className="min-w-0 flex-1 text-[13px] font-extrabold text-[#1F1B16]">{successMessage}</p>
           </div>
+        )}
 
-          {/* Feedback Banners */}
-          {errorMessage && (
-            <div className="mb-3 lg:mb-6 p-3 lg:p-4 bg-red-50 border border-red-200 rounded-xl lg:rounded-2xl flex items-center gap-3 text-red-800 text-sm font-semibold shadow-xs">
-              <AlertCircle className="h-5 w-5 text-red-600 shrink-0" />
-              <div className="flex-1">{errorMessage}</div>
+        <div className="grid grid-cols-3 gap-5">
+          <DesktopStatCard label="Total" value={admins.length} icon={Users} detail="Pessoas com acesso ao painel" />
+          <DesktopStatCard label="Donos" value={ownersCount} icon={Crown} valueTone="amberText" detail="Proprietários principais" />
+          <DesktopStatCard label="Admins" value={teamCount} icon={ShieldCheck} iconTone="blue" detail="Equipe com acesso de gestão" />
+        </div>
+
+        <div className="grid grid-cols-12 items-start gap-5">
+          {/* Lista de administradores */}
+          <DesktopCard padded={false} className="col-span-8 min-w-0 overflow-hidden">
+            <div className="border-b border-[#ECE7E0] p-5">
+              <DesktopCardTitle
+                title="Membros com Acesso"
+                subtitle={`${filteredAdmins.length} usuário(s) encontrado(s)`}
+                aside={<DesktopIconChip icon={Users} tone="neutral" size={40} />}
+              />
             </div>
-          )}
 
-          {successMessage && (
-            <div className="mb-3 lg:mb-6 p-3 lg:p-4 bg-emerald-50 border border-emerald-200 rounded-xl lg:rounded-2xl flex items-center gap-3 text-emerald-800 text-sm font-semibold shadow-xs">
-              <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" />
-              <div className="flex-1">{successMessage}</div>
-            </div>
-          )}
-
-          {/* Card: Adicionar Administrador (Apenas Donos) */}
-          {isCurrentUserOwner ? (
-            <Card className="mb-3 lg:mb-8 border border-amber-100 py-0 gap-0 lg:py-6 lg:gap-6 shadow-none lg:shadow-sm bg-white rounded-xl lg:rounded-2xl overflow-hidden">
-              <CardHeader className="bg-gradient-to-r from-amber-50/70 via-orange-50/30 to-white border-b border-amber-100/60 p-3 [.border-b]:pb-3 lg:p-5 lg:[.border-b]:pb-6">
-                <CardTitle className="text-sm lg:text-base font-bold text-gray-900 flex items-center gap-2">
-                  <Plus className="h-4 w-4 lg:h-5 lg:w-5 text-[#C1440E]" />
-                  Convidar Novo Administrador
-                </CardTitle>
-                <p className="hidden lg:block text-xs text-gray-500 mt-0.5">
-                  Insira o e-mail cadastrado na plataforma para conceder acesso às ferramentas de gestão.
-                </p>
-              </CardHeader>
-              <CardContent className="p-3 lg:p-5">
-                <form onSubmit={handleAddAdmin} className="flex flex-col sm:flex-row gap-2 sm:gap-3">
-                  <div className="flex-1">
-                    <Label htmlFor="admin-email" className="sr-only">E-mail do administrador</Label>
-                    <div className="relative">
-                      <Mail className="h-4 w-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                      <Input
-                        id="admin-email"
-                        type="email"
-                        value={newEmail}
-                        onChange={(e) => setNewEmail(e.target.value)}
-                        placeholder="exemplo@gestor.com"
-                        className="pl-10 h-10 lg:h-11 text-sm border-gray-200 focus:border-amber-400 rounded-xl"
-                        disabled={submitting}
-                        required
-                      />
+            {loadingAdmins ? (
+              <div role="status" aria-label="Sincronizando lista de administradores" className="flex flex-col">
+                {[0, 1, 2, 3].map((i) => (
+                  <div key={i} className="flex min-h-[76px] items-center gap-3 border-b border-[#ECE7E0] px-5 last:border-b-0">
+                    <AdminSkeleton className="h-11 w-11 rounded-[14px]" />
+                    <div className="flex flex-1 flex-col gap-2">
+                      <AdminSkeleton className="h-4 w-56 rounded-md" />
+                      <AdminSkeleton className="h-3 w-40 rounded-md" />
                     </div>
                   </div>
-                  <Button
-                    type="submit"
-                    disabled={submitting || !newEmail.trim()}
-                    className="bg-[#C1440E] hover:bg-[#a93a0a] text-white font-bold h-10 lg:h-11 px-6 rounded-lg lg:rounded-xl shadow-xs transition-colors gap-2"
-                  >
-                    {submitting ? "Concedendo..." : "Conceder Acesso"}
-                  </Button>
-                </form>
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="mb-3 lg:mb-8 p-3 lg:p-4 bg-amber-50/80 border border-amber-200 rounded-xl lg:rounded-2xl flex items-center gap-3 text-amber-900 text-xs md:text-sm font-medium">
-              <Crown className="h-5 w-5 text-amber-600 shrink-0" />
-              <span>
-                Visualização protegida: apenas proprietários principais podem delegar ou revogar permissões administrativas.
-              </span>
-            </div>
-          )}
-
-          {/* Card: Lista de Administradores */}
-          <Card className="border border-gray-200 py-0 gap-0 lg:py-6 lg:gap-6 shadow-none lg:shadow-sm bg-white rounded-xl lg:rounded-2xl overflow-hidden">
-            <CardHeader className="bg-white border-b border-gray-100 p-3 [.border-b]:pb-3 lg:p-5 lg:[.border-b]:pb-6 flex flex-row items-center justify-between gap-3">
-              <div>
-                <CardTitle className="text-sm lg:text-base font-bold text-gray-900 flex items-center gap-2">
-                  <Users className="h-4 w-4 text-gray-500" />
-                  Membros com Acesso
-                </CardTitle>
-                <p className="text-xs text-gray-500 mt-0.5">
-                  {filteredAdmins.length} usuário(s) encontrado(s)
-                </p>
+                ))}
               </div>
-
-              <div className="flex items-center gap-2.5">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={loadAdmins}
-                  disabled={loadingAdmins}
-                  className="rounded-lg border-gray-200 text-gray-700 hover:text-gray-900 h-10 lg:h-9 px-3 gap-1.5 shrink-0"
-                  aria-label="Atualizar lista"
-                >
-                  <RefreshCw className={`h-3.5 w-3.5 ${loadingAdmins ? "animate-spin" : ""}`} />
-                  <span className="hidden sm:inline text-xs">Atualizar</span>
-                </Button>
-              </div>
-            </CardHeader>
-
-            <CardContent className="p-0">
-              {loadingAdmins ? (
-                <div className="py-8 lg:py-14 text-center">
-                  <div className="animate-spin rounded-full h-8 w-8 border-2 border-amber-200 border-t-[#C1440E] mx-auto mb-3" />
-                  <p className="text-gray-500 text-xs">Sincronizando lista de administradores...</p>
-                </div>
-              ) : filteredAdmins.length === 0 ? (
-                <div className="py-8 lg:py-14 text-center px-4">
-                  <KeyRound className="h-8 w-8 lg:h-10 lg:w-10 mx-auto text-gray-300 mb-2" />
-                  <p className="font-bold text-gray-700 text-sm">
-                    {searchTerm ? "Nenhum resultado para a busca" : "Nenhum administrador cadastrado"}
-                  </p>
-                  <p className="text-xs text-gray-400 mt-1 max-w-sm mx-auto">
-                    {searchTerm
+            ) : filteredAdmins.length === 0 ? (
+              <div className="p-5">
+                <DesktopEmptyState
+                  icon={KeyRound}
+                  title={searchTerm ? "Nenhum resultado para a busca" : "Nenhum administrador cadastrado"}
+                  description={
+                    searchTerm
                       ? "Verifique se digitou o endereço corretamente."
-                      : "A lista está vazia ou a tabela no banco de dados ainda não foi inicializada."}
-                  </p>
-                </div>
-              ) : (
-                <div className="divide-y divide-gray-100">
-                  {filteredAdmins.map((adm) => {
-                    const isSelf = user?.email?.toLowerCase() === adm.email?.toLowerCase()
-                    const isOwner = adm.is_owner === true
-                    const initials = getInitials(adm.email)
+                      : "A lista está vazia ou a tabela no banco de dados ainda não foi inicializada."
+                  }
+                  action={
+                    searchTerm ? (
+                      <DesktopButton variant="ghost" onClick={() => setSearchTerm("")}>
+                        Limpar busca
+                      </DesktopButton>
+                    ) : undefined
+                  }
+                />
+              </div>
+            ) : (
+              <ul className="flex flex-col">
+                {filteredAdmins.map((adm) => {
+                  const isSelf = user?.email?.toLowerCase() === adm.email?.toLowerCase()
+                  const isOwner = adm.is_owner === true
+                  const initials = getInitials(adm.email)
 
-                    return (
-                      <div
-                        key={adm.user_id || adm.email}
-                        className="p-3 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 hover:bg-gray-50/70 transition-colors"
+                  return (
+                    <li key={adm.user_id || adm.email} className={desktopListRowClass(false, "min-h-[76px] px-5")}>
+                      <span
+                        aria-hidden
+                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] text-[13px] font-extrabold ${
+                          isOwner
+                            ? "bg-gradient-to-br from-[#F5B31B] to-[#E0850C] text-[#1F1B16] shadow-[0_6px_14px_rgba(227,160,8,0.28)]"
+                            : "bg-[#1F1B16]/[0.06] text-[#1F1B16]"
+                        }`}
                       >
-                        <div className="flex items-start sm:items-center gap-3 sm:gap-3.5 min-w-0">
-                          {/* Avatar Initials Badge */}
-                          <div
-                            className={`h-9 w-9 md:h-11 md:w-11 rounded-lg md:rounded-xl flex items-center justify-center text-sm font-black shadow-xs shrink-0 ${
-                              isOwner
-                                ? "bg-gradient-to-br from-amber-400 to-[#C1440E] text-white"
-                                : "bg-gradient-to-br from-gray-100 to-gray-200 text-gray-700 border border-gray-200"
-                            }`}
-                          >
-                            {initials}
-                          </div>
+                        {initials}
+                      </span>
 
-                          <div className="space-y-1 min-w-0">
-                            <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                              <span className="font-bold text-gray-900 text-sm md:text-base break-all">
-                                {adm.email}
-                              </span>
-
-                              {isOwner ? (
-                                <Badge className="bg-amber-100/90 text-amber-900 border-amber-300 hover:bg-amber-100 gap-1 font-bold text-[11px] px-2 py-0.5">
-                                  <Crown className="h-3 w-3 text-amber-600" />
-                                  Proprietário
-                                </Badge>
-                              ) : (
-                                <Badge variant="outline" className="border-gray-300 text-gray-700 font-semibold text-[11px] px-2 py-0.5">
-                                  Administrador
-                                </Badge>
-                              )}
-
-                              {isSelf && (
-                                <Badge variant="secondary" className="bg-gray-100 text-gray-600 font-semibold text-[11px] px-2 py-0.5">
-                                  Você
-                                </Badge>
-                              )}
-
-                              <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                                Ativo
-                              </span>
-                            </div>
-
-                            {/* Permissions Pills (iFood Partner Access style) */}
-                            <div className="flex items-center gap-2 flex-wrap pt-0.5 text-[11px] text-gray-500">
-                              <span className="bg-gray-100 px-2 py-0.5 rounded font-medium">
-                                {isOwner ? "Acesso Irrestrito (Total)" : "Operação & Cardápio"}
-                              </span>
-                              <span className="bg-gray-100 px-2 py-0.5 rounded font-medium">
-                                {isOwner ? "Gestão de Usuários" : "Relatórios & Pedidos"}
-                              </span>
-                              {adm.user_id && (
-                                <span className="text-gray-400 font-mono text-[10px]">
-                                  ID: {adm.user_id.slice(0, 8)}...
-                                </span>
-                              )}
-                            </div>
-                          </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="break-all text-[14px] font-extrabold text-[#1F1B16]">{adm.email}</span>
+                          {isOwner ? (
+                            <DesktopPill tone="amber">
+                              <Crown className="h-3 w-3" aria-hidden />
+                              Proprietário
+                            </DesktopPill>
+                          ) : (
+                            <DesktopPill tone="neutral">Administrador</DesktopPill>
+                          )}
+                          {isSelf && <DesktopPill tone="dark">Você</DesktopPill>}
+                          <DesktopPill tone="green" dot>
+                            Ativo
+                          </DesktopPill>
                         </div>
-
-                        {/* Action buttons */}
-                        <div className="self-end sm:self-center">
-                          {isCurrentUserOwner && !isOwner && !isSelf && (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => setConfirmRemoveEmail(adm.email)}
-                              disabled={removingEmail === adm.email}
-                              className="text-red-600 hover:text-red-700 hover:bg-red-50 font-bold rounded-lg text-xs gap-1.5 h-10 sm:h-8 px-3 transition-colors"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                              {removingEmail === adm.email ? "Revogando..." : "Revogar Acesso"}
-                            </Button>
+                        <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-[#6B6157]">
+                          <span className="rounded-[8px] bg-[#1F1B16]/[0.05] px-2 py-0.5">
+                            {isOwner ? "Acesso Irrestrito (Total)" : "Operação & Cardápio"}
+                          </span>
+                          <span className="rounded-[8px] bg-[#1F1B16]/[0.05] px-2 py-0.5">
+                            {isOwner ? "Gestão de Usuários" : "Relatórios & Pedidos"}
+                          </span>
+                          {adm.user_id && (
+                            <span className="font-mono text-[10px] text-[#9C9188]">ID: {adm.user_id.slice(0, 8)}...</span>
                           )}
                         </div>
                       </div>
-                    )
-                  })}
-                </div>
-              )}
-            </CardContent>
-          </Card>
+
+                      {isCurrentUserOwner && !isOwner && !isSelf && (
+                        <DesktopButton
+                          variant="danger"
+                          onClick={() => setConfirmRemoveEmail(adm.email)}
+                          disabled={removingEmail === adm.email}
+                        >
+                          <Trash2 className="h-4 w-4" aria-hidden />
+                          {removingEmail === adm.email ? "Revogando..." : "Revogar Acesso"}
+                        </DesktopButton>
+                      )}
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </DesktopCard>
+
+          {/* Convite (apenas donos) */}
+          <div className="col-span-4 flex min-w-0 flex-col gap-5">
+            {isCurrentUserOwner ? (
+              <DesktopCard>
+                <DesktopCardTitle
+                  title="Convidar Novo Administrador"
+                  subtitle="Insira o e-mail cadastrado na plataforma para conceder acesso às ferramentas de gestão."
+                  aside={<DesktopIconChip icon={Plus} tone="red" size={40} />}
+                />
+                <form onSubmit={handleAddAdmin} className="flex flex-col gap-3">
+                  <label htmlFor="admin-email-desktop" className="text-[11px] font-bold text-[#6B6157]">
+                    E-mail do administrador
+                  </label>
+                  <div className="relative -mt-1.5">
+                    <Mail aria-hidden className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9C9188]" />
+                    <input
+                      id="admin-email-desktop"
+                      type="email"
+                      value={newEmail}
+                      onChange={(e) => setNewEmail(e.target.value)}
+                      placeholder="exemplo@gestor.com"
+                      className={`${adminInputClass} pl-10`}
+                      disabled={submitting}
+                      autoComplete="off"
+                      required
+                    />
+                  </div>
+                  <DesktopButton type="submit" disabled={submitting || !newEmail.trim()} className="w-full">
+                    {submitting ? "Concedendo..." : "Conceder Acesso"}
+                  </DesktopButton>
+                </form>
+              </DesktopCard>
+            ) : (
+              <DesktopNotice
+                tone="warning"
+                icon={Crown}
+                title="Visualização protegida"
+                description="Apenas proprietários principais podem delegar ou revogar permissões administrativas."
+              />
+            )}
+          </div>
         </div>
-      </main>
-      <AlertDialog
-        open={confirmRemoveEmail !== null}
+      </DesktopPage>
+      )}
+      <AdminSheet
+        open={!isDesktop && confirmRemoveEmail !== null}
         onOpenChange={(open) => {
           if (!open) setConfirmRemoveEmail(null)
         }}
+        title="Revogar acesso?"
+        footer={
+          <>
+            <AdminSheetButton variant="ghost" onClick={() => setConfirmRemoveEmail(null)}>
+              Cancelar
+            </AdminSheetButton>
+            <AdminSheetButton
+              variant="danger"
+              onClick={() => {
+                if (confirmRemoveEmail) void handleRemoveAdmin(confirmRemoveEmail)
+              }}
+            >
+              Revogar acesso
+            </AdminSheetButton>
+          </>
+        }
       >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Revogar acesso administrativo</AlertDialogTitle>
-            <AlertDialogDescription>
-              Tem certeza que deseja remover o acesso administrativo de {confirmRemoveEmail}?
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction
-              className="bg-red-600 hover:bg-red-700 text-white"
+        <p className="break-words text-[13px] font-semibold text-[#6B6157]">
+          Tem certeza que deseja remover o acesso administrativo de {confirmRemoveEmail}?
+        </p>
+      </AdminSheet>
+      <DesktopModal
+        open={isDesktop && confirmRemoveEmail !== null}
+        onOpenChange={(open) => {
+          if (!open) setConfirmRemoveEmail(null)
+        }}
+        width={520}
+        title="Revogar acesso administrativo"
+        subtitle="A pessoa perde o acesso ao painel na hora."
+        footer={
+          <>
+            <DesktopModalButton variant="ghost" onClick={() => setConfirmRemoveEmail(null)}>
+              Cancelar
+            </DesktopModalButton>
+            <DesktopModalButton
+              variant="danger"
               onClick={() => {
                 if (confirmRemoveEmail) {
                   void handleRemoveAdmin(confirmRemoveEmail)
                 }
               }}
             >
+              <Trash2 className="h-4 w-4" aria-hidden />
               Revogar Acesso
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+            </DesktopModalButton>
+          </>
+        }
+      >
+        <p className="break-words text-[14px] font-medium text-[#1F1B16]">
+          Tem certeza que deseja remover o acesso administrativo de <strong className="font-extrabold">{confirmRemoveEmail}</strong>?
+        </p>
+      </DesktopModal>
     </div>
   )
 }

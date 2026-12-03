@@ -3,29 +3,37 @@
 import { appToast } from "@/lib/app-toast"
 
 import { useEffect, useState, useMemo } from "react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
 import { useAuth } from "@/lib/auth-context"
 import { useRouter } from "next/navigation"
 import { AdminTableSkeleton } from "@/components/skeletons/admin-skeleton"
 import {
-  ArrowLeft,
   Star,
   MessageSquare,
   Phone,
   Package,
-  TrendingUp,
-  Loader2,
   RefreshCw,
-  Award,
   ThumbsUp,
   MessageCircle,
   Copy,
   Check,
-  AlertTriangle,
 } from "lucide-react"
 import { supabase } from "@/lib/supabase-fix"
 import { isAdmin as checkIsAdminRole } from "@/lib/supabase/admin"
+import { AdminSkeleton, useAdminIsDesktop } from "@/components/admin/admin-kit"
+import {
+  DesktopButton,
+  DesktopCard,
+  DesktopCardTitle,
+  DesktopChips,
+  DesktopEmptyState,
+  DesktopIconChip,
+  DesktopNotice,
+  DesktopPage,
+  DesktopPageHeader,
+  DesktopPill,
+  useAdminOffline,
+} from "@/components/admin/admin-desktop-kit"
+import { FeedbacksMobileView } from "./mobile-view"
 
 interface Feedback {
   id: string
@@ -42,6 +50,8 @@ type FilterType = "all" | "5" | "4" | "critical" | "with_comment"
 export default function AdminFeedbacksPage() {
   const { user, loading } = useAuth()
   const router = useRouter()
+  const isDesktop = useAdminIsDesktop()
+  const offline = useAdminOffline()
   const [isAdmin, setIsAdmin] = useState(false)
   const [feedbacks, setFeedbacks] = useState<Feedback[]>([])
   const [isLoadingFeedbacks, setIsLoadingFeedbacks] = useState(true)
@@ -192,354 +202,267 @@ export default function AdminFeedbacksPage() {
     return <AdminTableSkeleton rows={6} />
   }
 
+  if (!isDesktop) {
+    return (
+      <FeedbacksMobileView
+        items={filteredFeedbacks}
+        stats={stats}
+        csat={csatPercentage}
+        withCommentCount={feedbacks.filter((f) => f.comment && f.comment.trim().length > 0).length}
+        filter={filter}
+        onFilter={setFilter}
+        loading={isLoadingFeedbacks}
+        loadError={loadError}
+        onReload={loadFeedbacks}
+        copiedId={copiedId}
+        onCopy={handleCopyReplyTemplate}
+        onWhatsApp={handleWhatsAppReply}
+        relativeTime={getRelativeTime}
+      />
+    )
+  }
+
+  const withCommentCount = feedbacks.filter((f) => f.comment && f.comment.trim().length > 0).length
+  const criticalCount = (stats.distribution[1] || 0) + (stats.distribution[2] || 0) + (stats.distribution[3] || 0)
+  const reputation = stats.average >= 4.5 ? "Super Restaurante" : stats.average >= 4.0 ? "Muito Bom" : "Regular"
+  const filterOptions: { value: FilterType; label: string; count: number }[] = [
+    { value: "all", label: "Todos", count: stats.total },
+    { value: "5", label: "5 Estrelas", count: stats.distribution[5] || 0 },
+    { value: "4", label: "4 Estrelas", count: stats.distribution[4] || 0 },
+    { value: "critical", label: "Críticas 1-3★", count: criticalCount },
+    { value: "with_comment", label: "Com comentários", count: withCommentCount },
+  ]
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F7F8]">
-      <main className="flex-1 py-3 md:py-10 px-3 md:px-8">
-        <div className="container mx-auto max-w-5xl">
-          {/* Top Bar */}
-          <div className="flex flex-row items-center justify-between gap-2 sm:gap-4 mb-3 md:mb-6">
-            <div className="flex items-center gap-3 min-w-0">
-              <Button
-                variant="ghost"
-                onClick={() => router.push("/admin")}
-                className="hidden md:inline-flex p-2.5 hover:bg-white bg-white/80 border border-stone-200/60 rounded-2xl transition-all shadow-sm"
-              >
-                <ArrowLeft className="h-5 w-5 text-stone-700" />
-              </Button>
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <h1 className="text-lg md:text-3xl font-black truncate md:overflow-visible md:whitespace-normal text-stone-900 tracking-tight">Avaliações & Reputação</h1>
-                </div>
-                <p className="hidden md:block text-stone-500 text-xs md:text-sm font-medium">Monitore a reputação da loja e o índice de satisfação dos clientes</p>
+    <DesktopPage>
+      <DesktopPageHeader
+        kicker="Notas e comentários"
+        title="Avaliações & Reputação"
+        subtitle="Monitore a reputação da loja e o índice de satisfação dos clientes"
+        actions={
+          <DesktopButton variant="ghost" onClick={loadFeedbacks} disabled={isLoadingFeedbacks}>
+            <RefreshCw className={`h-4 w-4 text-[#A16207] ${isLoadingFeedbacks ? "animate-spin motion-reduce:animate-none" : ""}`} aria-hidden />
+            {isLoadingFeedbacks ? "Atualizando..." : "Atualizar dados"}
+          </DesktopButton>
+        }
+      />
+
+      {offline && (
+        <DesktopNotice
+          tone="offline"
+          title="Você está sem internet"
+          description="As avaliações mostradas podem estar desatualizadas. Atualize quando a conexão voltar."
+        />
+      )}
+
+      {loadError && (
+        <DesktopNotice
+          tone="error"
+          title="Não foi possível carregar as avaliações"
+          description="Verifique sua conexão e tente novamente."
+          onRetry={loadFeedbacks}
+        />
+      )}
+
+      <div className="grid grid-cols-12 gap-5">
+        {/* Nota da loja + distribuição */}
+        <section
+          aria-label="Nota da loja"
+          className="col-span-8 flex min-w-0 gap-8 rounded-[28px] border border-[#FFC53D]/35 bg-gradient-to-br from-[#2A2119] to-[#4A2A12] p-6 text-white shadow-[0_18px_40px_rgba(90,48,0,0.3)]"
+        >
+          <div className="flex w-[220px] shrink-0 flex-col justify-between gap-4">
+            <div>
+              <p className="text-[12px] font-bold uppercase tracking-[0.06em] text-white/60">Nota da Loja</p>
+              <p className="mt-1 text-[64px] font-extrabold leading-none tracking-[-0.03em] tabular-nums">
+                {stats.average > 0 ? stats.average.toFixed(1).replace(".", ",") : "—"}
+              </p>
+              <div className="mt-2 flex items-center gap-0.5" aria-label={`${stats.average.toFixed(1)} de 5 estrelas`}>
+                {[1, 2, 3, 4, 5].map((s) => (
+                  <Star
+                    key={s}
+                    aria-hidden
+                    className="h-4 w-4"
+                    style={{
+                      fill: s <= Math.round(stats.average) ? "#FFC53D" : "rgba(255,255,255,0.18)",
+                      color: s <= Math.round(stats.average) ? "#FFC53D" : "rgba(255,255,255,0.18)",
+                    }}
+                  />
+                ))}
+                <span className="ml-1.5 text-[12px] font-medium text-white/60">de 5.0 estrelas</span>
               </div>
             </div>
-
-            <Button
-              onClick={loadFeedbacks}
-              variant="outline"
-              size="sm"
-              className="shrink-0 rounded-xl md:rounded-2xl border-stone-200 bg-white hover:bg-stone-50 text-stone-800 font-bold h-10 w-10 p-0 sm:w-auto sm:px-4 shadow-none md:shadow-sm transition-all"
-              disabled={isLoadingFeedbacks}
-            >
-              <RefreshCw className={`h-4 w-4 sm:mr-2 text-stone-600 ${isLoadingFeedbacks ? "animate-spin" : ""}`} />
-              <span className="sr-only sm:not-sr-only">Atualizar dados</span>
-            </Button>
+            <div className="flex items-end justify-between gap-3 border-t border-white/10 pt-3">
+              <div>
+                <p className="text-[11px] font-medium text-white/60">Total avaliações</p>
+                <p className="text-[20px] font-extrabold tabular-nums">{stats.total}</p>
+              </div>
+              <div className="text-right">
+                <p className="text-[11px] font-medium text-white/60">Reputação</p>
+                <span className="mt-1 inline-flex rounded-full bg-[#FFC53D]/18 px-2.5 py-[5px] text-[11px] font-bold text-[#FFC53D]">
+                  {reputation}
+                </span>
+              </div>
+            </div>
           </div>
 
-          {loadError && (
-            <div className="mb-3 md:mb-6 bg-rose-50 border border-rose-200 rounded-xl md:rounded-2xl p-3 md:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-rose-100 rounded-xl text-rose-600 shrink-0">
-                  <AlertTriangle className="h-5 w-5" />
+          <div className="flex min-w-0 flex-1 flex-col justify-center gap-2.5">
+            <p className="text-[12px] font-bold uppercase tracking-[0.06em] text-white/60">Distribuição das Notas</p>
+            {[5, 4, 3, 2, 1].map((rating) => {
+              const count = stats.distribution[rating as keyof typeof stats.distribution] || 0
+              const pct = stats.total > 0 ? (count / stats.total) * 100 : 0
+              return (
+                <div key={rating} className="flex items-center gap-3">
+                  <span className="w-8 text-[13px] font-bold tabular-nums">{rating}★</span>
+                  <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/12">
+                    <div
+                      className="h-full rounded-full bg-[#FFC53D] transition-[width] duration-500 motion-reduce:transition-none"
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                  <span className="w-10 text-right text-[12px] font-bold text-white/60 tabular-nums">{count}</span>
                 </div>
-                <div>
-                  <p className="text-sm font-bold text-rose-900">Não foi possível carregar as avaliações</p>
-                  <p className="text-xs text-rose-700">Verifique sua conexão e tente novamente.</p>
-                </div>
-              </div>
-              <Button
-                onClick={loadFeedbacks}
-                variant="outline"
-                size="sm"
-                disabled={isLoadingFeedbacks}
-                className="rounded-2xl border-rose-200 bg-white hover:bg-rose-50 text-rose-700 font-bold px-4 h-10 shadow-sm shrink-0"
-              >
-                <RefreshCw className={`h-4 w-4 mr-2 ${isLoadingFeedbacks ? "animate-spin" : ""}`} />
-                Tentar novamente
-              </Button>
-            </div>
-          )}
+              )
+            })}
+          </div>
+        </section>
 
-          {/* iFood Score & CSAT Card */}
-          <div className="grid grid-cols-2 md:grid-cols-12 gap-2 md:gap-4 mb-3 md:mb-8">
-            {/* Main Score Card */}
-            <Card className="col-span-1 md:col-span-4 border border-stone-200 md:border-none shadow-none md:shadow-sm bg-white rounded-xl md:rounded-3xl p-3 md:p-6 gap-2 md:gap-6 flex flex-col justify-between">
-              <div>
-                <span className="text-[11px] font-black uppercase tracking-wider text-stone-400">Nota da Loja</span>
-                <div className="flex items-baseline gap-2 md:gap-3 mt-1 md:mt-2">
-                  <span className="text-3xl md:text-5xl font-black text-stone-900 tracking-tight">
-                    {stats.average > 0 ? stats.average.toFixed(1) : "—"}
+        {/* CSAT */}
+        <DesktopCard className="col-span-4 justify-between">
+          <DesktopCardTitle
+            title="Índice CSAT"
+            subtitle="Clientes que avaliaram com 4 ou 5 estrelas."
+            aside={<DesktopIconChip icon={ThumbsUp} tone="green" size={40} />}
+          />
+          <div className="flex items-baseline gap-2">
+            <span className="text-[40px] font-extrabold leading-none text-[#15803D] tabular-nums">
+              {csatPercentage !== null ? `${csatPercentage}%` : "—"}
+            </span>
+            <span className="text-[13px] font-bold text-[#6B6157]">satisfeitos</span>
+          </div>
+          <div className="border-t border-[#ECE7E0] pt-3">
+            <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#1F1B16]/[0.06]">
+              <div
+                className="h-full rounded-full bg-[#15803D] transition-[width] duration-500 motion-reduce:transition-none"
+                style={{ width: `${csatPercentage ?? 0}%` }}
+              />
+            </div>
+            <div className="mt-2 flex items-center justify-between text-[11px] font-bold">
+              <span className="text-[#9C9188]">Meta: &ge; 90%</span>
+              <DesktopPill tone={csatPercentage === null ? "neutral" : csatPercentage >= 90 ? "green" : "amber"}>
+                {csatPercentage === null ? "Sem avaliações" : csatPercentage >= 90 ? "Meta atingida" : "Abaixo da meta"}
+              </DesktopPill>
+            </div>
+          </div>
+        </DesktopCard>
+      </div>
+
+      <DesktopChips ariaLabel="Filtrar avaliações" options={filterOptions} value={filter} onChange={setFilter} />
+
+      {isLoadingFeedbacks ? (
+        <div role="status" aria-label="Carregando avaliações" className="grid grid-cols-2 gap-5">
+          {[0, 1, 2, 3].map((i) => (
+            <AdminSkeleton key={i} className="h-[210px] rounded-[22px]" />
+          ))}
+        </div>
+      ) : filteredFeedbacks.length === 0 ? (
+        <DesktopEmptyState
+          icon={MessageSquare}
+          title="Nenhuma avaliação encontrada"
+          description="Não há avaliações correspondentes a este filtro no momento."
+          action={
+            filter !== "all" ? (
+              <DesktopButton variant="ghost" onClick={() => setFilter("all")}>
+                Ver todas
+              </DesktopButton>
+            ) : undefined
+          }
+        />
+      ) : (
+        <ul className="grid grid-cols-2 gap-5">
+          {filteredFeedbacks.map((feedback) => (
+            <li key={feedback.id} className="min-w-0">
+              <DesktopCard className="h-full">
+                <div className="flex items-start gap-3">
+                  <span
+                    aria-hidden
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-[#E3A008]/14 text-[15px] font-extrabold text-[#A16207]"
+                  >
+                    {(feedback.customer_name || "C").charAt(0).toUpperCase()}
                   </span>
-                  <div className="flex flex-col">
-                    <div className="flex items-center gap-0.5">
-                      {[1, 2, 3, 4, 5].map((s) => (
-                        <Star
-                          key={s}
-                          className="h-3 w-3 md:h-4 md:w-4"
-                          style={{
-                            fill: s <= Math.round(stats.average) ? "#FCBB00" : "#E5E7EB",
-                            color: s <= Math.round(stats.average) ? "#FCBB00" : "#E5E7EB",
-                          }}
-                        />
-                      ))}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="truncate text-[15px] font-extrabold text-[#1F1B16]">{feedback.customer_name || "Cliente"}</h3>
+                      <span className="shrink-0 text-[12px] font-medium text-[#9C9188]">{getRelativeTime(feedback.created_at)}</span>
                     </div>
-                    <span className="hidden md:inline text-xs text-stone-500 font-medium mt-1">de 5.0 estrelas</span>
+                    <div className="mt-1 flex items-center gap-1.5">
+                      <div className="flex items-center gap-0.5" aria-label={`${feedback.rating} de 5 estrelas`}>
+                        {[1, 2, 3, 4, 5].map((s) => (
+                          <Star
+                            key={s}
+                            aria-hidden
+                            className="h-3.5 w-3.5"
+                            style={{
+                              fill: s <= feedback.rating ? "#E3A008" : "#ECE7E0",
+                              color: s <= feedback.rating ? "#E3A008" : "#ECE7E0",
+                            }}
+                          />
+                        ))}
+                      </div>
+                      <span className="text-[12px] font-extrabold tabular-nums text-[#A16207]">{feedback.rating}.0</span>
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <div className="pt-2 mt-0 md:pt-4 md:mt-4 border-t border-stone-100 flex flex-wrap items-center justify-between gap-1">
-                <div>
-                  <span className="text-xs text-stone-500 block">Total avaliações</span>
-                  <span className="text-base md:text-lg font-black text-stone-900">{stats.total}</span>
+                {feedback.comment ? (
+                  <p className="rounded-[16px] border border-[#ECE7E0] bg-white/75 px-3.5 py-3 text-[13px] font-medium leading-relaxed text-[#1F1B16]">
+                    &ldquo;{feedback.comment}&rdquo;
+                  </p>
+                ) : (
+                  <p className="text-[12px] font-medium italic text-[#9C9188]">Cliente avaliou sem comentário por escrito.</p>
+                )}
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <DesktopPill tone="neutral">
+                    <Package className="h-3 w-3" aria-hidden />
+                    Pedido #{String(feedback.order_id || "").slice(0, 6).toUpperCase()}
+                  </DesktopPill>
+                  {feedback.customer_phone && (
+                    <DesktopPill tone="neutral">
+                      <Phone className="h-3 w-3" aria-hidden />
+                      {feedback.customer_phone}
+                    </DesktopPill>
+                  )}
                 </div>
-                <div className="text-right">
-                  <span className="text-xs text-stone-500 block">Reputação</span>
-                  <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-black ${
-                    stats.average >= 4.5
-                      ? "bg-emerald-50 text-emerald-700"
-                      : stats.average >= 4.0
-                      ? "bg-amber-50 text-amber-700"
-                      : "bg-stone-100 text-stone-700"
-                  }`}>
-                    {stats.average >= 4.5 ? "Super Restaurante" : stats.average >= 4.0 ? "Muito Bom" : "Regular"}
-                  </span>
+
+                <div className="mt-auto flex gap-3 border-t border-[#ECE7E0] pt-3">
+                  {feedback.customer_phone && (
+                    <DesktopButton variant="success" className="flex-1" onClick={() => handleWhatsAppReply(feedback)}>
+                      <MessageCircle className="h-4 w-4" aria-hidden />
+                      WhatsApp
+                    </DesktopButton>
+                  )}
+                  <DesktopButton variant="ghost" className="flex-1" onClick={() => handleCopyReplyTemplate(feedback)}>
+                    {copiedId === feedback.id ? (
+                      <>
+                        <Check className="h-4 w-4 text-[#15803D]" aria-hidden />
+                        Copiado!
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-4 w-4 text-[#A16207]" aria-hidden />
+                        Copiar Resposta
+                      </>
+                    )}
+                  </DesktopButton>
                 </div>
-              </div>
-            </Card>
-
-            {/* CSAT / Satisfaction Bar */}
-            <Card className="col-span-1 md:col-span-4 border border-stone-200 md:border-none shadow-none md:shadow-sm bg-white rounded-xl md:rounded-3xl p-3 md:p-6 gap-2 md:gap-6 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-[11px] font-black uppercase tracking-wider text-stone-400">Índice CSAT</span>
-                  <ThumbsUp className="h-4 w-4 text-emerald-600" />
-                </div>
-                <div className="flex items-baseline gap-2">
-                  <span className="text-2xl md:text-4xl font-black text-emerald-600">
-                    {csatPercentage !== null ? `${csatPercentage}%` : "—"}
-                  </span>
-                  <span className="text-xs font-bold text-stone-500">satisfeitos</span>
-                </div>
-                <p className="hidden md:block text-xs text-stone-500 mt-1">Clientes que avaliaram com 4 ou 5 estrelas.</p>
-              </div>
-
-              <div className="mt-0 pt-2 md:mt-4 md:pt-4 border-t border-stone-100">
-                <div className="w-full bg-stone-100 h-2.5 rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-emerald-500 rounded-full transition-all duration-500"
-                    style={{ width: `${csatPercentage ?? 0}%` }}
-                  />
-                </div>
-                <div className="flex justify-between items-center text-[10px] font-bold text-stone-400 mt-2 uppercase tracking-wide">
-                  <span>Meta: &ge; 90%</span>
-                  <span className={csatPercentage === null ? "text-stone-400 font-extrabold" : csatPercentage >= 90 ? "text-emerald-600 font-extrabold" : "text-amber-600 font-extrabold"}>
-                    {csatPercentage === null ? "Sem avaliações" : csatPercentage >= 90 ? "Meta atingida" : "Abaixo da meta"}
-                  </span>
-                </div>
-              </div>
-            </Card>
-
-            {/* 5-Star Distribution Bar */}
-            <Card className="col-span-2 md:col-span-4 border border-stone-200 md:border-none shadow-none md:shadow-sm bg-white rounded-xl md:rounded-3xl p-3 md:p-6 gap-0 md:gap-6">
-              <span className="text-[11px] font-black uppercase tracking-wider text-stone-400 block mb-2 md:mb-3">
-                Distribuição das Notas
-              </span>
-              <div className="space-y-1.5">
-                {[5, 4, 3, 2, 1].map((rating) => {
-                  const count = stats.distribution[rating as keyof typeof stats.distribution] || 0
-                  const pct = stats.total > 0 ? (count / stats.total) * 100 : 0
-                  return (
-                    <div key={rating} className="flex items-center gap-2">
-                      <div className="flex items-center gap-1 w-10">
-                        <span className="text-xs font-bold text-stone-700">{rating}</span>
-                        <Star className="h-3 w-3 fill-[#FCBB00] text-[#FCBB00]" />
-                      </div>
-                      <div className="flex-1 h-2 bg-stone-100 rounded-full overflow-hidden">
-                        <div
-                          className="h-full bg-[#FCBB00] rounded-full transition-all duration-500"
-                          style={{ width: `${pct}%` }}
-                        />
-                      </div>
-                      <span className="text-[11px] font-bold text-stone-400 w-8 text-right">{count}</span>
-                    </div>
-                  )
-                })}
-              </div>
-            </Card>
-          </div>
-
-          {/* Sentiment Filter Chips */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 mb-3 md:pb-3 md:mb-6 no-scrollbar">
-            <button
-              onClick={() => setFilter("all")}
-              className={`shrink-0 px-3 py-2.5 md:px-4 md:py-2 rounded-xl md:rounded-2xl text-xs font-extrabold whitespace-nowrap transition-all ${
-                filter === "all"
-                  ? "bg-stone-900 text-white shadow-sm"
-                  : "bg-white text-stone-600 hover:bg-stone-100 border border-stone-200/60"
-              }`}
-            >
-              Todos ({stats.total})
-            </button>
-            <button
-              onClick={() => setFilter("5")}
-              className={`shrink-0 px-3 py-2.5 md:px-4 md:py-2 rounded-xl md:rounded-2xl text-xs font-extrabold whitespace-nowrap transition-all flex items-center gap-1.5 ${
-                filter === "5"
-                  ? "bg-[#FCBB00] text-stone-900 shadow-sm"
-                  : "bg-white text-stone-600 hover:bg-stone-100 border border-stone-200/60"
-              }`}
-            >
-              <Star className="h-3.5 w-3.5 fill-[#FCBB00] text-[#FCBB00]" />
-              5 Estrelas ({stats.distribution[5] || 0})
-            </button>
-            <button
-              onClick={() => setFilter("4")}
-              className={`shrink-0 px-3 py-2.5 md:px-4 md:py-2 rounded-xl md:rounded-2xl text-xs font-extrabold whitespace-nowrap transition-all flex items-center gap-1.5 ${
-                filter === "4"
-                  ? "bg-amber-100 text-amber-900 shadow-sm"
-                  : "bg-white text-stone-600 hover:bg-stone-100 border border-stone-200/60"
-              }`}
-            >
-              <Star className="h-3.5 w-3.5 fill-[#FCBB00] text-[#FCBB00]" />
-              4 Estrelas ({stats.distribution[4] || 0})
-            </button>
-            <button
-              onClick={() => setFilter("critical")}
-              className={`shrink-0 px-3 py-2.5 md:px-4 md:py-2 rounded-xl md:rounded-2xl text-xs font-extrabold whitespace-nowrap transition-all ${
-                filter === "critical"
-                  ? "bg-rose-500 text-white shadow-sm"
-                  : "bg-white text-stone-600 hover:bg-stone-100 border border-stone-200/60"
-              }`}
-            >
-              Críticas 1-3★ ({((stats.distribution[1] || 0) + (stats.distribution[2] || 0) + (stats.distribution[3] || 0))})
-            </button>
-            <button
-              onClick={() => setFilter("with_comment")}
-              className={`shrink-0 px-3 py-2.5 md:px-4 md:py-2 rounded-xl md:rounded-2xl text-xs font-extrabold whitespace-nowrap transition-all flex items-center gap-1.5 ${
-                filter === "with_comment"
-                  ? "bg-stone-900 text-white shadow-sm"
-                  : "bg-white text-stone-600 hover:bg-stone-100 border border-stone-200/60"
-              }`}
-            >
-              <MessageSquare className="h-3.5 w-3.5" />
-              Com comentários ({feedbacks.filter((f) => f.comment && f.comment.trim().length > 0).length})
-            </button>
-          </div>
-
-          {/* Feedback List */}
-          <div className="space-y-2 md:space-y-4">
-            {isLoadingFeedbacks ? (
-              <div className="flex flex-col items-center justify-center py-10 md:py-20 bg-white rounded-xl md:rounded-3xl border border-stone-100">
-                <Loader2 className="h-8 w-8 md:h-10 md:w-10 text-amber-500 animate-spin mb-2 md:mb-4" />
-                <p className="text-stone-500 font-bold text-sm">Carregando avaliações...</p>
-              </div>
-            ) : filteredFeedbacks.length === 0 ? (
-              <div className="bg-white rounded-xl md:rounded-3xl p-6 md:p-12 text-center border border-dashed border-stone-200">
-                <div className="w-10 h-10 md:w-16 md:h-16 mx-auto mb-2 md:mb-4 bg-stone-100 rounded-full flex items-center justify-center">
-                  <MessageSquare className="h-5 w-5 md:h-8 md:w-8 text-stone-400" />
-                </div>
-                <h3 className="text-sm md:text-lg font-black text-stone-800 mb-1">Nenhuma avaliação encontrada</h3>
-                <p className="text-stone-500 text-xs md:text-sm">Não há avaliações correspondentes a este filtro no momento.</p>
-              </div>
-            ) : (
-              filteredFeedbacks.map((feedback) => (
-                <Card
-                  key={feedback.id}
-                  className="border-none py-0 gap-0 md:py-6 md:gap-6 shadow-none md:shadow-sm bg-white rounded-xl md:rounded-3xl overflow-hidden hover:shadow-md transition-all border border-stone-100"
-                >
-                  <CardContent className="p-3 md:p-6">
-                    <div className="flex flex-col md:flex-row md:items-start justify-between gap-2.5 md:gap-4">
-                      {/* Customer Info & Rating */}
-                      <div className="flex items-start gap-3 md:gap-3.5 flex-1 min-w-0">
-                        {/* Avatar Initials */}
-                        <div className="w-9 h-9 md:w-11 md:h-11 rounded-lg md:rounded-2xl bg-amber-50 border border-amber-200/70 flex items-center justify-center flex-shrink-0 text-amber-800 font-black text-sm">
-                          {(feedback.customer_name || "C").charAt(0).toUpperCase()}
-                        </div>
-
-                        <div className="flex-1 min-w-0">
-                          <div className="flex flex-wrap items-center gap-2 mb-1">
-                            <h3 className="font-extrabold text-stone-900 text-sm md:text-base leading-snug truncate">
-                              {feedback.customer_name || "Cliente"}
-                            </h3>
-                            <span className="text-[11px] font-semibold text-stone-400">
-                              • {getRelativeTime(feedback.created_at)}
-                            </span>
-                          </div>
-
-                          {/* Star Rating Badge */}
-                          <div className="flex items-center gap-2 mb-2 md:mb-3">
-                            <div className="flex items-center gap-0.5">
-                              {[1, 2, 3, 4, 5].map((s) => (
-                                <Star
-                                  key={s}
-                                  className="h-4 w-4"
-                                  style={{
-                                    fill: s <= feedback.rating ? "#FCBB00" : "#E5E7EB",
-                                    color: s <= feedback.rating ? "#FCBB00" : "#E5E7EB",
-                                  }}
-                                />
-                              ))}
-                            </div>
-                            <span className="text-xs font-black text-stone-800">
-                              {feedback.rating}.0
-                            </span>
-                          </div>
-
-                          {/* Comment Bubble */}
-                          {feedback.comment ? (
-                            <div className="bg-[#FAF9F6] border border-stone-200/60 rounded-lg md:rounded-2xl p-2.5 md:p-3.5 mb-2 md:mb-3 text-stone-800 text-sm leading-relaxed">
-                              &ldquo;{feedback.comment}&rdquo;
-                            </div>
-                          ) : (
-                            <p className="text-stone-500 md:text-stone-400 text-xs mb-2 md:mb-3 italic">Cliente avaliou sem comentário por escrito.</p>
-                          )}
-
-                          {/* Order Badge & Phone */}
-                          <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px] font-bold text-stone-400">
-                            <span className="inline-flex items-center gap-1 bg-stone-100 text-stone-700 px-2.5 py-1 rounded-xl">
-                              <Package className="h-3 w-3 text-stone-500" />
-                              Pedido #{String(feedback.order_id || "").slice(0, 6).toUpperCase()}
-                            </span>
-
-                            {feedback.customer_phone && (
-                              <span className="inline-flex items-center gap-1 bg-stone-100 text-stone-700 px-2.5 py-1 rounded-xl">
-                                <Phone className="h-3 w-3 text-stone-500" />
-                                {feedback.customer_phone}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Quick Reply Actions */}
-                      <div className="flex md:flex-col gap-2 flex-shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-stone-100">
-                        {feedback.customer_phone && (
-                          <Button
-                            size="sm"
-                            onClick={() => handleWhatsAppReply(feedback)}
-                            className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg md:rounded-xl font-bold text-xs h-10 md:h-9 px-3.5 flex-1 md:flex-none shadow-none md:shadow-sm"
-                          >
-                            <MessageCircle className="h-3.5 w-3.5 mr-1.5" />
-                            WhatsApp
-                          </Button>
-                        )}
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => handleCopyReplyTemplate(feedback)}
-                          className="border-stone-200 text-stone-700 hover:bg-stone-100 rounded-lg md:rounded-xl font-bold text-xs h-10 md:h-9 px-3 flex-1 md:flex-none"
-                        >
-                          {copiedId === feedback.id ? (
-                            <>
-                              <Check className="h-3.5 w-3.5 mr-1.5 text-emerald-600" />
-                              Copiado!
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="h-3.5 w-3.5 mr-1.5 text-stone-400" />
-                              Copiar Resposta
-                            </>
-                          )}
-                        </Button>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))
-            )}
-          </div>
-        </div>
-      </main>
-    </div>
+              </DesktopCard>
+            </li>
+          ))}
+        </ul>
+      )}
+      <span className="sr-only" role="status" aria-live="polite">
+        {copiedId ? "Resposta copiada" : ""}
+      </span>
+    </DesktopPage>
   )
 }

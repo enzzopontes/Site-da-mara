@@ -84,17 +84,25 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
 import { cn } from "@/lib/utils"
+import {
+  ADMIN_PORTAL_SCOPE,
+  AdminChips,
+  AdminHeader,
+  AdminHeaderAction,
+  AdminSearchField,
+  useAdminIsDesktop,
+} from "@/components/admin/admin-kit"
+import { AdminSheet, AdminSheetButton } from "@/components/admin/admin-sheet"
+import { ADMIN_MORE_HREF } from "@/components/admin/admin-nav"
+import {
+  DesktopButton,
+  DesktopChips,
+  DesktopModal,
+  DesktopModalButton,
+  DesktopNotice,
+  desktopButtonClass,
+} from "@/components/admin/admin-desktop-kit"
 
 type TabKey = "todas" | "home_bar" | "home_featured" | "menu"
 type KindFilter = "all" | "product_category" | "home_shortcut"
@@ -158,6 +166,7 @@ export default function AdminCategoriasPage() {
   })
   const [kindFilter, setKindFilter] = useState<KindFilter>("all")
   const [previewSheetOpen, setPreviewSheetOpen] = useState(false)
+  const isDesktop = useAdminIsDesktop()
 
   // Modals
   const [formOpen, setFormOpen] = useState(false)
@@ -1028,10 +1037,68 @@ export default function AdminCategoriasPage() {
     openEditModal(cat)
   }
 
+  const livePreview = (
+    <CategoryLivePreview
+      categories={categories}
+      activeTab={activeTab}
+      hasUnsavedChanges={hasAnyUnsavedChanges}
+      savingChanges={isSavingOrder}
+      writesDisabled={writesDisabled || isTogglingAnyHomeBar}
+      layoutWritesDisabled={writesDisabled || layoutMigrationPending}
+      layoutMigrationPending={layoutMigrationPending}
+      homeGridLayout={homeGridLayout}
+      onChangeHomeGridLayout={setHomeGridLayout}
+      onEditCategory={handlePreviewEditCategory}
+      onReorderHomeBar={handlePreviewReorderHomeBar}
+      onReorderHomeFeatured={handlePreviewReorderHomeFeatured}
+      onReorderMenu={handlePreviewReorderMenu}
+      onSaveChanges={handleSaveAllDirtyOrders}
+      onDiscardChanges={handleDiscardAllOrderChanges}
+      viewport={previewViewport}
+      onViewportChange={setPreviewViewport}
+    />
+  )
+
   return (
-    <div className="space-y-3 lg:space-y-5 pb-6 lg:pb-12">
+    <div className="space-y-3 lg:space-y-5 pb-6 lg:pb-12 lg:pt-5 max-lg:mx-auto max-lg:w-full max-lg:max-w-[640px] max-lg:px-5 max-lg:pt-[calc(16px+env(safe-area-inset-top))]">
+      <div className="space-y-3 lg:hidden">
+        <AdminHeader
+          variant="inner"
+          backHref={ADMIN_MORE_HREF}
+          backLabel="Voltar para Mais"
+          kicker="Ordem e vitrine do cardápio"
+          title="Categorias"
+          action={
+            <>
+              <AdminHeaderAction
+                icon={Eye}
+                label={hasAnyUnsavedChanges ? "Prévia ao Vivo (alterações não salvas)" : "Prévia ao Vivo"}
+                onClick={() => {
+                  if (!loading && !errorMessage) setPreviewSheetOpen(true)
+                }}
+                className={hasAnyUnsavedChanges ? "ring-2 ring-[#C1440E]" : undefined}
+              />
+              <AdminHeaderAction icon={Plus} label="Nova Categoria" primary onClick={openCreateModal} />
+            </>
+          }
+        />
+        <AdminSearchField
+          value={searchQuery}
+          onChange={setSearchQuery}
+          placeholder="Buscar nome ou slug..."
+          ariaLabel="Buscar categorias"
+        />
+      </div>
+
       {/* Offline Banner */}
-      {isOffline && (
+      {isDesktop && isOffline && (
+        <DesktopNotice
+          tone="offline"
+          title="Sem conexão com a internet."
+          description="Você pode visualizar as categorias carregadas, mas alterações só serão salvas quando a conexão retornar."
+        />
+      )}
+      {!isDesktop && isOffline && (
         <div
           role="status"
           className="flex items-center gap-3 rounded-xl lg:rounded-2xl border border-[#C1440E]/35 bg-[#FFF4EE] px-3 py-2.5 lg:px-4 lg:py-3 text-sm text-[#8F2E07]"
@@ -1046,7 +1113,25 @@ export default function AdminCategoriasPage() {
       )}
 
       {/* Migration Pending Banner */}
-      {migrationPending && (
+      {isDesktop && migrationPending && (
+        <DesktopNotice
+          tone="warning"
+          icon={Database}
+          title="Tabela de categorias dinâmicas ainda não criada no Supabase"
+          description={
+            <>
+              Exibindo categorias padrão em modo somente leitura. Execute o arquivo{" "}
+              <code className="rounded bg-[#E3A008]/15 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[#A16207]">
+                scripts/030_dynamic_categories.sql
+              </code>{" "}
+              no SQL Editor do Supabase e clique em recarregar para liberar criação, edição e ordenação.
+            </>
+          }
+          onRetry={() => loadCategories(true)}
+          retryLabel="Verificar novamente"
+        />
+      )}
+      {!isDesktop && migrationPending && (
         <div
           role="alert"
           className="flex flex-col sm:flex-row sm:items-center gap-2.5 lg:gap-3 rounded-xl lg:rounded-2xl border border-[#E3A008]/50 bg-[#FEF8EC] px-3 py-3 lg:px-4 lg:py-3.5 text-sm text-[#6E4D00]"
@@ -1080,37 +1165,30 @@ export default function AdminCategoriasPage() {
       )}
 
       {/* Page Header */}
-      <header className="rounded-xl lg:rounded-2xl border border-[#ECE7E0] bg-white p-3 sm:p-5 lg:shadow-xs space-y-3 lg:space-y-4">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="hidden lg:inline-flex size-9 items-center justify-center rounded-xl bg-[#FEF8EC] border border-[#E3A008]/35 text-[#E3A008]">
-                <Layers className="size-5" />
-              </span>
-              <div>
-                <h1 className="text-lg sm:text-2xl font-extrabold tracking-tight text-[#1F1A17]">
-                  Vitrine, Ícones 3D &amp; Categorias
-                </h1>
-                <p className="hidden lg:block text-xs sm:text-sm text-[#6E6258]">
-                  Organize a Vitrine da Home, faça upload de ícones 3D e arraste
-                  a ordem na Prévia ao Vivo. Novas categorias de produtos podem
-                  ser criadas em Produtos ou aqui.
-                </p>
-              </div>
-            </div>
+      <header className="space-y-3 lg:space-y-5">
+        <div className="hidden lg:flex lg:flex-row lg:items-end lg:justify-between gap-6">
+          <div className="min-w-0">
+            <p className="text-[13px] font-semibold text-[#C1440E]">Ordem e vitrine do cardápio</p>
+            <h1 className="truncate text-[32px] font-extrabold leading-[1.15] tracking-[-0.02em] text-[#1F1B16]">
+              Vitrine, Ícones 3D &amp; Categorias
+            </h1>
+            <p className="max-w-[720px] text-[13px] font-medium text-[#6B6157]">
+              Organize a Vitrine da Home, faça upload de ícones 3D e arraste
+              a ordem na Prévia ao Vivo. Novas categorias de produtos podem
+              ser criadas em Produtos ou aqui.
+            </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-3 shrink-0 pb-0.5">
             {/* Mobile / Tablet Live Preview Sheet */}
-            <Sheet open={previewSheetOpen} onOpenChange={setPreviewSheetOpen}>
+            <Sheet open={isDesktop && previewSheetOpen} onOpenChange={setPreviewSheetOpen}>
               <SheetTrigger asChild>
-                <Button
+                <button
                   type="button"
-                  variant="outline"
                   disabled={loading || Boolean(errorMessage)}
-                  className="xl:hidden border-[#ECE7E0] bg-[#FEF8EC] text-[#8A6100] hover:bg-[#FDEFC9]"
+                  className={desktopButtonClass("amberSoft", { className: "xl:hidden" })}
                 >
-                  <Eye className="size-4 mr-1.5" />
+                  <Eye className="size-4" aria-hidden />
                   Prévia ao Vivo
                   {hasAnyUnsavedChanges && (
                     <span
@@ -1118,56 +1196,33 @@ export default function AdminCategoriasPage() {
                       aria-hidden="true"
                     />
                   )}
-                </Button>
+                </button>
               </SheetTrigger>
               <SheetContent
                 side="right"
-                className="w-full sm:max-w-lg bg-[#F7F5F0] p-4 overflow-y-auto"
+                className={cn(ADMIN_PORTAL_SCOPE, "w-full sm:max-w-lg bg-[#FBF9F5] p-6 overflow-y-auto")}
               >
                 <SheetHeader className="p-0 pb-3">
-                  <SheetTitle className="text-[#1F1A17]">
+                  <SheetTitle className="text-[22px] font-extrabold text-[#1F1B16]">
                     Prévia ao Vivo
                   </SheetTitle>
-                  <SheetDescription className="text-[#6E6258]">
+                  <SheetDescription className="text-[13px] font-medium text-[#6B6157]">
                     Veja como a Home e o Cardápio ficam com suas alterações.
                   </SheetDescription>
                 </SheetHeader>
-                <CategoryLivePreview
-                  categories={categories}
-                  activeTab={activeTab}
-                  hasUnsavedChanges={hasAnyUnsavedChanges}
-                  savingChanges={isSavingOrder}
-                  writesDisabled={writesDisabled || isTogglingAnyHomeBar}
-                  layoutWritesDisabled={writesDisabled || layoutMigrationPending}
-                  layoutMigrationPending={layoutMigrationPending}
-                  homeGridLayout={homeGridLayout}
-                  onChangeHomeGridLayout={setHomeGridLayout}
-                  onEditCategory={handlePreviewEditCategory}
-                  onReorderHomeBar={handlePreviewReorderHomeBar}
-                  onReorderHomeFeatured={handlePreviewReorderHomeFeatured}
-                  onReorderMenu={handlePreviewReorderMenu}
-                  onSaveChanges={handleSaveAllDirtyOrders}
-                  onDiscardChanges={handleDiscardAllOrderChanges}
-                  viewport={previewViewport}
-                  onViewportChange={setPreviewViewport}
-                />
+                {livePreview}
               </SheetContent>
             </Sheet>
 
-            <Button
-              type="button"
-              onClick={openCreateModal}
-              disabled={writesDisabled}
-              className="bg-[#E3A008] hover:bg-[#B5860A] text-[#1F1B16] font-semibold shadow-xs"
-            >
-              <Plus className="size-4 mr-1.5" />
+            <DesktopButton onClick={openCreateModal} disabled={writesDisabled}>
+              <Plus className="size-4" aria-hidden />
               Nova Categoria
-            </Button>
+            </DesktopButton>
           </div>
         </div>
 
         {/* KPI Pills + Search & Kind Filter */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-1 border-t border-[#F2EDE6]">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 lg:rounded-[22px] lg:border-[1.5px] lg:border-white/95 lg:bg-white/64 lg:shadow-[0_10px_28px_rgba(122,90,32,0.08)] lg:px-5 lg:py-4">
           {/* Compact KPI pills */}
           {loading ? (
             <div className="flex flex-wrap items-center gap-2">
@@ -1177,7 +1232,7 @@ export default function AdminCategoriasPage() {
               <Skeleton className="h-7 w-24 rounded-full" />
             </div>
           ) : (
-            <div className="-mx-3 px-3 sm:mx-0 sm:px-0 flex flex-nowrap lg:flex-wrap items-center gap-2 overflow-x-auto lg:overflow-visible [scrollbar-width:none] [&>span]:shrink-0">
+            <div className="flex flex-wrap items-center gap-2 [&>span]:shrink-0">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ECE7E0] bg-[#F7F5F0] px-3 py-1 text-xs font-medium text-[#5C5248]">
                 Total
                 <strong className="font-bold text-[#1F1A17]">{kpis.total}</strong>
@@ -1205,35 +1260,28 @@ export default function AdminCategoriasPage() {
           )}
 
           {/* Kind Filter */}
-          <div className="flex items-center">
-            <div
-              role="group"
-              aria-label="Filtrar por tipo de categoria"
-              className="inline-flex items-center rounded-lg border border-[#ECE7E0] bg-[#F7F5F0] p-0.5 shrink-0"
-            >
-              {(
-                [
-                  { value: "all", label: "Todas" },
-                  { value: "product_category", label: "Produtos" },
-                  { value: "home_shortcut", label: "Atalhos" },
-                ] as const
-              ).map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => setKindFilter(opt.value)}
-                  aria-pressed={kindFilter === opt.value}
-                  className={cn(
-                    "rounded-md px-2.5 py-2 lg:py-1 text-xs font-semibold transition-colors",
-                    kindFilter === opt.value
-                      ? "bg-white text-[#1F1A17] shadow-xs"
-                      : "text-[#6E6258] hover:text-[#1F1A17]"
-                  )}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
+          <AdminChips<KindFilter>
+            ariaLabel="Filtrar por tipo de categoria"
+            className="lg:hidden"
+            value={kindFilter}
+            onChange={setKindFilter}
+            options={[
+              { value: "all", label: "Todas" },
+              { value: "product_category", label: "Produtos" },
+              { value: "home_shortcut", label: "Atalhos" },
+            ]}
+          />
+          <div className="hidden lg:flex items-center">
+            <DesktopChips<KindFilter>
+              ariaLabel="Filtrar por tipo de categoria"
+              value={kindFilter}
+              onChange={setKindFilter}
+              options={[
+                { value: "all", label: "Todas" },
+                { value: "product_category", label: "Produtos" },
+                { value: "home_shortcut", label: "Atalhos" },
+              ]}
+            />
           </div>
         </div>
       </header>
@@ -1246,7 +1294,7 @@ export default function AdminCategoriasPage() {
             {Array.from({ length: 5 }).map((_, i) => (
               <div
                 key={i}
-                className="flex items-center gap-3 rounded-xl lg:rounded-2xl border border-[#ECE7E0] bg-white p-3 lg:p-4"
+                className="flex items-center gap-3 rounded-xl border border-[#ECE7E0] bg-white p-3 lg:p-4 lg:rounded-[22px] lg:border-[1.5px] lg:border-white/95 lg:bg-white/64 lg:shadow-[0_10px_28px_rgba(122,90,32,0.08)]"
               >
                 <Skeleton className="size-11 rounded-xl shrink-0" />
                 <div className="flex-1 space-y-2">
@@ -1258,7 +1306,7 @@ export default function AdminCategoriasPage() {
               </div>
             ))}
           </div>
-          <div className="hidden xl:block rounded-2xl border border-[#ECE7E0] bg-white p-4 space-y-4">
+          <div className="hidden xl:block rounded-[22px] border-[1.5px] border-white/95 bg-white/64 p-5 space-y-4 shadow-[0_10px_28px_rgba(122,90,32,0.08)]">
             <Skeleton className="h-6 w-44" />
             <div className="grid grid-cols-3 gap-2">
               {Array.from({ length: 6 }).map((_, i) => (
@@ -1272,7 +1320,7 @@ export default function AdminCategoriasPage() {
       ) : errorMessage ? (
         <div
           role="alert"
-          className="rounded-xl lg:rounded-2xl border border-[#C1440E]/30 bg-white p-5 lg:p-8 text-center lg:shadow-xs"
+          className="rounded-xl lg:rounded-[22px] border border-[#C1440E]/30 bg-white lg:border-[1.5px] lg:border-[#C1440E]/20 lg:bg-white/64 p-5 lg:p-8 text-center lg:shadow-[0_10px_28px_rgba(122,90,32,0.08)]"
         >
           <div className="mx-auto mb-2 lg:mb-3 flex size-10 lg:size-12 items-center justify-center rounded-xl lg:rounded-2xl bg-[#FFF4EE] text-[#C1440E]">
             <AlertTriangle className="size-5 lg:size-6" />
@@ -1286,14 +1334,14 @@ export default function AdminCategoriasPage() {
           <Button
             type="button"
             onClick={() => loadCategories(true)}
-            className="mt-4 bg-[#E3A008] hover:bg-[#B5860A] text-[#1F1B16]"
+            className="mt-4 bg-[#E3A008] hover:bg-[#B5860A] text-[#1F1B16] lg:h-11 lg:rounded-[14px] lg:bg-gradient-to-br lg:from-[#F5B31B] lg:to-[#E0850C] lg:font-bold"
           >
             <RefreshCw className="size-4 mr-1.5" />
             Tentar novamente
           </Button>
         </div>
       ) : categories.length === 0 ? (
-        <div className="rounded-xl lg:rounded-2xl border border-dashed border-[#DFD7CC] bg-white p-5 lg:p-10 text-center lg:shadow-xs">
+        <div className="rounded-[22px] border border-dashed border-[#DFD7CC] lg:border-[1.5px] lg:border-[#1F1B16]/12 bg-white max-lg:bg-white/64 p-5 lg:p-10 text-center lg:bg-white/40">
           <div className="mx-auto mb-2 lg:mb-3 flex size-10 lg:size-14 items-center justify-center rounded-xl lg:rounded-2xl bg-[#FEF8EC] border border-[#E3A008]/35 text-[#E3A008]">
             <Layers className="size-5 lg:size-7" />
           </div>
@@ -1308,7 +1356,7 @@ export default function AdminCategoriasPage() {
             type="button"
             onClick={openCreateModal}
             disabled={writesDisabled}
-            className="mt-3 lg:mt-5 bg-[#E3A008] hover:bg-[#B5860A] text-[#1F1B16] font-semibold"
+            className="mt-3 lg:mt-5 bg-[#E3A008] hover:bg-[#B5860A] text-[#1F1B16] font-semibold lg:h-11 lg:rounded-[14px] lg:bg-gradient-to-br lg:from-[#F5B31B] lg:to-[#E0850C] lg:font-bold"
           >
             <Plus className="size-4 mr-1.5" />
             Nova Categoria
@@ -1323,16 +1371,16 @@ export default function AdminCategoriasPage() {
               onValueChange={(v) => setActiveTab(v as TabKey)}
               className="gap-3 lg:gap-4"
             >
-              <TabsList className="h-auto w-full flex-wrap justify-start gap-1 rounded-xl border border-[#ECE7E0] bg-[#F7F5F0] p-1">
+              <TabsList className="h-auto w-full flex-wrap justify-start gap-1 rounded-xl border border-[#ECE7E0] bg-[#F7F5F0] p-1 max-lg:gap-1.5 max-lg:border-0 max-lg:bg-transparent max-lg:p-0 lg:gap-1.5 lg:border-0 lg:bg-transparent">
                 <TabsTrigger
                   value="todas"
-                  className="rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold data-[state=active]:bg-white data-[state=active]:text-[#1F1A17] data-[state=active]:shadow-xs"
+                  className="rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold data-[state=active]:bg-white data-[state=active]:text-[#1F1A17] data-[state=active]:shadow-xs max-lg:min-h-9 max-lg:flex-none max-lg:rounded-full max-lg:bg-white/80 max-lg:px-3.5 max-lg:text-[12px] max-lg:font-bold max-lg:data-[state=active]:bg-[#1F1B16] max-lg:data-[state=active]:text-white lg:min-h-9 lg:flex-none lg:rounded-full lg:bg-white/80 lg:px-3.5 lg:text-[12px] lg:font-bold lg:data-[state=active]:bg-[#1F1B16] lg:data-[state=active]:text-white"
                 >
                   Todas ({categories.length})
                 </TabsTrigger>
                 <TabsTrigger
                   value="home_bar"
-                  className="rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold data-[state=active]:bg-white data-[state=active]:text-[#1F1A17] data-[state=active]:shadow-xs"
+                  className="rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold data-[state=active]:bg-white data-[state=active]:text-[#1F1A17] data-[state=active]:shadow-xs max-lg:min-h-9 max-lg:flex-none max-lg:rounded-full max-lg:bg-white/80 max-lg:px-3.5 max-lg:text-[12px] max-lg:font-bold max-lg:data-[state=active]:bg-[#1F1B16] max-lg:data-[state=active]:text-white lg:min-h-9 lg:flex-none lg:rounded-full lg:bg-white/80 lg:px-3.5 lg:text-[12px] lg:font-bold lg:data-[state=active]:bg-[#1F1B16] lg:data-[state=active]:text-white"
                 >
                   Barra 3D da Home
                   {dirtyTabs.home_bar && (
@@ -1341,7 +1389,7 @@ export default function AdminCategoriasPage() {
                 </TabsTrigger>
                 <TabsTrigger
                   value="home_featured"
-                  className="rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold data-[state=active]:bg-white data-[state=active]:text-[#1F1A17] data-[state=active]:shadow-xs"
+                  className="rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold data-[state=active]:bg-white data-[state=active]:text-[#1F1A17] data-[state=active]:shadow-xs max-lg:min-h-9 max-lg:flex-none max-lg:rounded-full max-lg:bg-white/80 max-lg:px-3.5 max-lg:text-[12px] max-lg:font-bold max-lg:data-[state=active]:bg-[#1F1B16] max-lg:data-[state=active]:text-white lg:min-h-9 lg:flex-none lg:rounded-full lg:bg-white/80 lg:px-3.5 lg:text-[12px] lg:font-bold lg:data-[state=active]:bg-[#1F1B16] lg:data-[state=active]:text-white"
                 >
                   Destaques Home
                   {dirtyTabs.home_featured && (
@@ -1350,7 +1398,7 @@ export default function AdminCategoriasPage() {
                 </TabsTrigger>
                 <TabsTrigger
                   value="menu"
-                  className="rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold data-[state=active]:bg-white data-[state=active]:text-[#1F1A17] data-[state=active]:shadow-xs"
+                  className="rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold data-[state=active]:bg-white data-[state=active]:text-[#1F1A17] data-[state=active]:shadow-xs max-lg:min-h-9 max-lg:flex-none max-lg:rounded-full max-lg:bg-white/80 max-lg:px-3.5 max-lg:text-[12px] max-lg:font-bold max-lg:data-[state=active]:bg-[#1F1B16] max-lg:data-[state=active]:text-white lg:min-h-9 lg:flex-none lg:rounded-full lg:bg-white/80 lg:px-3.5 lg:text-[12px] lg:font-bold lg:data-[state=active]:bg-[#1F1B16] lg:data-[state=active]:text-white"
                 >
                   Cardápio
                   {dirtyTabs.menu && (
@@ -1362,7 +1410,7 @@ export default function AdminCategoriasPage() {
               {/* TAB 1: TODAS */}
               <TabsContent value="todas" className="space-y-3 mt-0">
                 {filteredAllCategories.length === 0 ? (
-                  <div className="rounded-xl lg:rounded-2xl border border-dashed border-[#DFD7CC] bg-white p-5 lg:p-8 text-center">
+                  <div className="rounded-[22px] border border-dashed border-[#DFD7CC] lg:border-[1.5px] lg:border-[#1F1B16]/12 bg-white max-lg:bg-white/64 p-5 lg:p-8 text-center lg:bg-white/40">
                     <p className="text-sm font-semibold text-[#1F1A17]">
                       Nenhuma categoria encontrada para o filtro atual
                     </p>
@@ -1404,10 +1452,10 @@ export default function AdminCategoriasPage() {
                       <article
                         key={cat.id}
                         className={cn(
-                          "rounded-xl lg:rounded-2xl border bg-white p-3 sm:p-4 lg:shadow-xs transition-all",
+                          "rounded-xl border bg-white p-3 sm:p-4 transition-all max-lg:rounded-[22px] max-lg:border-[1.5px] max-lg:bg-white/64 max-lg:p-4 max-lg:shadow-[0_10px_28px_rgba(122,90,32,0.08)] lg:rounded-[22px] lg:border-[1.5px] lg:bg-white/64 lg:shadow-[0_10px_28px_rgba(122,90,32,0.08)]",
                           !cat.is_active
                             ? "border-[#ECE7E0]/80 bg-[#FAF9F7] opacity-80"
-                            : "border-[#ECE7E0] hover:border-[#E3A008]/50"
+                            : "border-[#ECE7E0] hover:border-[#E3A008]/50 max-lg:border-white/95 lg:hover:bg-white/80 lg:border-white/95"
                         )}
                       >
                         <div className="flex flex-col sm:flex-row sm:items-center gap-3">
@@ -1623,7 +1671,7 @@ export default function AdminCategoriasPage() {
                                 onClick={() => openEditModal(cat)}
                                 aria-label={`Editar ${cat.name}`}
                                 title="Editar"
-                                className="size-10 lg:size-8 border-[#ECE7E0] text-[#5C5248] hover:border-[#E3A008] hover:text-[#1F1A17]"
+                                className="size-10 lg:size-9 lg:rounded-[12px] lg:bg-white/85 border-[#ECE7E0] text-[#5C5248] hover:border-[#E3A008] hover:text-[#1F1A17]"
                               >
                                 <Pencil className="size-3.5" />
                               </Button>
@@ -1636,7 +1684,7 @@ export default function AdminCategoriasPage() {
                                 onClick={() => handleDuplicate(cat)}
                                 aria-label={`Duplicar ${cat.name}`}
                                 title="Duplicar"
-                                className="size-10 lg:size-8 border-[#ECE7E0] text-[#5C5248] hover:border-[#E3A008] hover:text-[#1F1A17]"
+                                className="size-10 lg:size-9 lg:rounded-[12px] lg:bg-white/85 border-[#ECE7E0] text-[#5C5248] hover:border-[#E3A008] hover:text-[#1F1A17]"
                               >
                                 {isDuplicating ? (
                                   <Loader2 className="size-3.5 animate-spin" />
@@ -1653,7 +1701,7 @@ export default function AdminCategoriasPage() {
                                 onClick={() => handleRequestDelete(cat)}
                                 aria-label={`Excluir ${cat.name}`}
                                 title="Excluir"
-                                className="size-10 lg:size-8 border-[#ECE7E0] text-[#C1440E] hover:border-[#C1440E]/50 hover:bg-[#FFF4EE]"
+                                className="size-10 lg:size-9 lg:rounded-[12px] lg:bg-white/85 border-[#ECE7E0] text-[#C1440E] hover:border-[#C1440E]/50 hover:bg-[#FFF4EE]"
                               >
                                 <Trash2 className="size-3.5" />
                               </Button>
@@ -1682,7 +1730,7 @@ export default function AdminCategoriasPage() {
                   onDiscard={() => handleDiscardTabChanges("home_bar")}
                 />
 
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#ECE7E0] bg-[#FAF8F5] px-3 py-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#ECE7E0] bg-[#FAF8F5] px-3 py-2 max-lg:rounded-[18px] max-lg:bg-white/75 max-lg:py-3 lg:rounded-[18px] lg:bg-white/75">
                   <span className="text-xs font-semibold text-[#5C5248]">
                     Configurando ícones da Home para:
                   </span>
@@ -1749,11 +1797,11 @@ export default function AdminCategoriasPage() {
                       }
                       onDragEnd={handleDragEnd}
                       className={cn(
-                        "flex flex-wrap sm:flex-nowrap items-center gap-2.5 lg:gap-3 rounded-xl lg:rounded-2xl border bg-white p-2.5 lg:p-3 transition-all",
+                        "flex flex-wrap sm:flex-nowrap items-center gap-2.5 lg:gap-3 rounded-xl border bg-white p-2.5 lg:p-3 transition-all max-lg:rounded-[22px] max-lg:border-[1.5px] max-lg:bg-white/64 max-lg:p-3.5 max-lg:shadow-[0_10px_28px_rgba(122,90,32,0.08)] lg:rounded-[22px] lg:border-[1.5px] lg:bg-white/64 lg:shadow-[0_10px_28px_rgba(122,90,32,0.08)]",
                         draggedId === cat.id && "opacity-50 scale-[0.99]",
                         dragOverId === cat.id && draggedId !== cat.id
                           ? "border-[#E3A008] ring-2 ring-[#E3A008]/25 bg-[#FEF8EC]/50"
-                          : "border-[#ECE7E0]",
+                          : "border-[#ECE7E0] max-lg:border-white/95 lg:border-white/95",
                         (!cat.is_active || !isOnActiveProfile) &&
                           "bg-[#FAF9F7] opacity-80"
                       )}
@@ -1890,7 +1938,7 @@ export default function AdminCategoriasPage() {
                 />
 
                 {homeFeaturedList.length === 0 ? (
-                  <div className="rounded-xl lg:rounded-2xl border border-dashed border-[#DFD7CC] bg-white p-5 lg:p-8 text-center text-sm text-[#6E6258]">
+                  <div className="rounded-[22px] border border-dashed border-[#DFD7CC] lg:border-[1.5px] lg:border-[#1F1B16]/12 bg-white max-lg:bg-white/64 p-5 lg:p-8 text-center text-sm text-[#6E6258] lg:bg-white/40">
                     Nenhuma categoria de produto cadastrada para destacar na
                     Home.
                   </div>
@@ -1912,11 +1960,11 @@ export default function AdminCategoriasPage() {
                         }
                         onDragEnd={handleDragEnd}
                         className={cn(
-                          "flex flex-wrap sm:flex-nowrap items-center gap-2.5 lg:gap-3 rounded-xl lg:rounded-2xl border bg-white p-2.5 lg:p-3 transition-all",
+                          "flex flex-wrap sm:flex-nowrap items-center gap-2.5 lg:gap-3 rounded-xl border bg-white p-2.5 lg:p-3 transition-all max-lg:rounded-[22px] max-lg:border-[1.5px] max-lg:bg-white/64 max-lg:p-3.5 max-lg:shadow-[0_10px_28px_rgba(122,90,32,0.08)] lg:rounded-[22px] lg:border-[1.5px] lg:bg-white/64 lg:shadow-[0_10px_28px_rgba(122,90,32,0.08)]",
                           draggedId === cat.id && "opacity-50 scale-[0.99]",
                           dragOverId === cat.id && draggedId !== cat.id
                             ? "border-[#E3A008] ring-2 ring-[#E3A008]/25 bg-[#FEF8EC]/50"
-                            : "border-[#ECE7E0]",
+                            : "border-[#ECE7E0] max-lg:border-white/95 lg:border-white/95",
                           (!cat.is_active || !cat.show_on_home_featured) &&
                             "bg-[#FAF9F7] opacity-80"
                         )}
@@ -2095,7 +2143,7 @@ export default function AdminCategoriasPage() {
                 />
 
                 {menuList.length === 0 ? (
-                  <div className="rounded-xl lg:rounded-2xl border border-dashed border-[#DFD7CC] bg-white p-5 lg:p-8 text-center text-sm text-[#6E6258]">
+                  <div className="rounded-[22px] border border-dashed border-[#DFD7CC] lg:border-[1.5px] lg:border-[#1F1B16]/12 bg-white max-lg:bg-white/64 p-5 lg:p-8 text-center text-sm text-[#6E6258] lg:bg-white/40">
                     Nenhuma categoria de produto cadastrada para o Cardápio.
                   </div>
                 ) : (
@@ -2109,11 +2157,11 @@ export default function AdminCategoriasPage() {
                         onDrop={(e) => handleDrop(e, "menu", menuList, cat.id)}
                         onDragEnd={handleDragEnd}
                         className={cn(
-                          "flex flex-wrap sm:flex-nowrap items-center gap-2.5 lg:gap-3 rounded-xl lg:rounded-2xl border bg-white p-2.5 lg:p-3 transition-all",
+                          "flex flex-wrap sm:flex-nowrap items-center gap-2.5 lg:gap-3 rounded-xl border bg-white p-2.5 lg:p-3 transition-all max-lg:rounded-[22px] max-lg:border-[1.5px] max-lg:bg-white/64 max-lg:p-3.5 max-lg:shadow-[0_10px_28px_rgba(122,90,32,0.08)] lg:rounded-[22px] lg:border-[1.5px] lg:bg-white/64 lg:shadow-[0_10px_28px_rgba(122,90,32,0.08)]",
                           draggedId === cat.id && "opacity-50 scale-[0.99]",
                           dragOverId === cat.id && draggedId !== cat.id
                             ? "border-[#E3A008] ring-2 ring-[#E3A008]/25 bg-[#FEF8EC]/50"
-                            : "border-[#ECE7E0]",
+                            : "border-[#ECE7E0] max-lg:border-white/95 lg:border-white/95",
                           (!cat.is_active || !cat.show_on_menu) &&
                             "bg-[#FAF9F7] opacity-80"
                         )}
@@ -2242,25 +2290,7 @@ export default function AdminCategoriasPage() {
 
           {/* Right Column: Sticky Live Preview (Desktop >= xl) */}
           <aside className="hidden xl:block xl:sticky xl:top-6">
-            <CategoryLivePreview
-              categories={categories}
-              activeTab={activeTab}
-              hasUnsavedChanges={hasAnyUnsavedChanges}
-              savingChanges={isSavingOrder}
-              writesDisabled={writesDisabled || isTogglingAnyHomeBar}
-              layoutWritesDisabled={writesDisabled || layoutMigrationPending}
-              layoutMigrationPending={layoutMigrationPending}
-              homeGridLayout={homeGridLayout}
-              onChangeHomeGridLayout={setHomeGridLayout}
-              onEditCategory={handlePreviewEditCategory}
-              onReorderHomeBar={handlePreviewReorderHomeBar}
-              onReorderHomeFeatured={handlePreviewReorderHomeFeatured}
-              onReorderMenu={handlePreviewReorderMenu}
-              onSaveChanges={handleSaveAllDirtyOrders}
-              onDiscardChanges={handleDiscardAllOrderChanges}
-              viewport={previewViewport}
-              onViewportChange={setPreviewViewport}
-            />
+            {livePreview}
           </aside>
         </div>
       )}
@@ -2287,50 +2317,78 @@ export default function AdminCategoriasPage() {
       />
 
       {/* Quick Delete Confirmation Dialog (when total_products === 0) */}
-      <AlertDialog
-        open={Boolean(confirmDeleteCategory)}
+      <AdminSheet
+        open={!isDesktop && Boolean(confirmDeleteCategory)}
         onOpenChange={(open) => {
           if (!open && !deletingSimple) setConfirmDeleteCategory(null)
         }}
-      >
-        <AlertDialogContent className="border-[#ECE7E0] bg-white">
-          <AlertDialogHeader>
-            <AlertDialogTitle className="text-[#1F1A17]">
-              Excluir categoria &ldquo;{confirmDeleteCategory?.name}&rdquo;?
-            </AlertDialogTitle>
-            <AlertDialogDescription className="text-[#6E6258]">
-              Esta categoria não possui produtos vinculados e será removida
-              permanentemente da vitrine e do banco de dados. Esta ação não pode
-              ser desfeita.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel
-              disabled={deletingSimple}
-              className="border-[#ECE7E0]"
-            >
+        title={`Excluir categoria “${confirmDeleteCategory?.name ?? ""}”?`}
+        subtitle="Esta ação não pode ser desfeita."
+        preventOutsideClose={deletingSimple}
+        footer={
+          <>
+            <AdminSheetButton variant="ghost" disabled={deletingSimple} onClick={() => setConfirmDeleteCategory(null)}>
               Cancelar
-            </AlertDialogCancel>
-            <AlertDialogAction
-              disabled={deletingSimple}
-              onClick={(e) => {
-                e.preventDefault()
-                handleConfirmSimpleDelete()
-              }}
-              className="bg-[#C1440E] hover:bg-[#9E3509] text-white"
-            >
+            </AdminSheetButton>
+            <AdminSheetButton variant="danger" disabled={deletingSimple} onClick={handleConfirmSimpleDelete}>
+              {deletingSimple ? "Excluindo..." : "Excluir categoria"}
+            </AdminSheetButton>
+          </>
+        }
+      >
+        <p className="text-[13px] font-semibold text-[#6B6157]">
+          Esta categoria não possui produtos vinculados e será removida permanentemente da vitrine e do banco de dados.
+        </p>
+      </AdminSheet>
+
+      {/* Prévia ao Vivo no mobile */}
+      <AdminSheet
+        open={!isDesktop && previewSheetOpen}
+        onOpenChange={setPreviewSheetOpen}
+        title="Prévia ao Vivo"
+        subtitle="Veja como a Home e o Cardápio ficam com suas alterações."
+      >
+        <div className="min-w-0 shrink-0">{livePreview}</div>
+      </AdminSheet>
+
+      <DesktopModal
+        open={isDesktop && Boolean(confirmDeleteCategory)}
+        onOpenChange={(open) => {
+          if (!open && !deletingSimple) setConfirmDeleteCategory(null)
+        }}
+        width={560}
+        preventOutsideClose={deletingSimple}
+        title={<>Excluir categoria &ldquo;{confirmDeleteCategory?.name}&rdquo;?</>}
+        subtitle="Esta ação não pode ser desfeita."
+        footer={
+          <>
+            <DesktopModalButton variant="ghost" disabled={deletingSimple} onClick={() => setConfirmDeleteCategory(null)}>
+              Cancelar
+            </DesktopModalButton>
+            <DesktopModalButton variant="danger" disabled={deletingSimple} onClick={() => handleConfirmSimpleDelete()}>
               {deletingSimple ? (
                 <>
-                  <Loader2 className="size-4 mr-1.5 animate-spin" />
+                  <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden />
                   Excluindo...
                 </>
               ) : (
-                "Excluir categoria"
+                <>
+                  <Trash2 className="size-4" aria-hidden />
+                  Excluir categoria
+                </>
               )}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+            </DesktopModalButton>
+          </>
+        }
+      >
+        <div className="flex items-start gap-3 rounded-[18px] border border-[#ECE7E0] bg-white/75 p-4">
+          <AlertTriangle aria-hidden className="mt-0.5 size-5 shrink-0 text-[#C1440E]" />
+          <p className="text-[13px] font-medium text-[#1F1B16]">
+            Esta categoria não possui produtos vinculados e será removida
+            permanentemente da vitrine e do banco de dados.
+          </p>
+        </div>
+      </DesktopModal>
     </div>
   )
 }
@@ -2360,7 +2418,7 @@ function OrderTabToolbar({
         "flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 lg:gap-3 rounded-xl lg:rounded-2xl border p-3 lg:p-3.5 transition-colors",
         dirty
           ? "border-[#E3A008] bg-[#FEF8EC]"
-          : "border-[#ECE7E0] bg-white"
+          : "border-[#ECE7E0] bg-white max-lg:rounded-[22px] max-lg:border-[1.5px] max-lg:border-white/95 max-lg:bg-white/64 max-lg:shadow-[0_10px_28px_rgba(122,90,32,0.08)] lg:rounded-[22px] lg:border-[1.5px] lg:border-white/95 lg:bg-white/64 lg:shadow-[0_10px_28px_rgba(122,90,32,0.08)]"
       )}
     >
       <div className="space-y-0.5">
@@ -2442,7 +2500,7 @@ function ReorderArrowControls({
         disabled={disabled || index === 0}
         onClick={onMoveUp}
         aria-label={`Mover ${itemName} para cima`}
-        className="size-9 lg:size-7 border-[#ECE7E0] text-[#5C5248] hover:border-[#E3A008] hover:text-[#1F1A17]"
+        className="size-9 lg:size-8 lg:rounded-[10px] lg:bg-white/85 border-[#ECE7E0] text-[#5C5248] hover:border-[#E3A008] hover:text-[#1F1A17]"
       >
         <ArrowUp className="size-3.5" />
       </Button>
@@ -2453,7 +2511,7 @@ function ReorderArrowControls({
         disabled={disabled || index >= total - 1}
         onClick={onMoveDown}
         aria-label={`Mover ${itemName} para baixo`}
-        className="size-9 lg:size-7 border-[#ECE7E0] text-[#5C5248] hover:border-[#E3A008] hover:text-[#1F1A17]"
+        className="size-9 lg:size-8 lg:rounded-[10px] lg:bg-white/85 border-[#ECE7E0] text-[#5C5248] hover:border-[#E3A008] hover:text-[#1F1A17]"
       >
         <ArrowDown className="size-3.5" />
       </Button>

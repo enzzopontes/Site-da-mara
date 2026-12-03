@@ -44,15 +44,7 @@ import {
   type HomeGridProfileValues,
 } from "@/lib/home-grid-layout"
 import { CategoryIcon } from "@/components/category-icon"
-import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
+import { DesktopModal, DesktopModalButton } from "@/components/admin/admin-desktop-kit"
 import { Button } from "@/components/ui/button"
 import {
   Collapsible,
@@ -62,6 +54,8 @@ import {
 import { Slider } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
 import { cn } from "@/lib/utils"
+import { useAdminIsDesktop } from "@/components/admin/admin-kit"
+import { AdminSheet } from "@/components/admin/admin-sheet"
 
 export interface CategoryLivePreviewProps {
   categories: CategoryWithCounts[]
@@ -225,6 +219,7 @@ export function CategoryLivePreview({
   const [simulateStoreAutoHide, setSimulateStoreAutoHide] = useState(false)
   const [layoutEditorOpen, setLayoutEditorOpen] = useState(false)
   const [fineTuningOpen, setFineTuningOpen] = useState(false)
+  const isLgScreen = useAdminIsDesktop()
   const [resetDialogOpen, setResetDialogOpen] = useState(false)
   const [simCount, setSimCount] = useState<PreviewSimCount>("real")
   const [scaleOverride, setScaleOverride] = useState<
@@ -717,15 +712,49 @@ export function CategoryLivePreview({
     )
   }
 
+  const resetActions = (
+    <>
+      <Button
+        type="button"
+        variant="outline"
+        disabled={isLayoutDisabled || isActiveViewportDefault}
+        onClick={() => {
+          resetProfileLayout(viewport)
+          setResetDialogOpen(false)
+        }}
+        className="w-full h-auto min-h-9 py-2 whitespace-normal text-center border-[#ECE7E0] bg-[#FAF8F5] font-semibold text-[#1F1A17] hover:border-[#E3A008] hover:bg-[#FEF8EC]"
+      >
+        <RotateCcw className="size-3.5 mr-1.5 text-[#E3A008]" />
+        Resetar apenas {activeProfileLabel}
+        {isActiveViewportDefault ? " (já está no padrão)" : ""}
+      </Button>
+      <Button
+        type="button"
+        disabled={isLayoutDisabled || areAllProfilesDefault}
+        onClick={() => {
+          resetAllProfilesLayout()
+          setResetDialogOpen(false)
+        }}
+        className="w-full h-auto min-h-9 py-2 whitespace-normal text-center bg-[#C1440E] font-semibold text-white hover:bg-[#a6390b]"
+      >
+        <RotateCcw className="size-3.5 mr-1.5" />
+        Resetar todos os 3 perfis
+        <span className="ml-1 text-[11px] font-normal opacity-90">
+          (Site Mobile, Site Desktop e App)
+        </span>
+      </Button>
+    </>
+  )
+
   return (
-    <div className="flex flex-col rounded-2xl border border-[#ECE7E0] bg-[#F7F5F0] shadow-sm overflow-hidden">
+    <div className="flex flex-col rounded-2xl border border-[#ECE7E0] bg-[#F7F5F0] shadow-sm overflow-hidden lg:rounded-[22px] lg:border-[1.5px] lg:border-white/95 lg:bg-white/64 lg:shadow-[0_10px_28px_rgba(122,90,32,0.08)]">
       {/* Preview Header */}
-      <div className="border-b border-[#ECE7E0] bg-[#FEF8EC] px-4 py-3">
+      <div className="border-b border-[#ECE7E0] bg-[#FEF8EC] px-4 py-3 lg:bg-[#E3A008]/10 lg:px-5 lg:py-4">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
-              <span className="inline-block size-2 rounded-full bg-[#E3A008] animate-pulse" />
-              <h3 className="text-sm font-bold tracking-tight text-[#1F1A17] truncate">
+              <span className="inline-block size-2 rounded-full bg-[#E3A008] animate-pulse motion-reduce:animate-none" />
+              <h3 className="text-sm font-bold tracking-tight text-[#1F1A17] truncate lg:text-[17px] lg:font-extrabold lg:text-[#1F1B16]">
                 Prévia ao Vivo da Loja
               </h3>
             </div>
@@ -747,7 +776,7 @@ export function CategoryLivePreview({
                 ? "Todos os 3 perfis já estão no padrão"
                 : "Resetar layout da Grade 3D para os padrões"
             }
-            className="h-7 shrink-0 px-2 text-[11px] font-semibold border-[#ECE7E0] bg-[#FAF8F5] text-[#C1440E] hover:border-[#E3A008] hover:bg-[#FEF3C7]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E3A008] disabled:opacity-45"
+            className="h-7 shrink-0 px-2 text-[11px] font-semibold border-[#ECE7E0] bg-[#FAF8F5] text-[#C1440E] lg:h-9 lg:rounded-[12px] lg:bg-white/85 lg:px-3 lg:text-[12px] lg:font-bold hover:border-[#E3A008] hover:bg-[#FEF3C7]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E3A008] disabled:opacity-45"
           >
             <RotateCcw className="size-3 mr-1" />
             Resetar padrão
@@ -757,7 +786,7 @@ export function CategoryLivePreview({
         <div
           role="group"
           aria-label="Alternar perfil de visualização"
-          className="mt-2.5 grid grid-cols-3 items-center rounded-lg border border-[#ECE7E0] bg-white p-0.5 gap-0.5"
+          className="mt-2.5 grid grid-cols-3 items-center rounded-lg border border-[#ECE7E0] bg-white p-0.5 gap-0.5 lg:rounded-[14px] lg:border-transparent lg:bg-[#1F1B16]/[0.06] lg:p-1"
         >
           <button
             type="button"
@@ -908,7 +937,7 @@ export function CategoryLivePreview({
             <CollapsibleTrigger asChild>
               <button
                 type="button"
-                className="flex w-full items-center justify-between gap-2 rounded-lg border border-[#ECE7E0] bg-[#FAF8F5] px-2.5 py-1.5 text-left transition-colors hover:border-[#E3A008]/60 hover:bg-[#FEF8EC]/50"
+                className="flex w-full items-center justify-between gap-2 rounded-lg border border-[#ECE7E0] bg-[#FAF8F5] px-2.5 py-1.5 lg:rounded-[14px] lg:bg-white/75 lg:py-2 text-left transition-colors hover:border-[#E3A008]/60 hover:bg-[#FEF8EC]/50"
               >
                 <span className="flex items-center gap-1.5 min-w-0">
                   <SlidersHorizontal className="size-3.5 shrink-0 text-[#E3A008]" />
@@ -937,7 +966,7 @@ export function CategoryLivePreview({
               </button>
             </CollapsibleTrigger>
 
-            <CollapsibleContent className="mt-2.5 rounded-lg border border-[#ECE7E0] bg-[#FAF8F5] p-2.5 space-y-3">
+            <CollapsibleContent className="mt-2.5 rounded-lg border border-[#ECE7E0] bg-[#FAF8F5] p-2.5 space-y-3 lg:rounded-[18px] lg:bg-white/75 lg:p-3.5">
               {(layoutMigrationPending || writesDisabled) && (
                 <div
                   role="status"
@@ -1276,7 +1305,7 @@ export function CategoryLivePreview({
               </div>
 
               {/* Superfície fiel a C:\dev\Batatop-app\app\index.js (bg #FFFFFF, px responsivo no frame) */}
-              <div className="bg-white px-3.5 sm:px-5 py-4">
+              <div className="bg-white px-3.5 sm:px-5 py-4 lg:bg-white/70">
                 <div
                   className="grid"
                   style={{
@@ -2033,7 +2062,7 @@ export function CategoryLivePreview({
 
       {/* Sticky Save / Discard Footer Bar */}
       {hasUnsavedChanges && (
-        <div className="sticky bottom-0 z-10 border-t border-[#E3A008]/40 bg-[#FEF8EC] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div className="sticky bottom-0 z-10 border-t border-[#E3A008]/40 bg-[#FEF8EC] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 lg:bg-[#FFF6E0]/95 lg:px-5 lg:py-3">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C1440E]/12 px-2.5 py-1 text-[11px] font-bold text-[#C1440E]">
             <span className="size-1.5 rounded-full bg-[#C1440E]" />
             Alterações não salvas
@@ -2048,7 +2077,7 @@ export function CategoryLivePreview({
                 onDiscardChanges?.()
               }}
               disabled={savingChanges || writesDisabled}
-              className="h-7 px-2.5 text-xs border-[#ECE7E0] bg-white text-[#5C5248] hover:bg-[#F7F5F0]"
+              className="h-7 px-2.5 text-xs border-[#ECE7E0] bg-white text-[#5C5248] hover:bg-[#F7F5F0] lg:h-9 lg:rounded-[12px] lg:bg-white/85 lg:px-4 lg:font-bold"
             >
               Descartar
             </Button>
@@ -2057,7 +2086,7 @@ export function CategoryLivePreview({
               size="sm"
               onClick={onSaveChanges}
               disabled={savingChanges || writesDisabled}
-              className="h-7 px-2.5 text-xs bg-[#E3A008] hover:bg-[#c88c06] text-[#1F1B16] font-bold"
+              className="h-7 px-2.5 text-xs bg-[#E3A008] hover:bg-[#c88c06] text-[#1F1B16] font-bold lg:h-9 lg:rounded-[12px] lg:bg-gradient-to-br lg:from-[#F5B31B] lg:to-[#E0850C] lg:px-4"
             >
               {savingChanges ? (
                 <>
@@ -2072,55 +2101,43 @@ export function CategoryLivePreview({
         </div>
       )}
 
-      <AlertDialog open={resetDialogOpen} onOpenChange={setResetDialogOpen}>
-        <AlertDialogContent className="border-[#ECE7E0] bg-white">
-          <AlertDialogHeader>
-            <AlertDialogTitle className="text-[#1F1A17]">
-              Resetar configurações padrões da Grade 3D
-            </AlertDialogTitle>
-            <AlertDialogDescription className="text-[#6E6258]">
-              Os valores padrões serão aplicados em modo rascunho na prévia ao
-              vivo para você revisar antes de clicar em{" "}
-              <strong>Salvar</strong> ou <strong>Descartar</strong> na barra
-              de alterações não salvas.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter className="flex-col gap-2 sm:flex-col">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={isLayoutDisabled || isActiveViewportDefault}
-              onClick={() => {
-                resetProfileLayout(viewport)
-                setResetDialogOpen(false)
-              }}
-              className="w-full h-auto min-h-9 py-2 whitespace-normal text-center border-[#ECE7E0] bg-[#FAF8F5] font-semibold text-[#1F1A17] hover:border-[#E3A008] hover:bg-[#FEF8EC]"
-            >
-              <RotateCcw className="size-3.5 mr-1.5 text-[#E3A008]" />
-              Resetar apenas {activeProfileLabel}
-              {isActiveViewportDefault ? " (já está no padrão)" : ""}
-            </Button>
-            <Button
-              type="button"
-              disabled={isLayoutDisabled || areAllProfilesDefault}
-              onClick={() => {
-                resetAllProfilesLayout()
-                setResetDialogOpen(false)
-              }}
-              className="w-full h-auto min-h-9 py-2 whitespace-normal text-center bg-[#C1440E] font-semibold text-white hover:bg-[#a6390b]"
-            >
-              <RotateCcw className="size-3.5 mr-1.5" />
-              Resetar todos os 3 perfis
-              <span className="ml-1 text-[11px] font-normal opacity-90">
-                (Site Mobile, Site Desktop e App)
-              </span>
-            </Button>
-            <AlertDialogCancel className="w-full mt-0 border-[#ECE7E0] text-[#5C5248] hover:bg-[#F7F5F0]">
-              Cancelar
-            </AlertDialogCancel>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <AdminSheet
+        open={!isLgScreen && resetDialogOpen}
+        onOpenChange={setResetDialogOpen}
+        title="Resetar a Grade 3D"
+        subtitle="Os padrões entram como rascunho. Revise e depois salve ou descarte."
+      >
+        {resetActions}
+        <button
+          type="button"
+          onClick={() => setResetDialogOpen(false)}
+          className="min-h-12 shrink-0 rounded-[15px] border border-[#ECE7E0] bg-white text-[13px] font-extrabold"
+        >
+          Cancelar
+        </button>
+      </AdminSheet>
+
+      <DesktopModal
+        open={isLgScreen && resetDialogOpen}
+        onOpenChange={setResetDialogOpen}
+        width={560}
+        title="Resetar configurações padrões da Grade 3D"
+        subtitle={
+          <>
+            Os valores padrões serão aplicados em modo rascunho na prévia ao
+            vivo para você revisar antes de clicar em{" "}
+            <strong>Salvar</strong> ou <strong>Descartar</strong> na barra
+            de alterações não salvas.
+          </>
+        }
+        footer={
+          <DesktopModalButton variant="ghost" onClick={() => setResetDialogOpen(false)}>
+            Cancelar
+          </DesktopModalButton>
+        }
+      >
+        <div className="flex flex-col gap-2">{resetActions}</div>
+      </DesktopModal>
     </div>
   )
 }

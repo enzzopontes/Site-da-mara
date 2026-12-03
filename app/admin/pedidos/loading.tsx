@@ -1,5 +1,5 @@
-import { AdminTableSkeleton } from "@/components/skeletons/admin-skeleton"
+import { AdminScreenSkeleton } from "@/components/admin/admin-screen-skeleton"
 
 export default function Loading() {
-  return <AdminTableSkeleton rows={8} />
+  return <AdminScreenSkeleton rows={8} />
 }

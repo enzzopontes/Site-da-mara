@@ -51,16 +51,9 @@ import {
   uploadCategoryIconAction,
   type CategoryFormInput,
 } from "@/app/admin/categorias/actions"
+import { AdminSheet, AdminSheetButton } from "@/components/admin/admin-sheet"
 import { CategoryIconBankPicker } from "@/components/admin/categories/category-icon-bank-picker"
-import { Button } from "@/components/ui/button"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
+import { DesktopModalButton, DesktopModalContent } from "@/components/admin/admin-desktop-kit"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import {
@@ -648,8 +641,8 @@ export function CategoryFormModal({
 
   function renderIconBankSection(showAccentControls: boolean) {
     return (
-      <div className="rounded-2xl border border-[#ECE7E0] bg-[#F7F5F0]/55 p-4 space-y-4">
-        <div className="text-sm font-semibold text-[#1F1B16]">Ícone 3D da Categoria</div>
+      <div className="rounded-[22px] border-[1.5px] border-white/95 bg-white/64 shadow-[0_10px_28px_rgba(122,90,32,0.08)] p-4 space-y-4">
+        <div className="text-[15px] font-extrabold text-[#1F1B16]">Ícone 3D da Categoria</div>
 
         <CategoryIconBankPicker
           value={iconUrl}
@@ -763,7 +756,7 @@ export function CategoryFormModal({
               }}
               maxLength={7}
               placeholder="#E3A008"
-              className="h-7 w-24 font-mono text-xs bg-white border-[#ECE7E0]"
+              className="h-8 w-24 rounded-[10px] font-mono text-xs bg-white/85 border-[#ECE7E0]"
             />
           </div>
         </div>
@@ -774,783 +767,818 @@ export function CategoryFormModal({
     )
   }
 
+  const formFields = (
+    <div className="space-y-4 lg:space-y-5">
+      {isOffline && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex items-center gap-2 rounded-[18px] border border-[#E3A008]/30 bg-[#E3A008]/10 px-3.5 py-3 text-[12px] font-semibold text-[#1F1B16]"
+        >
+          <WifiOff className="w-4 h-4 shrink-0 text-[#A16207]" aria-hidden="true" />
+          <span>
+            Sem conexão com a internet. Reconecte para enviar imagens ou salvar alterações.
+          </span>
+        </div>
+      )}
+
+      {errors.form && (
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 rounded-[18px] border border-[#C1440E]/20 bg-[#C1440E]/[0.08] px-3.5 py-3 text-[13px] font-semibold text-[#C1440E]"
+        >
+          <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+          <span>{errors.form}</span>
+        </div>
+      )}
+
+      {isQuickMenuMode ? (
+        <>
+          {/* Warm Quick-Menu Notice */}
+          <div className="flex items-start gap-2.5 rounded-[18px] border border-[#E3A008]/30 bg-[#E3A008]/10 px-3.5 py-3 text-[12px] font-medium text-[#1F1B16]">
+            <Info className="w-4 h-4 mt-0.5 shrink-0 text-[#B47B00]" />
+            <span>
+              {showOnHomeBar
+                ? "Importe o ícone 3D agora (ou selecione do banco abaixo). Com a opção ativada, esta categoria já aparece na Grade 3D da Home e na Prévia ao Vivo."
+                : "Importe o ícone 3D agora (ou selecione do banco abaixo). Com a opção desativada, esta categoria fica fora da Home (visível apenas no Cardápio). Você pode ativar ou desativar por plataforma (Site Mobile, Site Desktop, App) na lista de categorias em Categorias & Vitrine."}
+            </span>
+          </div>
+
+          {/* Nome da Categoria + Live Auto-Slug Tag */}
+          <div className="space-y-1.5">
+            <Label htmlFor="cat-name-quick" className="text-[11px] font-bold text-[#6B6157]">
+              Nome da categoria <span className="text-[#C1440E]">*</span>
+            </Label>
+            <Input
+              id="cat-name-quick"
+              value={name}
+              onChange={(e) => handleNameChange(e.target.value)}
+              disabled={isOffline || saving}
+              maxLength={60}
+              placeholder="Ex.: Lasanhas, Bolos, Açaí, Porções..."
+              className="h-11 rounded-[14px] bg-white/85 border-[#ECE7E0] text-[13px] font-semibold placeholder:font-medium placeholder:text-[#9C9188] focus-visible:border-[#E3A008] focus-visible:ring-[#E3A008]/25"
+            />
+            <div className="flex flex-wrap items-center gap-2 pt-0.5">
+              <span className="inline-flex items-center rounded-full bg-[#1F1B16]/[0.06] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#6B6157]">
+                slug: {autoSlugPreview || "nova-categoria"}
+              </span>
+            </div>
+            {errors.name && <p className="text-xs text-[#C1440E]">{errors.name}</p>}
+            {errors.slug && <p className="text-xs text-[#C1440E]">{errors.slug}</p>}
+          </div>
+
+          {/* Ícone 3D da Categoria (Upload + Banco + URL) */}
+          {renderIconBankSection(false)}
+
+          {/* Regras Simples (2 switches) */}
+          <div className="rounded-[22px] border-[1.5px] border-white/95 bg-white/64 shadow-[0_10px_28px_rgba(122,90,32,0.08)] p-4 space-y-3">
+            <div className="text-[15px] font-extrabold text-[#1F1B16]">Regras da Categoria</div>
+            <div className="divide-y divide-[#ECE7E0]">
+              <div className="flex items-center justify-between gap-4 py-2.5 first:pt-0">
+                <div>
+                  <Label
+                    htmlFor="sw-quick-addons"
+                    className="text-[13px] font-bold text-[#1F1B16] cursor-pointer"
+                  >
+                    Aceita adicionais
+                  </Label>
+                  <p className="text-[12px] font-medium text-[#6B6157]">
+                    Permite ao cliente escolher ingredientes extras nos itens desta categoria.
+                  </p>
+                </div>
+                <Switch
+                  id="sw-quick-addons"
+                  checked={allowsAddons}
+                  onCheckedChange={setAllowsAddons}
+                  disabled={isOffline || saving}
+                  className="data-[state=checked]:bg-[#E3A008]"
+                />
+              </div>
+
+              <div className="flex items-center justify-between gap-4 py-2.5">
+                <div>
+                  <Label
+                    htmlFor="sw-quick-notes"
+                    className="text-[13px] font-bold text-[#1F1B16] cursor-pointer"
+                  >
+                    Aceita observações
+                  </Label>
+                  <p className="text-[12px] font-medium text-[#6B6157]">
+                    Habilita campo de observação livre no modal do produto.
+                  </p>
+                </div>
+                <Switch
+                  id="sw-quick-notes"
+                  checked={allowsNotes}
+                  onCheckedChange={setAllowsNotes}
+                  disabled={isOffline || saving}
+                  className="data-[state=checked]:bg-[#E3A008]"
+                />
+              </div>
+
+              <div className="flex items-center justify-between gap-4 py-2.5 last:pb-0">
+                <div>
+                  <Label
+                    htmlFor="sw-quick-home-bar"
+                    className="text-[13px] font-bold text-[#1F1B16] cursor-pointer"
+                  >
+                    Mostrar na Grade 3D da Home
+                  </Label>
+                  <p className="text-[12px] font-medium text-[#6B6157]">
+                    Ativado aparece na barra 3D da Home; desativado fica apenas no Cardápio.
+                  </p>
+                </div>
+                <Switch
+                  id="sw-quick-home-bar"
+                  checked={showOnHomeBar}
+                  onCheckedChange={setAllHomeBarProfiles}
+                  disabled={isOffline || saving}
+                  className="data-[state=checked]:bg-[#E3A008]"
+                />
+              </div>
+            </div>
+          </div>
+        </>
+      ) : (
+        <>
+          {/* Kind Selector */}
+          <div className="space-y-2">
+            <Label className="text-[15px] font-extrabold text-[#1F1B16]">Tipo de Categoria</Label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => setKind("product_category")}
+                className={`flex items-start gap-3 rounded-[18px] border p-3.5 text-left transition-all cursor-pointer ${
+                  kind === "product_category"
+                    ? "bg-[#FEF8EC] border-[#E3A008] ring-2 ring-[#E3A008]/25"
+                    : "bg-white/75 border-[#ECE7E0] hover:bg-white"
+                }`}
+              >
+                <span
+                  className={`mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] ${
+                    kind === "product_category"
+                      ? "bg-[#E3A008] text-[#1F1B16]"
+                      : "bg-[#F7F5F0] text-[#1F1B16]/70"
+                  }`}
+                >
+                  <Package className="w-4 h-4" />
+                </span>
+                <div className="min-w-0">
+                  <div className="text-[14px] font-extrabold text-[#1F1B16]">
+                    Categoria de Produto
+                  </div>
+                  <p className="text-[12px] font-medium text-[#6B6157] mt-0.5">
+                    Agrupa produtos no cardápio, destaques da Home e regras de adicionais.
+                  </p>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                disabled={disableShortcutKind}
+                onClick={() => setKind("home_shortcut")}
+                className={`flex items-start gap-3 rounded-[18px] border p-3.5 text-left transition-all ${
+                  disableShortcutKind ? "opacity-55 cursor-not-allowed" : "cursor-pointer"
+                } ${
+                  kind === "home_shortcut"
+                    ? "bg-[#FEF8EC] border-[#E3A008] ring-2 ring-[#E3A008]/25"
+                    : "bg-white/75 border-[#ECE7E0] hover:bg-white"
+                }`}
+              >
+                <span
+                  className={`mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] ${
+                    kind === "home_shortcut"
+                      ? "bg-[#E3A008] text-[#1F1B16]"
+                      : "bg-[#F7F5F0] text-[#1F1B16]/70"
+                  }`}
+                >
+                  <Compass className="w-4 h-4" />
+                </span>
+                <div className="min-w-0">
+                  <div className="text-[14px] font-extrabold text-[#1F1B16]">Atalho da Home</div>
+                  <p className="text-[12px] font-medium text-[#6B6157] mt-0.5">
+                    Botão rápido na barra 3D da Home (ex.: Cardápio, Cupons, Promoções).
+                  </p>
+                  {disableShortcutKind && (
+                    <p className="text-[11px] font-medium text-[#C1440E] mt-1">
+                      Indisponível: possui {linkedProductsCount} produto(s) vinculado(s).
+                    </p>
+                  )}
+                </div>
+              </button>
+            </div>
+          </div>
+
+          {/* Nome & Slug */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="cat-name" className="text-[11px] font-bold text-[#6B6157]">
+                Nome <span className="text-[#C1440E]">*</span>
+              </Label>
+              <Input
+                id="cat-name"
+                value={name}
+                onChange={(e) => handleNameChange(e.target.value)}
+                maxLength={60}
+                placeholder="Ex.: Batatas Recheadas"
+                className="h-11 rounded-[14px] bg-white/85 border-[#ECE7E0] text-[13px] font-semibold placeholder:font-medium placeholder:text-[#9C9188] focus-visible:border-[#E3A008] focus-visible:ring-[#E3A008]/25"
+              />
+              {errors.name && <p className="text-xs text-[#C1440E]">{errors.name}</p>}
+            </div>
+
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="cat-slug"
+                className="text-[11px] font-bold text-[#6B6157] flex items-center gap-1.5"
+              >
+                <span>Slug (URL)</span>
+                {isEdit && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#F7F5F0] border border-[#ECE7E0] px-2 py-0.5 text-[11px] font-normal text-[#1F1B16]/70">
+                    <Lock className="w-3 h-3 text-[#C1440E]" />
+                    Protegido
+                  </span>
+                )}
+              </Label>
+              <div className="relative">
+                <Input
+                  id="cat-slug"
+                  value={slug}
+                  onChange={(e) => handleSlugChange(e.target.value)}
+                  readOnly={isEdit}
+                  disabled={isEdit}
+                  maxLength={48}
+                  placeholder="batatas-recheadas"
+                  className={`h-11 rounded-[14px] font-mono text-[13px] border-[#ECE7E0] ${
+                    isEdit
+                      ? "bg-[#F7F5F0] text-[#1F1B16]/65 pr-9 cursor-not-allowed"
+                      : "bg-white focus-visible:border-[#E3A008] focus-visible:ring-[#E3A008]/25"
+                  }`}
+                />
+                {isEdit && (
+                  <Lock className="w-4 h-4 text-[#1F1B16]/45 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                )}
+              </div>
+              {isEdit ? (
+                <p className="text-[11px] text-[#1F1B16]/60">
+                  Bloqueado na edição para nunca quebrar links existentes nem produtos
+                  legados.
+                </p>
+              ) : errors.slug ? (
+                <p className="text-xs text-[#C1440E]">{errors.slug}</p>
+              ) : (
+                <p className="text-[11px] text-[#1F1B16]/60">
+                  Gerado automaticamente a partir do nome.
+                </p>
+              )}
+            </div>
+          </div>
+
+          {/* Descrição */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <Label htmlFor="cat-description" className="text-[11px] font-bold text-[#6B6157]">
+                Descrição
+              </Label>
+              <span className="text-[11px] text-[#1F1B16]/50">{description.length}/240</span>
+            </div>
+            <Textarea
+              id="cat-description"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              maxLength={240}
+              rows={2}
+              placeholder="Breve descrição exibida abaixo do título da categoria"
+              className="rounded-[14px] bg-white/85 border-[#ECE7E0] text-[13px] font-semibold placeholder:font-medium placeholder:text-[#9C9188] focus-visible:border-[#E3A008] focus-visible:ring-[#E3A008]/25 resize-none"
+            />
+          </div>
+
+          {/* Link customizado (home_shortcut only) */}
+          {kind === "home_shortcut" && (
+            <div className="space-y-1.5 rounded-[18px] border border-[#E3A008]/30 bg-[#E3A008]/10 p-4">
+              <Label
+                htmlFor="cat-custom-href"
+                className="text-[13px] font-extrabold text-[#1F1B16] flex items-center gap-1.5"
+              >
+                <Link2 className="w-4 h-4 text-[#C1440E]" />
+                Link customizado
+              </Label>
+              <Input
+                id="cat-custom-href"
+                value={customHref}
+                onChange={(e) => {
+                  setCustomHref(e.target.value)
+                  if (errors.custom_href) {
+                    setErrors((prev) => ({ ...prev, custom_href: undefined }))
+                  }
+                }}
+                maxLength={300}
+                placeholder="/cardapio ou /cupons"
+                className="h-11 rounded-[14px] bg-white/85 border-[#ECE7E0] text-[13px] font-semibold placeholder:font-medium placeholder:text-[#9C9188] focus-visible:border-[#E3A008] focus-visible:ring-[#E3A008]/25"
+              />
+              {errors.custom_href ? (
+                <p className="text-xs text-[#C1440E]">{errors.custom_href}</p>
+              ) : (
+                <p className="text-[11px] text-[#1F1B16]/65">
+                  Caminho interno (ex.: <code className="font-mono">/cardapio</code>,{" "}
+                  <code className="font-mono">/cupons</code>) ou URL externa{" "}
+                  <code className="font-mono">https://</code>.
+                </p>
+              )}
+            </div>
+          )}
+
+          {/* Ícone 3D da Categoria (Upload + Banco + URL + Accent Color) */}
+          {renderIconBankSection(true)}
+
+          {/* Badge / Selo Opcional */}
+          <div className="rounded-[22px] border-[1.5px] border-white/95 bg-white/64 shadow-[0_10px_28px_rgba(122,90,32,0.08)] p-4 space-y-3">
+            <div className="flex items-center gap-2">
+              <Tag className="w-4 h-4 text-[#C1440E]" />
+              <span className="text-[15px] font-extrabold text-[#1F1B16]">
+                Selo / Badge (opcional)
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              {BADGE_PRESETS.map((preset) => {
+                const selected =
+                  badgeText.toUpperCase() === preset.text &&
+                  badgeColor.toLowerCase() === preset.color.toLowerCase()
+                return (
+                  <button
+                    key={preset.text}
+                    type="button"
+                    onClick={() => {
+                      setBadgeText(preset.text)
+                      setBadgeColor(preset.color)
+                      if (errors.badge_color) {
+                        setErrors((prev) => ({ ...prev, badge_color: undefined }))
+                      }
+                    }}
+                    style={{
+                      backgroundColor: selected ? preset.color : `${preset.color}16`,
+                      color: selected ? "#FFFFFF" : preset.color,
+                      borderColor: `${preset.color}40`,
+                    }}
+                    className="rounded-full border px-2.5 py-1 text-xs font-bold tracking-wide transition-all cursor-pointer"
+                  >
+                    {preset.text}
+                  </button>
+                )
+              })}
+
+              <button
+                type="button"
+                onClick={() => {
+                  setBadgeText("")
+                  if (errors.badge_color) {
+                    setErrors((prev) => ({ ...prev, badge_color: undefined }))
+                  }
+                }}
+                className="inline-flex items-center gap-1 rounded-full border border-[#ECE7E0] bg-[#F7F5F0] px-2.5 py-1 text-xs font-medium text-[#1F1B16]/75 hover:bg-[#ECE7E0] cursor-pointer"
+              >
+                <X className="w-3 h-3" />
+                Limpar
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-3 items-end">
+              <div className="space-y-1.5">
+                <Label
+                  htmlFor="cat-badge-text"
+                  className="text-[11px] font-bold text-[#6B6157]"
+                >
+                  Texto do selo (máx. 20 caracteres)
+                </Label>
+                <Input
+                  id="cat-badge-text"
+                  value={badgeText}
+                  onChange={(e) => setBadgeText(e.target.value)}
+                  maxLength={20}
+                  placeholder="Ex.: NOVO, PROMO, CHEF..."
+                  className="h-11 rounded-[14px] bg-white/85 border-[#ECE7E0] text-[13px] font-semibold placeholder:font-medium placeholder:text-[#9C9188] focus-visible:border-[#E3A008] focus-visible:ring-[#E3A008]/25"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label
+                  htmlFor="cat-badge-color"
+                  className="text-[11px] font-bold text-[#6B6157]"
+                >
+                  Cor do selo
+                </Label>
+                <div className="flex items-center gap-2">
+                  <input
+                    id="cat-badge-color"
+                    type="color"
+                    value={safeBadgePreview}
+                    onChange={(e) => {
+                      setBadgeColor(e.target.value.toUpperCase())
+                      if (errors.badge_color) {
+                        setErrors((prev) => ({ ...prev, badge_color: undefined }))
+                      }
+                    }}
+                    className="h-11 w-11 cursor-pointer rounded-[14px] border border-[#ECE7E0] bg-white/85 p-1"
+                  />
+                  <Input
+                    value={badgeColor}
+                    onChange={(e) => {
+                      setBadgeColor(e.target.value.toUpperCase())
+                      if (errors.badge_color) {
+                        setErrors((prev) => ({ ...prev, badge_color: undefined }))
+                      }
+                    }}
+                    maxLength={7}
+                    className="h-11 w-24 rounded-[14px] font-mono text-xs bg-white/85 border-[#ECE7E0]"
+                  />
+                </div>
+              </div>
+            </div>
+            {errors.badge_color && (
+              <p className="text-xs text-[#C1440E]">{errors.badge_color}</p>
+            )}
+          </div>
+
+          {/* Visibilidade e Layout */}
+          <div className="rounded-[22px] border-[1.5px] border-white/95 bg-white/64 shadow-[0_10px_28px_rgba(122,90,32,0.08)] p-4 space-y-3.5">
+            <div className="flex items-center gap-2">
+              <SlidersHorizontal className="w-4 h-4 text-[#C1440E]" />
+              <span className="text-[15px] font-extrabold text-[#1F1B16]">
+                Visibilidade & Layout
+              </span>
+            </div>
+
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-4 rounded-[18px] bg-white/75 border border-[#ECE7E0] px-3.5 py-3">
+                <div>
+                  <Label
+                    htmlFor="sw-active"
+                    className="text-[13px] font-bold text-[#1F1B16] cursor-pointer"
+                  >
+                    Categoria ativa
+                  </Label>
+                  <p className="text-[12px] font-medium text-[#6B6157]">
+                    Desativar oculta a categoria da loja sem apagar produtos.
+                  </p>
+                </div>
+                <Switch
+                  id="sw-active"
+                  checked={isActive}
+                  onCheckedChange={setIsActive}
+                  className="data-[state=checked]:bg-[#E3A008]"
+                />
+              </div>
+
+              <div className="rounded-[18px] bg-white/75 border border-[#ECE7E0] px-3.5 py-3 space-y-2.5">
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <Label
+                      htmlFor="sw-home-bar"
+                      className="text-[13px] font-bold text-[#1F1B16] cursor-pointer"
+                    >
+                      Exibir na barra 3D da Home
+                    </Label>
+                    <p className="text-[12px] font-medium text-[#6B6157]">
+                      Mostra o atalho visual na faixa superior de categorias da página inicial.
+                    </p>
+                  </div>
+                  <Switch
+                    id="sw-home-bar"
+                    checked={showOnHomeBar}
+                    onCheckedChange={setAllHomeBarProfiles}
+                    className="data-[state=checked]:bg-[#E3A008]"
+                  />
+                </div>
+
+                <div className="pt-2 border-t border-[#ECE7E0] flex flex-wrap items-center gap-1.5">
+                  <span className="text-[11px] font-medium text-[#1F1B16]/65 mr-1">
+                    Perfis ativos:
+                  </span>
+                  <button
+                    type="button"
+                    aria-pressed={showOnHomeBarMobile}
+                    onClick={() => setShowOnHomeBarMobile((v) => !v)}
+                    className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                      showOnHomeBarMobile
+                        ? "border-[#E3A008] bg-[#FEF8EC] text-[#8A6100]"
+                        : "border-[#ECE7E0] bg-[#FAF8F5] text-[#1F1B16]/55 hover:border-[#D5CBC0] hover:text-[#1F1B16]"
+                    }`}
+                  >
+                    <Smartphone className="w-3 h-3" />
+                    Site Mobile
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={showOnHomeBarDesktop}
+                    onClick={() => setShowOnHomeBarDesktop((v) => !v)}
+                    className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                      showOnHomeBarDesktop
+                        ? "border-[#E3A008] bg-[#FEF8EC] text-[#8A6100]"
+                        : "border-[#ECE7E0] bg-[#FAF8F5] text-[#1F1B16]/55 hover:border-[#D5CBC0] hover:text-[#1F1B16]"
+                    }`}
+                  >
+                    <Monitor className="w-3 h-3" />
+                    Site Desktop
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={showOnHomeBarApp}
+                    onClick={() => setShowOnHomeBarApp((v) => !v)}
+                    className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                      showOnHomeBarApp
+                        ? "border-[#C1440E] bg-[#FFF4EE] text-[#C1440E]"
+                        : "border-[#ECE7E0] bg-[#FAF8F5] text-[#1F1B16]/55 hover:border-[#D5CBC0] hover:text-[#1F1B16]"
+                    }`}
+                  >
+                    <TabletSmartphone className="w-3 h-3" />
+                    App
+                  </button>
+                </div>
+              </div>
+
+              {kind === "product_category" && (
+                <>
+                  <div className="rounded-[18px] bg-white/75 border border-[#ECE7E0] px-3.5 py-3 space-y-3">
+                    <div className="flex items-center justify-between gap-4">
+                      <div>
+                        <Label
+                          htmlFor="sw-home-featured"
+                          className="text-[13px] font-bold text-[#1F1B16] cursor-pointer"
+                        >
+                          Exibir nos destaques da Home
+                        </Label>
+                        <p className="text-[12px] font-medium text-[#6B6157]">
+                          Cria uma vitrine de produtos desta categoria na página inicial.
+                        </p>
+                      </div>
+                      <Switch
+                        id="sw-home-featured"
+                        checked={showOnHomeFeatured}
+                        onCheckedChange={setShowOnHomeFeatured}
+                        className="data-[state=checked]:bg-[#E3A008]"
+                      />
+                    </div>
+
+                    {showOnHomeFeatured && (
+                      <div className="pt-2 border-t border-[#ECE7E0] flex flex-wrap items-center justify-between gap-3">
+                        <Label
+                          htmlFor="cat-featured-limit"
+                          className="text-[11px] font-bold text-[#6B6157]"
+                        >
+                          Quantidade máxima de produtos na Home (1 a 24)
+                        </Label>
+                        <div className="flex flex-col items-end">
+                          <Input
+                            id="cat-featured-limit"
+                            type="number"
+                            min={1}
+                            max={24}
+                            value={homeFeaturedLimit}
+                            onChange={(e) => {
+                              const parsed = Number.parseInt(e.target.value, 10)
+                              setHomeFeaturedLimit(Number.isNaN(parsed) ? 1 : parsed)
+                              if (errors.home_featured_limit) {
+                                setErrors((prev) => ({
+                                  ...prev,
+                                  home_featured_limit: undefined,
+                                }))
+                              }
+                            }}
+                            className="w-24 h-9 rounded-[12px] text-center bg-white/85 border-[#ECE7E0] font-semibold"
+                          />
+                          {errors.home_featured_limit && (
+                            <p className="text-xs text-[#C1440E] mt-1">
+                              {errors.home_featured_limit}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="rounded-[18px] bg-white/75 border border-[#ECE7E0] px-3.5 py-3 space-y-3">
+                    <div className="flex items-center justify-between gap-4">
+                      <div>
+                        <Label
+                          htmlFor="sw-menu"
+                          className="text-[13px] font-bold text-[#1F1B16] cursor-pointer"
+                        >
+                          Exibir no Cardápio
+                        </Label>
+                        <p className="text-[12px] font-medium text-[#6B6157]">
+                          Exibe esta seção na página completa do cardápio.
+                        </p>
+                      </div>
+                      <Switch
+                        id="sw-menu"
+                        checked={showOnMenu}
+                        onCheckedChange={setShowOnMenu}
+                        className="data-[state=checked]:bg-[#E3A008]"
+                      />
+                    </div>
+
+                    {showOnMenu && (
+                      <div className="pt-2 border-t border-[#ECE7E0] flex flex-wrap items-center justify-between gap-3">
+                        <Label className="text-[11px] font-bold text-[#6B6157]">
+                          Posição no Cardápio (Desktop)
+                        </Label>
+                        <Select
+                          value={menuLayoutZone}
+                          onValueChange={(v) => setMenuLayoutZone(v as MenuLayoutZone)}
+                        >
+                          <SelectTrigger className="w-56 h-9 rounded-[12px] bg-white/85 border-[#ECE7E0] text-xs font-semibold">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent className="z-[150] rounded-[14px] bg-[#FBF9F5] border-[#ECE7E0]">
+                            <SelectItem value="main">Principal</SelectItem>
+                            <SelectItem value="sidebar_right">
+                              Lateral Direita (Desktop)
+                            </SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    )}
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+
+          {/* Regras de Negócio (product_category only) */}
+          {kind === "product_category" && (
+            <div className="rounded-[22px] border-[1.5px] border-white/95 bg-white/64 shadow-[0_10px_28px_rgba(122,90,32,0.08)] p-4 space-y-3">
+              <div className="text-[15px] font-extrabold text-[#1F1B16]">Regras de Negócio</div>
+
+              <div className="divide-y divide-[#ECE7E0]">
+                <div className="flex items-center justify-between gap-4 py-2.5 first:pt-0">
+                  <div>
+                    <Label
+                      htmlFor="sw-addons"
+                      className="text-[13px] font-bold text-[#1F1B16] cursor-pointer"
+                    >
+                      Aceita adicionais
+                    </Label>
+                    <p className="text-[12px] font-medium text-[#6B6157]">
+                      Permite ao cliente escolher ingredientes extras nos itens desta
+                      categoria.
+                    </p>
+                  </div>
+                  <Switch
+                    id="sw-addons"
+                    checked={allowsAddons}
+                    onCheckedChange={setAllowsAddons}
+                    className="data-[state=checked]:bg-[#E3A008]"
+                  />
+                </div>
+
+                <div className="flex items-center justify-between gap-4 py-2.5">
+                  <div>
+                    <Label
+                      htmlFor="sw-notes"
+                      className="text-[13px] font-bold text-[#1F1B16] cursor-pointer"
+                    >
+                      Aceita observações
+                    </Label>
+                    <p className="text-[12px] font-medium text-[#6B6157]">
+                      Habilita campo de observação livre no modal do produto.
+                    </p>
+                  </div>
+                  <Switch
+                    id="sw-notes"
+                    checked={allowsNotes}
+                    onCheckedChange={setAllowsNotes}
+                    className="data-[state=checked]:bg-[#E3A008]"
+                  />
+                </div>
+
+                <div className="flex items-center justify-between gap-4 py-2.5 last:pb-0">
+                  <div>
+                    <Label
+                      htmlFor="sw-ranking"
+                      className="text-[13px] font-bold text-[#1F1B16] cursor-pointer"
+                    >
+                      Exibir ranking de mais pedidos
+                    </Label>
+                    <p className="text-[12px] font-medium text-[#6B6157]">
+                      Destaca os itens mais vendidos desta categoria para o cliente.
+                    </p>
+                  </div>
+                  <Switch
+                    id="sw-ranking"
+                    checked={showRanking}
+                    onCheckedChange={setShowRanking}
+                    className="data-[state=checked]:bg-[#E3A008]"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  )
+
+  const submitLabel = (
+    <>
+      {saving ? (
+      <>
+        <Loader2 className="w-4 h-4 animate-spin" />
+        Salvando...
+      </>
+    ) : uploading ? (
+      <>
+        <Loader2 className="w-4 h-4 animate-spin" />
+        Aguarde o upload...
+      </>
+    ) : analyzingImage ? (
+      <>
+        <Loader2 className="w-4 h-4 animate-spin" />
+        Analisando imagem...
+      </>
+    ) : isEdit ? (
+      "Salvar alterações"
+    ) : isQuickMenuMode ? (
+      "Criar categoria no Cardápio"
+    ) : (
+      "Criar categoria"
+    )}
+    </>
+  )
+
   return (
-    <Dialog
+    <AdminSheet
       open={open}
       onOpenChange={(nextOpen) => {
         if (saving || uploading || analyzingImage) return
         onOpenChange(nextOpen)
       }}
+      title={
+        isQuickMenuMode
+          ? "Nova Categoria no Cardápio"
+          : isEdit
+            ? `Editar categoria: ${initialCategory?.name}`
+            : "Nova Categoria"
+      }
+      subtitle={
+        isQuickMenuMode
+          ? "Crie rapidamente uma categoria de produto para cadastrar itens agora."
+          : "Configure identidade visual, visibilidade na Home/Cardápio e regras de negócio."
+      }
+      preventOutsideClose
+      footer={
+        <>
+          <AdminSheetButton variant="ghost" disabled={saving || uploading || analyzingImage} onClick={() => onOpenChange(false)}>
+            Cancelar
+          </AdminSheetButton>
+          <AdminSheetButton type="submit" form="category-form-sheet" disabled={saving || uploading || analyzingImage || isOffline}>
+            {submitLabel}
+          </AdminSheetButton>
+        </>
+      }
+      desktop={
+        <DesktopModalContent
+          width={760}
+          preventOutsideClose
+          title={
+            isQuickMenuMode
+              ? "Nova Categoria no Cardápio"
+              : isEdit
+                ? `Editar categoria: ${initialCategory?.name}`
+                : "Nova Categoria"
+          }
+          subtitle={
+            isQuickMenuMode
+              ? "Crie rapidamente uma categoria de produto para cadastrar itens agora."
+              : "Configure identidade visual, visibilidade na Home/Cardápio e regras de negócio."
+          }
+          footer={
+            <>
+              <DesktopModalButton
+                variant="ghost"
+                disabled={saving || uploading || analyzingImage}
+                onClick={() => onOpenChange(false)}
+              >
+                Cancelar
+              </DesktopModalButton>
+              <DesktopModalButton
+                type="submit"
+                form="category-form-desktop"
+                disabled={saving || uploading || analyzingImage || isOffline}
+              >
+                {submitLabel}
+              </DesktopModalButton>
+            </>
+          }
+        >
+          <form id="category-form-desktop" onSubmit={handleSubmit} className="min-w-0 shrink-0">
+            {formFields}
+          </form>
+        </DesktopModalContent>
+      }
     >
-      <DialogContent className="sm:max-w-2xl max-w-2xl max-h-[90vh] overflow-y-auto bg-white border-[#ECE7E0] text-[#1F1B16] p-0">
-        <form onSubmit={handleSubmit} className="flex flex-col">
-          {/* Header */}
-          <DialogHeader className="px-6 pt-6 pb-4 border-b border-[#ECE7E0] bg-[#F7F5F0]/70">
-            <DialogTitle className="text-xl font-bold text-[#1F1B16]">
-              {isQuickMenuMode
-                ? "Nova Categoria no Cardápio"
-                : isEdit
-                  ? `Editar categoria: ${initialCategory?.name}`
-                  : "Nova Categoria"}
-            </DialogTitle>
-            <DialogDescription className="text-[#1F1B16]/70">
-              {isQuickMenuMode
-                ? "Crie rapidamente uma categoria de produto para cadastrar itens agora."
-                : "Configure identidade visual, visibilidade na Home/Cardápio e regras de negócio."}
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="px-6 py-5 space-y-6">
-            {isOffline && (
-              <div
-                role="status"
-                aria-live="polite"
-                className="flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs font-medium text-amber-900"
-              >
-                <WifiOff className="w-4 h-4 shrink-0 text-amber-700" aria-hidden="true" />
-                <span>
-                  Sem conexão com a internet. Reconecte para enviar imagens ou salvar alterações.
-                </span>
-              </div>
-            )}
-
-            {errors.form && (
-              <div
-                role="alert"
-                className="flex items-start gap-2.5 rounded-xl border border-[#C1440E]/30 bg-[#C1440E]/8 px-3.5 py-3 text-sm text-[#C1440E]"
-              >
-                <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
-                <span>{errors.form}</span>
-              </div>
-            )}
-
-            {isQuickMenuMode ? (
-              <>
-                {/* Warm Quick-Menu Notice */}
-                <div className="flex items-start gap-2.5 rounded-xl border border-[#E3A008]/45 bg-[#FEF8EC] px-3.5 py-2.5 text-xs text-[#6E4D00]">
-                  <Info className="w-4 h-4 mt-0.5 shrink-0 text-[#B47B00]" />
-                  <span>
-                    {showOnHomeBar
-                      ? "Importe o ícone 3D agora (ou selecione do banco abaixo). Com a opção ativada, esta categoria já aparece na Grade 3D da Home e na Prévia ao Vivo."
-                      : "Importe o ícone 3D agora (ou selecione do banco abaixo). Com a opção desativada, esta categoria fica fora da Home (visível apenas no Cardápio). Você pode ativar ou desativar por plataforma (Site Mobile, Site Desktop, App) na lista de categorias em Categorias & Vitrine."}
-                  </span>
-                </div>
-
-                {/* Nome da Categoria + Live Auto-Slug Tag */}
-                <div className="space-y-1.5">
-                  <Label htmlFor="cat-name-quick" className="text-sm font-medium text-[#1F1B16]">
-                    Nome da categoria <span className="text-[#C1440E]">*</span>
-                  </Label>
-                  <Input
-                    id="cat-name-quick"
-                    value={name}
-                    onChange={(e) => handleNameChange(e.target.value)}
-                    disabled={isOffline || saving}
-                    maxLength={60}
-                    placeholder="Ex.: Lasanhas, Bolos, Açaí, Porções..."
-                    className="bg-white border-[#ECE7E0] focus-visible:border-[#E3A008] focus-visible:ring-[#E3A008]/25"
-                  />
-                  <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                    <span className="inline-flex items-center rounded-md bg-[#F7F5F0] border border-[#ECE7E0] px-2 py-0.5 font-mono text-[11px] text-[#1F1B16]/70">
-                      slug: {autoSlugPreview || "nova-categoria"}
-                    </span>
-                  </div>
-                  {errors.name && <p className="text-xs text-[#C1440E]">{errors.name}</p>}
-                  {errors.slug && <p className="text-xs text-[#C1440E]">{errors.slug}</p>}
-                </div>
-
-                {/* Ícone 3D da Categoria (Upload + Banco + URL) */}
-                {renderIconBankSection(false)}
-
-                {/* Regras Simples (2 switches) */}
-                <div className="rounded-2xl border border-[#ECE7E0] bg-white p-4 space-y-3">
-                  <div className="text-sm font-semibold text-[#1F1B16]">Regras da Categoria</div>
-                  <div className="divide-y divide-[#ECE7E0]">
-                    <div className="flex items-center justify-between gap-4 py-2.5 first:pt-0">
-                      <div>
-                        <Label
-                          htmlFor="sw-quick-addons"
-                          className="text-sm font-medium text-[#1F1B16] cursor-pointer"
-                        >
-                          Aceita adicionais
-                        </Label>
-                        <p className="text-xs text-[#1F1B16]/60">
-                          Permite ao cliente escolher ingredientes extras nos itens desta categoria.
-                        </p>
-                      </div>
-                      <Switch
-                        id="sw-quick-addons"
-                        checked={allowsAddons}
-                        onCheckedChange={setAllowsAddons}
-                        disabled={isOffline || saving}
-                        className="data-[state=checked]:bg-[#E3A008]"
-                      />
-                    </div>
-
-                    <div className="flex items-center justify-between gap-4 py-2.5">
-                      <div>
-                        <Label
-                          htmlFor="sw-quick-notes"
-                          className="text-sm font-medium text-[#1F1B16] cursor-pointer"
-                        >
-                          Aceita observações
-                        </Label>
-                        <p className="text-xs text-[#1F1B16]/60">
-                          Habilita campo de observação livre no modal do produto.
-                        </p>
-                      </div>
-                      <Switch
-                        id="sw-quick-notes"
-                        checked={allowsNotes}
-                        onCheckedChange={setAllowsNotes}
-                        disabled={isOffline || saving}
-                        className="data-[state=checked]:bg-[#E3A008]"
-                      />
-                    </div>
-
-                    <div className="flex items-center justify-between gap-4 py-2.5 last:pb-0">
-                      <div>
-                        <Label
-                          htmlFor="sw-quick-home-bar"
-                          className="text-sm font-medium text-[#1F1B16] cursor-pointer"
-                        >
-                          Mostrar na Grade 3D da Home
-                        </Label>
-                        <p className="text-xs text-[#1F1B16]/60">
-                          Ativado aparece na barra 3D da Home; desativado fica apenas no Cardápio.
-                        </p>
-                      </div>
-                      <Switch
-                        id="sw-quick-home-bar"
-                        checked={showOnHomeBar}
-                        onCheckedChange={setAllHomeBarProfiles}
-                        disabled={isOffline || saving}
-                        className="data-[state=checked]:bg-[#E3A008]"
-                      />
-                    </div>
-                  </div>
-                </div>
-              </>
-            ) : (
-              <>
-                {/* Kind Selector */}
-                <div className="space-y-2">
-                  <Label className="text-sm font-semibold text-[#1F1B16]">Tipo de Categoria</Label>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <button
-                      type="button"
-                      onClick={() => setKind("product_category")}
-                      className={`flex items-start gap-3 rounded-xl border p-3.5 text-left transition-all cursor-pointer ${
-                        kind === "product_category"
-                          ? "bg-[#FEF8EC] border-[#E3A008] ring-2 ring-[#E3A008]/25"
-                          : "bg-white border-[#ECE7E0] hover:bg-[#F7F5F0]/60"
-                      }`}
-                    >
-                      <span
-                        className={`mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
-                          kind === "product_category"
-                            ? "bg-[#E3A008] text-[#1F1B16]"
-                            : "bg-[#F7F5F0] text-[#1F1B16]/70"
-                        }`}
-                      >
-                        <Package className="w-4 h-4" />
-                      </span>
-                      <div className="min-w-0">
-                        <div className="font-semibold text-sm text-[#1F1B16]">
-                          Categoria de Produto
-                        </div>
-                        <p className="text-xs text-[#1F1B16]/65 mt-0.5">
-                          Agrupa produtos no cardápio, destaques da Home e regras de adicionais.
-                        </p>
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      disabled={disableShortcutKind}
-                      onClick={() => setKind("home_shortcut")}
-                      className={`flex items-start gap-3 rounded-xl border p-3.5 text-left transition-all ${
-                        disableShortcutKind ? "opacity-55 cursor-not-allowed" : "cursor-pointer"
-                      } ${
-                        kind === "home_shortcut"
-                          ? "bg-[#FEF8EC] border-[#E3A008] ring-2 ring-[#E3A008]/25"
-                          : "bg-white border-[#ECE7E0] hover:bg-[#F7F5F0]/60"
-                      }`}
-                    >
-                      <span
-                        className={`mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
-                          kind === "home_shortcut"
-                            ? "bg-[#E3A008] text-[#1F1B16]"
-                            : "bg-[#F7F5F0] text-[#1F1B16]/70"
-                        }`}
-                      >
-                        <Compass className="w-4 h-4" />
-                      </span>
-                      <div className="min-w-0">
-                        <div className="font-semibold text-sm text-[#1F1B16]">Atalho da Home</div>
-                        <p className="text-xs text-[#1F1B16]/65 mt-0.5">
-                          Botão rápido na barra 3D da Home (ex.: Cardápio, Cupons, Promoções).
-                        </p>
-                        {disableShortcutKind && (
-                          <p className="text-[11px] font-medium text-[#C1440E] mt-1">
-                            Indisponível: possui {linkedProductsCount} produto(s) vinculado(s).
-                          </p>
-                        )}
-                      </div>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Nome & Slug */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="cat-name" className="text-sm font-medium text-[#1F1B16]">
-                      Nome <span className="text-[#C1440E]">*</span>
-                    </Label>
-                    <Input
-                      id="cat-name"
-                      value={name}
-                      onChange={(e) => handleNameChange(e.target.value)}
-                      maxLength={60}
-                      placeholder="Ex.: Batatas Recheadas"
-                      className="bg-white border-[#ECE7E0] focus-visible:border-[#E3A008] focus-visible:ring-[#E3A008]/25"
-                    />
-                    {errors.name && <p className="text-xs text-[#C1440E]">{errors.name}</p>}
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <Label
-                      htmlFor="cat-slug"
-                      className="text-sm font-medium text-[#1F1B16] flex items-center gap-1.5"
-                    >
-                      <span>Slug (URL)</span>
-                      {isEdit && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#F7F5F0] border border-[#ECE7E0] px-2 py-0.5 text-[11px] font-normal text-[#1F1B16]/70">
-                          <Lock className="w-3 h-3 text-[#C1440E]" />
-                          Protegido
-                        </span>
-                      )}
-                    </Label>
-                    <div className="relative">
-                      <Input
-                        id="cat-slug"
-                        value={slug}
-                        onChange={(e) => handleSlugChange(e.target.value)}
-                        readOnly={isEdit}
-                        disabled={isEdit}
-                        maxLength={48}
-                        placeholder="batatas-recheadas"
-                        className={`font-mono text-sm border-[#ECE7E0] ${
-                          isEdit
-                            ? "bg-[#F7F5F0] text-[#1F1B16]/65 pr-9 cursor-not-allowed"
-                            : "bg-white focus-visible:border-[#E3A008] focus-visible:ring-[#E3A008]/25"
-                        }`}
-                      />
-                      {isEdit && (
-                        <Lock className="w-4 h-4 text-[#1F1B16]/45 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                      )}
-                    </div>
-                    {isEdit ? (
-                      <p className="text-[11px] text-[#1F1B16]/60">
-                        Bloqueado na edição para nunca quebrar links existentes nem produtos
-                        legados.
-                      </p>
-                    ) : errors.slug ? (
-                      <p className="text-xs text-[#C1440E]">{errors.slug}</p>
-                    ) : (
-                      <p className="text-[11px] text-[#1F1B16]/60">
-                        Gerado automaticamente a partir do nome.
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                {/* Descrição */}
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="cat-description" className="text-sm font-medium text-[#1F1B16]">
-                      Descrição
-                    </Label>
-                    <span className="text-[11px] text-[#1F1B16]/50">{description.length}/240</span>
-                  </div>
-                  <Textarea
-                    id="cat-description"
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    maxLength={240}
-                    rows={2}
-                    placeholder="Breve descrição exibida abaixo do título da categoria"
-                    className="bg-white border-[#ECE7E0] focus-visible:border-[#E3A008] focus-visible:ring-[#E3A008]/25 resize-none"
-                  />
-                </div>
-
-                {/* Link customizado (home_shortcut only) */}
-                {kind === "home_shortcut" && (
-                  <div className="space-y-1.5 rounded-xl border border-[#ECE7E0] bg-[#FEF8EC]/60 p-4">
-                    <Label
-                      htmlFor="cat-custom-href"
-                      className="text-sm font-semibold text-[#1F1B16] flex items-center gap-1.5"
-                    >
-                      <Link2 className="w-4 h-4 text-[#C1440E]" />
-                      Link customizado
-                    </Label>
-                    <Input
-                      id="cat-custom-href"
-                      value={customHref}
-                      onChange={(e) => {
-                        setCustomHref(e.target.value)
-                        if (errors.custom_href) {
-                          setErrors((prev) => ({ ...prev, custom_href: undefined }))
-                        }
-                      }}
-                      maxLength={300}
-                      placeholder="/cardapio ou /cupons"
-                      className="bg-white border-[#ECE7E0] focus-visible:border-[#E3A008] focus-visible:ring-[#E3A008]/25"
-                    />
-                    {errors.custom_href ? (
-                      <p className="text-xs text-[#C1440E]">{errors.custom_href}</p>
-                    ) : (
-                      <p className="text-[11px] text-[#1F1B16]/65">
-                        Caminho interno (ex.: <code className="font-mono">/cardapio</code>,{" "}
-                        <code className="font-mono">/cupons</code>) ou URL externa{" "}
-                        <code className="font-mono">https://</code>.
-                      </p>
-                    )}
-                  </div>
-                )}
-
-                {/* Ícone 3D da Categoria (Upload + Banco + URL + Accent Color) */}
-                {renderIconBankSection(true)}
-
-                {/* Badge / Selo Opcional */}
-                <div className="rounded-2xl border border-[#ECE7E0] bg-white p-4 space-y-3">
-                  <div className="flex items-center gap-2">
-                    <Tag className="w-4 h-4 text-[#C1440E]" />
-                    <span className="text-sm font-semibold text-[#1F1B16]">
-                      Selo / Badge (opcional)
-                    </span>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {BADGE_PRESETS.map((preset) => {
-                      const selected =
-                        badgeText.toUpperCase() === preset.text &&
-                        badgeColor.toLowerCase() === preset.color.toLowerCase()
-                      return (
-                        <button
-                          key={preset.text}
-                          type="button"
-                          onClick={() => {
-                            setBadgeText(preset.text)
-                            setBadgeColor(preset.color)
-                            if (errors.badge_color) {
-                              setErrors((prev) => ({ ...prev, badge_color: undefined }))
-                            }
-                          }}
-                          style={{
-                            backgroundColor: selected ? preset.color : `${preset.color}16`,
-                            color: selected ? "#FFFFFF" : preset.color,
-                            borderColor: `${preset.color}40`,
-                          }}
-                          className="rounded-full border px-2.5 py-1 text-xs font-bold tracking-wide transition-all cursor-pointer"
-                        >
-                          {preset.text}
-                        </button>
-                      )
-                    })}
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setBadgeText("")
-                        if (errors.badge_color) {
-                          setErrors((prev) => ({ ...prev, badge_color: undefined }))
-                        }
-                      }}
-                      className="inline-flex items-center gap-1 rounded-full border border-[#ECE7E0] bg-[#F7F5F0] px-2.5 py-1 text-xs font-medium text-[#1F1B16]/75 hover:bg-[#ECE7E0] cursor-pointer"
-                    >
-                      <X className="w-3 h-3" />
-                      Limpar
-                    </button>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-3 items-end">
-                    <div className="space-y-1.5">
-                      <Label
-                        htmlFor="cat-badge-text"
-                        className="text-xs font-medium text-[#1F1B16]/80"
-                      >
-                        Texto do selo (máx. 20 caracteres)
-                      </Label>
-                      <Input
-                        id="cat-badge-text"
-                        value={badgeText}
-                        onChange={(e) => setBadgeText(e.target.value)}
-                        maxLength={20}
-                        placeholder="Ex.: NOVO, PROMO, CHEF..."
-                        className="bg-white border-[#ECE7E0] focus-visible:border-[#E3A008]"
-                      />
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <Label
-                        htmlFor="cat-badge-color"
-                        className="text-xs font-medium text-[#1F1B16]/80"
-                      >
-                        Cor do selo
-                      </Label>
-                      <div className="flex items-center gap-2">
-                        <input
-                          id="cat-badge-color"
-                          type="color"
-                          value={safeBadgePreview}
-                          onChange={(e) => {
-                            setBadgeColor(e.target.value.toUpperCase())
-                            if (errors.badge_color) {
-                              setErrors((prev) => ({ ...prev, badge_color: undefined }))
-                            }
-                          }}
-                          className="h-9 w-10 cursor-pointer rounded-md border border-[#ECE7E0] bg-white p-1"
-                        />
-                        <Input
-                          value={badgeColor}
-                          onChange={(e) => {
-                            setBadgeColor(e.target.value.toUpperCase())
-                            if (errors.badge_color) {
-                              setErrors((prev) => ({ ...prev, badge_color: undefined }))
-                            }
-                          }}
-                          maxLength={7}
-                          className="w-24 font-mono text-xs bg-white border-[#ECE7E0]"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                  {errors.badge_color && (
-                    <p className="text-xs text-[#C1440E]">{errors.badge_color}</p>
-                  )}
-                </div>
-
-                {/* Visibilidade e Layout */}
-                <div className="rounded-2xl border border-[#ECE7E0] bg-[#F7F5F0]/55 p-4 space-y-3.5">
-                  <div className="flex items-center gap-2">
-                    <SlidersHorizontal className="w-4 h-4 text-[#C1440E]" />
-                    <span className="text-sm font-semibold text-[#1F1B16]">
-                      Visibilidade & Layout
-                    </span>
-                  </div>
-
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between gap-4 rounded-xl bg-white border border-[#ECE7E0] px-3.5 py-2.5">
-                      <div>
-                        <Label
-                          htmlFor="sw-active"
-                          className="text-sm font-medium text-[#1F1B16] cursor-pointer"
-                        >
-                          Categoria ativa
-                        </Label>
-                        <p className="text-xs text-[#1F1B16]/60">
-                          Desativar oculta a categoria da loja sem apagar produtos.
-                        </p>
-                      </div>
-                      <Switch
-                        id="sw-active"
-                        checked={isActive}
-                        onCheckedChange={setIsActive}
-                        className="data-[state=checked]:bg-[#E3A008]"
-                      />
-                    </div>
-
-                    <div className="rounded-xl bg-white border border-[#ECE7E0] px-3.5 py-2.5 space-y-2.5">
-                      <div className="flex items-center justify-between gap-4">
-                        <div>
-                          <Label
-                            htmlFor="sw-home-bar"
-                            className="text-sm font-medium text-[#1F1B16] cursor-pointer"
-                          >
-                            Exibir na barra 3D da Home
-                          </Label>
-                          <p className="text-xs text-[#1F1B16]/60">
-                            Mostra o atalho visual na faixa superior de categorias da página inicial.
-                          </p>
-                        </div>
-                        <Switch
-                          id="sw-home-bar"
-                          checked={showOnHomeBar}
-                          onCheckedChange={setAllHomeBarProfiles}
-                          className="data-[state=checked]:bg-[#E3A008]"
-                        />
-                      </div>
-
-                      <div className="pt-2 border-t border-[#ECE7E0] flex flex-wrap items-center gap-1.5">
-                        <span className="text-[11px] font-medium text-[#1F1B16]/65 mr-1">
-                          Perfis ativos:
-                        </span>
-                        <button
-                          type="button"
-                          aria-pressed={showOnHomeBarMobile}
-                          onClick={() => setShowOnHomeBarMobile((v) => !v)}
-                          className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
-                            showOnHomeBarMobile
-                              ? "border-[#E3A008] bg-[#FEF8EC] text-[#8A6100]"
-                              : "border-[#ECE7E0] bg-[#FAF8F5] text-[#1F1B16]/55 hover:border-[#D5CBC0] hover:text-[#1F1B16]"
-                          }`}
-                        >
-                          <Smartphone className="w-3 h-3" />
-                          Site Mobile
-                        </button>
-                        <button
-                          type="button"
-                          aria-pressed={showOnHomeBarDesktop}
-                          onClick={() => setShowOnHomeBarDesktop((v) => !v)}
-                          className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
-                            showOnHomeBarDesktop
-                              ? "border-[#E3A008] bg-[#FEF8EC] text-[#8A6100]"
-                              : "border-[#ECE7E0] bg-[#FAF8F5] text-[#1F1B16]/55 hover:border-[#D5CBC0] hover:text-[#1F1B16]"
-                          }`}
-                        >
-                          <Monitor className="w-3 h-3" />
-                          Site Desktop
-                        </button>
-                        <button
-                          type="button"
-                          aria-pressed={showOnHomeBarApp}
-                          onClick={() => setShowOnHomeBarApp((v) => !v)}
-                          className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
-                            showOnHomeBarApp
-                              ? "border-[#C1440E] bg-[#FFF4EE] text-[#C1440E]"
-                              : "border-[#ECE7E0] bg-[#FAF8F5] text-[#1F1B16]/55 hover:border-[#D5CBC0] hover:text-[#1F1B16]"
-                          }`}
-                        >
-                          <TabletSmartphone className="w-3 h-3" />
-                          App
-                        </button>
-                      </div>
-                    </div>
-
-                    {kind === "product_category" && (
-                      <>
-                        <div className="rounded-xl bg-white border border-[#ECE7E0] px-3.5 py-2.5 space-y-3">
-                          <div className="flex items-center justify-between gap-4">
-                            <div>
-                              <Label
-                                htmlFor="sw-home-featured"
-                                className="text-sm font-medium text-[#1F1B16] cursor-pointer"
-                              >
-                                Exibir nos destaques da Home
-                              </Label>
-                              <p className="text-xs text-[#1F1B16]/60">
-                                Cria uma vitrine de produtos desta categoria na página inicial.
-                              </p>
-                            </div>
-                            <Switch
-                              id="sw-home-featured"
-                              checked={showOnHomeFeatured}
-                              onCheckedChange={setShowOnHomeFeatured}
-                              className="data-[state=checked]:bg-[#E3A008]"
-                            />
-                          </div>
-
-                          {showOnHomeFeatured && (
-                            <div className="pt-2 border-t border-[#ECE7E0] flex flex-wrap items-center justify-between gap-3">
-                              <Label
-                                htmlFor="cat-featured-limit"
-                                className="text-xs font-medium text-[#1F1B16]/80"
-                              >
-                                Quantidade máxima de produtos na Home (1 a 24)
-                              </Label>
-                              <div className="flex flex-col items-end">
-                                <Input
-                                  id="cat-featured-limit"
-                                  type="number"
-                                  min={1}
-                                  max={24}
-                                  value={homeFeaturedLimit}
-                                  onChange={(e) => {
-                                    const parsed = Number.parseInt(e.target.value, 10)
-                                    setHomeFeaturedLimit(Number.isNaN(parsed) ? 1 : parsed)
-                                    if (errors.home_featured_limit) {
-                                      setErrors((prev) => ({
-                                        ...prev,
-                                        home_featured_limit: undefined,
-                                      }))
-                                    }
-                                  }}
-                                  className="w-24 h-8 text-center bg-white border-[#ECE7E0]"
-                                />
-                                {errors.home_featured_limit && (
-                                  <p className="text-xs text-[#C1440E] mt-1">
-                                    {errors.home_featured_limit}
-                                  </p>
-                                )}
-                              </div>
-                            </div>
-                          )}
-                        </div>
-
-                        <div className="rounded-xl bg-white border border-[#ECE7E0] px-3.5 py-2.5 space-y-3">
-                          <div className="flex items-center justify-between gap-4">
-                            <div>
-                              <Label
-                                htmlFor="sw-menu"
-                                className="text-sm font-medium text-[#1F1B16] cursor-pointer"
-                              >
-                                Exibir no Cardápio
-                              </Label>
-                              <p className="text-xs text-[#1F1B16]/60">
-                                Exibe esta seção na página completa do cardápio.
-                              </p>
-                            </div>
-                            <Switch
-                              id="sw-menu"
-                              checked={showOnMenu}
-                              onCheckedChange={setShowOnMenu}
-                              className="data-[state=checked]:bg-[#E3A008]"
-                            />
-                          </div>
-
-                          {showOnMenu && (
-                            <div className="pt-2 border-t border-[#ECE7E0] flex flex-wrap items-center justify-between gap-3">
-                              <Label className="text-xs font-medium text-[#1F1B16]/80">
-                                Posição no Cardápio (Desktop)
-                              </Label>
-                              <Select
-                                value={menuLayoutZone}
-                                onValueChange={(v) => setMenuLayoutZone(v as MenuLayoutZone)}
-                              >
-                                <SelectTrigger className="w-56 h-8 bg-white border-[#ECE7E0] text-xs">
-                                  <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent className="z-[150] bg-white border-[#ECE7E0]">
-                                  <SelectItem value="main">Principal</SelectItem>
-                                  <SelectItem value="sidebar_right">
-                                    Lateral Direita (Desktop)
-                                  </SelectItem>
-                                </SelectContent>
-                              </Select>
-                            </div>
-                          )}
-                        </div>
-                      </>
-                    )}
-                  </div>
-                </div>
-
-                {/* Regras de Negócio (product_category only) */}
-                {kind === "product_category" && (
-                  <div className="rounded-2xl border border-[#ECE7E0] bg-white p-4 space-y-3">
-                    <div className="text-sm font-semibold text-[#1F1B16]">Regras de Negócio</div>
-
-                    <div className="divide-y divide-[#ECE7E0]">
-                      <div className="flex items-center justify-between gap-4 py-2.5 first:pt-0">
-                        <div>
-                          <Label
-                            htmlFor="sw-addons"
-                            className="text-sm font-medium text-[#1F1B16] cursor-pointer"
-                          >
-                            Aceita adicionais
-                          </Label>
-                          <p className="text-xs text-[#1F1B16]/60">
-                            Permite ao cliente escolher ingredientes extras nos itens desta
-                            categoria.
-                          </p>
-                        </div>
-                        <Switch
-                          id="sw-addons"
-                          checked={allowsAddons}
-                          onCheckedChange={setAllowsAddons}
-                          className="data-[state=checked]:bg-[#E3A008]"
-                        />
-                      </div>
-
-                      <div className="flex items-center justify-between gap-4 py-2.5">
-                        <div>
-                          <Label
-                            htmlFor="sw-notes"
-                            className="text-sm font-medium text-[#1F1B16] cursor-pointer"
-                          >
-                            Aceita observações
-                          </Label>
-                          <p className="text-xs text-[#1F1B16]/60">
-                            Habilita campo de observação livre no modal do produto.
-                          </p>
-                        </div>
-                        <Switch
-                          id="sw-notes"
-                          checked={allowsNotes}
-                          onCheckedChange={setAllowsNotes}
-                          className="data-[state=checked]:bg-[#E3A008]"
-                        />
-                      </div>
-
-                      <div className="flex items-center justify-between gap-4 py-2.5 last:pb-0">
-                        <div>
-                          <Label
-                            htmlFor="sw-ranking"
-                            className="text-sm font-medium text-[#1F1B16] cursor-pointer"
-                          >
-                            Exibir ranking de mais pedidos
-                          </Label>
-                          <p className="text-xs text-[#1F1B16]/60">
-                            Destaca os itens mais vendidos desta categoria para o cliente.
-                          </p>
-                        </div>
-                        <Switch
-                          id="sw-ranking"
-                          checked={showRanking}
-                          onCheckedChange={setShowRanking}
-                          className="data-[state=checked]:bg-[#E3A008]"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-
-          {/* Footer */}
-          <DialogFooter className="px-6 py-4 border-t border-[#ECE7E0] bg-[#F7F5F0]/70">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={saving || uploading || analyzingImage}
-              onClick={() => onOpenChange(false)}
-              className="border-[#ECE7E0] bg-white hover:bg-[#F7F5F0] text-[#1F1B16]"
-            >
-              Cancelar
-            </Button>
-            <Button
-              type="submit"
-              disabled={saving || uploading || analyzingImage || isOffline}
-              className="bg-[#E3A008] hover:bg-[#C1440E] text-white font-semibold shadow-xs"
-            >
-              {saving ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  Salvando...
-                </>
-              ) : uploading ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  Aguarde o upload...
-                </>
-              ) : analyzingImage ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  Analisando imagem...
-                </>
-              ) : isEdit ? (
-                "Salvar alterações"
-              ) : isQuickMenuMode ? (
-                "Criar categoria no Cardápio"
-              ) : (
-                "Criar categoria"
-              )}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+      <form id="category-form-sheet" onSubmit={handleSubmit} className="min-w-0 shrink-0">
+        {formFields}
+      </form>
+    </AdminSheet>
   )
 }

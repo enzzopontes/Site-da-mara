@@ -7,51 +7,22 @@ import type React from "react"
 import { useEffect, useState, useMemo } from "react"
 import { useAuth } from "@/lib/auth-context"
 import { useRouter } from "next/navigation"
-import { AdminTableSkeleton } from "@/components/skeletons/admin-skeleton"
-import { Card, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
+import { AdminScreenSkeleton } from "@/components/admin/admin-screen-skeleton"
+import { useAdminIsDesktop } from "@/components/admin/admin-kit"
+import { AdminSheet, AdminSheetBlock, AdminSheetButton } from "@/components/admin/admin-sheet"
+import { AdicionalSheetForm, ProductSheetForm, ProdutosMobile } from "./produtos-mobile"
 import {
-  ArrowLeft,
-  Edit,
-  Plus,
-  Trash2,
-  Package,
-  AlertCircle,
-  Sparkles,
-  Flame,
-  Droplets,
-  Layers,
-  Image as ImageIcon,
-  LayoutGrid,
-  ExternalLink,
-  FolderPlus,
-  WifiOff,
-} from "lucide-react"
+  DesktopModal,
+  DesktopModalButton,
+  DesktopModalContent,
+} from "@/components/admin/admin-desktop-kit"
+import { AdicionalDesktopForm, ProductDesktopForm, ProdutosDesktop } from "./produtos-desktop"
+import { Flame, Sparkles, Droplets, Layers } from "lucide-react"
 import { useAdminHeaderSearch } from "@/components/admin/admin-header-search-context"
-import Link from "next/link"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
 import { productsManager, type Product, type Adicional } from "@/lib/products-db"
 import { adicionaisManager } from "@/lib/adicionais-manager"
 import { fetchCategoriesFromDb, DEFAULT_CATEGORIES, type Category } from "@/lib/categories-db"
 import { normalizeLegacyCategorySlug } from "@/lib/category-icons"
-import { CategoryIcon } from "@/components/category-icon"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Switch } from "@/components/ui/switch"
-import { PhotoBankPicker } from "@/components/photo-bank-picker"
 import { CategoryFormModal } from "@/components/admin/categories/category-form-modal"
 import { isAdmin as checkIsAdminRole } from "@/lib/supabase/admin"
 
@@ -83,6 +54,8 @@ import { getAdicionalCategory } from "./adicionalUtils"
 export default function AdminProdutosPage() {
   const { user, loading } = useAuth()
   const router = useRouter()
+  const isDesktop = useAdminIsDesktop()
+  const [productsStatus, setProductsStatus] = useState<"loading" | "ready" | "error">("loading")
   const [isAdmin, setIsAdmin] = useState(false)
   const [products, setProducts] = useState<Product[]>([])
   const [adicionais, setAdicionais] = useState<Adicional[]>([])
@@ -100,7 +73,7 @@ export default function AdminProdutosPage() {
     | null
   >(null)
   const [activeTab, setActiveTab] = useState<string>("todos")
-  const { query: searchQuery } = useAdminHeaderSearch({
+  const { query: searchQuery, setQuery: setSearchQuery } = useAdminHeaderSearch({
     placeholder: "Buscar item...",
     ariaLabel: "Buscar produtos ou adicionais",
   })
@@ -290,7 +263,9 @@ export default function AdminProdutosPage() {
     try {
       const allProducts = await productsManager.getProducts({ strict: true })
       setProducts(allProducts)
+      setProductsStatus("ready")
     } catch (err) {
+      setProductsStatus("error")
       console.error("Erro ao carregar produtos:", err)
       appToast.error(
         "Erro ao carregar produtos",
@@ -677,860 +652,307 @@ export default function AdminProdutosPage() {
   }, [products, editingProduct?.id])
 
   if (loading || !isAdmin) {
-    return <AdminTableSkeleton rows={8} />
+    return <AdminScreenSkeleton rows={8} />
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F7F8] flex flex-col">
-      <main className="container mx-auto px-3 py-3 lg:px-4 lg:py-6 max-w-6xl flex-1">
-        {isOffline && (
-          <div
-            role="status"
-            className="mb-4 flex items-center gap-2.5 rounded-xl border border-[#C1440E]/35 bg-[#FFF4EE] px-3.5 py-2.5 text-xs text-[#8F2E07]"
-          >
-            <WifiOff className="h-4 w-4 shrink-0 text-[#C1440E]" />
-            <span>
-              <strong className="font-bold">Sem conexão com a internet.</strong>{" "}
-              Algumas ações estão indisponíveis até a conexão retornar.
-            </span>
-          </div>
-        )}
-
-        {/* Top Header Bar */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 md:gap-4 mb-3 lg:mb-6">
-          <div>
-            <Link
-              href="/admin"
-              className="hidden lg:inline-flex items-center text-xs font-bold text-gray-500 hover:text-amber-600 transition-colors mb-1.5"
-            >
-              <ArrowLeft className="h-3.5 w-3.5 mr-1" />
-              Painel Geral
-            </Link>
-            <div className="flex items-center gap-2 lg:gap-3">
-              <h1 className="text-lg lg:text-2xl font-black text-gray-900 tracking-tight">Gestor de Cardápio</h1>
-              <span className="text-xs bg-amber-100 text-amber-800 font-bold px-2.5 py-0.5 rounded-full">
-                {products.length} itens ativos
-              </span>
-            </div>
-            <p className="hidden lg:block text-xs text-gray-500 mt-0.5">
-              Altere preços, pause itens esgotados e gerencie adicionais em tempo real.
-            </p>
-          </div>
-
-          <div className="flex lg:flex-wrap items-center gap-2">
-            <Button
-              onClick={() => setIsCategoryModalOpen(true)}
-              disabled={isOffline}
-              title={isOffline ? "Sem conexão com a internet" : undefined}
-              variant="outline"
-              className="bg-[#FEF8EC] border-[#E3A008]/50 hover:bg-[#FCEFC7] text-[#8A6100] font-bold rounded-lg lg:rounded-xl text-xs h-10 px-2.5 lg:px-4 flex-1 lg:flex-none shadow-none lg:shadow-sm"
-            >
-              <FolderPlus className="h-4 w-4 mr-1 lg:mr-1.5 text-[#C1440E]" />
-              <span className="lg:hidden">Categoria</span>
-              <span className="hidden lg:inline">+ Nova Categoria</span>
-            </Button>
-            <Button
-              onClick={() => handleOpenAdicionalDialog()}
-              variant="outline"
-              className="bg-white border-gray-200 hover:bg-gray-50 text-gray-700 font-bold rounded-lg lg:rounded-xl text-xs h-10 px-2.5 lg:px-4 flex-1 lg:flex-none shadow-none lg:shadow-sm"
-            >
-              <Plus className="h-4 w-4 mr-1 lg:mr-1.5 text-purple-600" />
-              <span className="lg:hidden">Adicional</span>
-              <span className="hidden lg:inline">Novo Adicional</span>
-            </Button>
-            <Button
-              onClick={() => handleOpenDialog()}
-              className="bg-[#EA1D2C] hover:bg-[#d01826] text-white font-bold rounded-lg lg:rounded-xl text-xs h-10 px-2.5 lg:px-5 flex-1 lg:flex-none shadow-none lg:shadow-sm"
-            >
-              <Plus className="h-4 w-4 mr-1 lg:mr-1.5" />
-              <span className="lg:hidden">Produto</span>
-              <span className="hidden lg:inline">Novo Produto</span>
-            </Button>
-          </div>
-        </div>
-
-        {/* Sticky iFood Category Pills Bar */}
-        <div className="sticky top-0 z-20 bg-[#F7F7F8]/95 backdrop-blur-md py-2 -mx-3 px-3 lg:py-3 lg:-mx-4 lg:px-4 border-b border-gray-200/80 mb-3 lg:mb-6">
-          {/* Category Pills */}
-          <div className="min-w-0 w-full flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none md:flex-wrap md:overflow-visible md:pb-0">
-            <button
-              type="button"
-              aria-pressed={activeTab === "todos"}
-              onClick={() => setActiveTab("todos")}
-              className={`shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shadow-sm border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E3A008] focus-visible:ring-offset-1 ${
-                activeTab === "todos"
-                  ? "bg-gray-900 text-white border-gray-900 shadow-gray-200"
-                  : "bg-white text-gray-600 border-gray-200 hover:bg-gray-50 hover:text-gray-900"
-              }`}
-            >
-              <LayoutGrid className={`h-3.5 w-3.5 shrink-0 ${activeTab === "todos" ? "text-amber-400" : "text-gray-400"}`} />
-              <span>Todos</span>
-              <span
-                className={`text-[10px] px-1.5 py-0.5 rounded-full font-black ${
-                  activeTab === "todos" ? "bg-gray-800 text-white" : "bg-gray-100 text-gray-600"
-                }`}
-              >
-                {products.length}
-              </span>
-            </button>
-
-            {categories.map((cat) => {
-              const isActive = activeTab === cat.slug
-              const count = categoryCounts[cat.slug] || 0
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  aria-pressed={isActive}
-                  onClick={() => setActiveTab(cat.slug)}
-                  className={`shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shadow-sm border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E3A008] focus-visible:ring-offset-1 ${
-                    isActive
-                      ? "bg-gray-900 text-white border-gray-900 shadow-gray-200"
-                      : "bg-white text-gray-600 border-gray-200 hover:bg-gray-50 hover:text-gray-900"
-                  }`}
-                >
-                  <span
-                    className={
-                      isActive
-                        ? "inline-flex items-center justify-center rounded-md bg-white/95 p-0.5 shrink-0"
-                        : "inline-flex items-center justify-center shrink-0"
-                    }
-                  >
-                    <CategoryIcon
-                      iconUrl={cat.icon_url}
-                      iconType={cat.icon_type}
-                      fallbackIcon={cat.fallback_icon}
-                      accentColor={cat.accent_color}
-                      iconScale={cat.icon_scale}
-                      sizeClassName="w-4 h-4 shrink-0"
-                      iconClassName="w-3 h-3"
-                    />
-                  </span>
-                  <span>{cat.name}</span>
-                  <span
-                    className={`text-[10px] px-1.5 py-0.5 rounded-full font-black ${
-                      isActive ? "bg-gray-800 text-white" : "bg-gray-100 text-gray-600"
-                    }`}
-                  >
-                    {count}
-                  </span>
-                </button>
-              )
-            })}
-
-            <button
-              type="button"
-              aria-pressed={activeTab === "adicionais"}
-              onClick={() => setActiveTab("adicionais")}
-              className={`shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shadow-sm border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E3A008] focus-visible:ring-offset-1 ${
-                activeTab === "adicionais"
-                  ? "bg-gray-900 text-white border-gray-900 shadow-gray-200"
-                  : "bg-white text-gray-600 border-gray-200 hover:bg-gray-50 hover:text-gray-900"
-              }`}
-            >
-              <Layers className={`h-3.5 w-3.5 shrink-0 ${activeTab === "adicionais" ? "text-amber-400" : "text-gray-400"}`} />
-              <span>Adicionais</span>
-              <span
-                className={`text-[10px] px-1.5 py-0.5 rounded-full font-black ${
-                  activeTab === "adicionais" ? "bg-gray-800 text-white" : "bg-gray-100 text-gray-600"
-                }`}
-              >
-                {adicionais.length}
-              </span>
-            </button>
-          </div>
-        </div>
-
-        {/* Content Area */}
-        {activeTab === "adicionais" ? (
-          /* Adicionais Manager Standard View */
-          <div className="space-y-3 lg:space-y-6">
-            {filteredAdicionais.length === 0 ? (
-              <div className="text-center px-4 py-8 lg:py-16 lg:p-8 bg-white rounded-xl lg:rounded-2xl border border-dashed border-gray-200">
-                <Layers className="h-8 w-8 lg:h-10 lg:w-10 text-gray-300 mx-auto mb-2 lg:mb-3" />
-                <p className="text-sm font-bold text-gray-700">Nenhum adicional encontrado</p>
-                <p className="text-xs text-gray-400 mt-1">Clique em "Novo Adicional" para cadastrar complementos.</p>
-              </div>
-            ) : (
-              ADICIONAL_CATEGORIAS.map((cat) => {
-                const groupItems = filteredAdicionais.filter((a) => getAdicionalCategory(a) === cat.key)
-                if (groupItems.length === 0) return null
-
-                const CatIcon = cat.icon
-                return (
-                  <div key={cat.key} className="bg-white rounded-xl lg:rounded-2xl border border-gray-200/90 shadow-none lg:shadow-sm overflow-hidden">
-                    <div className="px-3 py-2.5 lg:px-5 lg:py-3.5 bg-gray-50/70 border-b border-gray-100 flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <span className={`p-1.5 rounded-lg border text-xs ${cat.color}`}>
-                          <CatIcon className="h-3.5 w-3.5" />
-                        </span>
-                        <h3 className="font-bold text-xs uppercase tracking-wider text-gray-800">{cat.label}</h3>
-                      </div>
-                      <span className="text-[11px] font-bold text-gray-400">{groupItems.length} itens</span>
-                    </div>
-
-                    <div className="divide-y divide-gray-100">
-                      {groupItems.map((adicional) => (
-                        <div
-                          key={adicional.id}
-                          className="px-3 py-1.5 lg:px-5 lg:py-3.5 flex items-center justify-between gap-3 lg:gap-4 hover:bg-gray-50/50 transition-colors"
-                        >
-                          <div className="min-w-0 flex-1">
-                            <p className="font-bold text-sm text-gray-900 truncate">{adicional.name}</p>
-                            <span className="text-xs font-black text-amber-600">
-                              + R$ {Number(adicional.price).toFixed(2).replace(".", ",")}
-                            </span>
-                          </div>
-
-                          <div className="flex items-center gap-1 lg:gap-2">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="h-10 lg:h-8 px-2.5 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 text-xs font-semibold"
-                              onClick={() => handleOpenAdicionalDialog(adicional)}
-                            >
-                              <Edit className="h-3.5 w-3.5 mr-1" />
-                              Editar
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="h-10 w-10 lg:h-8 lg:w-auto px-2 rounded-lg text-red-500 hover:text-red-700 hover:bg-red-50 text-xs"
-                              aria-label="Excluir adicional"
-                              onClick={() => handleDeleteAdicional(adicional.id)}
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </Button>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )
-              })
-            )}
-          </div>
-        ) : (
-          /* Products List Standard View */
-          <div>
-            {filteredProducts.length === 0 ? (
-              <div className="text-center px-4 py-8 lg:py-16 lg:p-8 bg-white rounded-xl lg:rounded-2xl border border-dashed border-gray-200">
-                <Package className="h-8 w-8 lg:h-10 lg:w-10 text-gray-300 mx-auto mb-2 lg:mb-3" />
-                <p className="text-sm font-bold text-gray-700">Nenhum produto nesta categoria</p>
-                <p className="text-xs text-gray-400 mt-1">Clique em "Novo Produto" para adicionar itens ao cardápio.</p>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-2 lg:gap-4">
-                {filteredProducts.map((product) => {
-                  const isAvailable = product.available !== false
-                  const productCategory = findProductCategory(product)
-                  return (
-                    <Card
-                      key={product.id}
-                      className={`border py-0 gap-0 lg:py-6 lg:gap-6 rounded-xl lg:rounded-2xl shadow-none lg:shadow-sm transition-all overflow-hidden ${
-                        isAvailable
-                          ? "bg-white border-gray-200/90 hover:border-gray-300 hover:shadow-md"
-                          : "bg-gray-50/70 border-gray-200 opacity-80"
-                      }`}
-                    >
-                      <CardContent className="p-3 lg:p-4 flex flex-col justify-between h-full">
-                        <div className="flex gap-3 lg:gap-3.5 items-start">
-                          {/* Photo Thumbnail */}
-                          <div className="relative w-14 h-14 lg:w-20 lg:h-20 rounded-lg lg:rounded-xl bg-gray-100 overflow-hidden flex-shrink-0 border border-gray-100">
-                            {product.image ? (
-                              <img
-                                src={product.image}
-                                alt={product.name}
-                                className={`w-full h-full object-cover transition-all ${
-                                  !isAvailable ? "grayscale contrast-75" : ""
-                                }`}
-                              />
-                            ) : (
-                              <div className="w-full h-full flex items-center justify-center text-gray-300">
-                                <ImageIcon className="h-6 w-6" />
-                              </div>
-                            )}
-                            {!isAvailable && (
-                              <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                                <span className="text-[9px] font-black uppercase text-white bg-red-600/90 px-1 py-0.5 rounded">
-                                  Pausado
-                                </span>
-                              </div>
-                            )}
-                          </div>
-
-                          {/* Info Column */}
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-start justify-between gap-2">
-                              <h3 className="font-extrabold text-sm text-gray-900 leading-snug line-clamp-1">
-                                {product.name}
-                              </h3>
-                            </div>
-
-                            <p className="text-xs text-gray-500 line-clamp-1 lg:line-clamp-2 mt-0.5 leading-relaxed">
-                              {product.description || "Sem descrição informada."}
-                            </p>
-
-                            <div className="mt-1.5 lg:mt-2 flex flex-wrap items-baseline gap-1.5 sm:gap-2">
-                              {(product.originalPrice ?? product.original_price) &&
-                                (product.originalPrice ?? product.original_price)! > product.price && (
-                                  <span className="text-xs text-gray-400 line-through font-medium">
-                                    R$ {(product.originalPrice ?? product.original_price)!.toFixed(2).replace(".", ",")}
-                                  </span>
-                                )}
-                              <span className="text-base font-black text-gray-900">
-                                R$ {product.price.toFixed(2).replace(".", ",")}
-                              </span>
-                              {(product.originalPrice ?? product.original_price) &&
-                                (product.originalPrice ?? product.original_price)! > product.price && (
-                                  <span className="text-[10px] font-black bg-[#008941] text-white px-1.5 py-0.5 rounded-full">
-                                    -{Math.round(
-                                      (((product.originalPrice ?? product.original_price)! - product.price) /
-                                        (product.originalPrice ?? product.original_price)!) *
-                                        100,
-                                    )}%
-                                  </span>
-                                )}
-                              {(product.isFeatured || product.is_featured) && (
-                                <span className="text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded-md flex items-center gap-0.5">
-                                  <Sparkles className="w-2.5 h-2.5 text-[#E3A008]" /> Destaque
-                                </span>
-                              )}
-                              {(product.badgeText || product.badge_text) && (
-                                <span className="text-[10px] font-semibold text-blue-700 bg-blue-50 border border-blue-200/60 px-1.5 py-0.5 rounded-md">
-                                  {product.badgeText || product.badge_text}
-                                </span>
-                              )}
-                              {activeTab === "todos" && (
-                                <span className="text-[10px] font-bold text-gray-700 bg-gray-100 border border-gray-200/80 px-1.5 py-0.5 rounded-md inline-flex items-center gap-1">
-                                  {productCategory && (
-                                    <CategoryIcon
-                                      iconUrl={productCategory.icon_url}
-                                      iconType={productCategory.icon_type}
-                                      fallbackIcon={productCategory.fallback_icon}
-                                      accentColor={productCategory.accent_color}
-                                      iconScale={productCategory.icon_scale}
-                                      sizeClassName="w-3.5 h-3.5"
-                                      iconClassName="w-2.5 h-2.5"
-                                    />
-                                  )}
-                                  {productCategory?.name || product.category}
-                                </span>
-                              )}
-                              {product.adicionais && product.adicionais.length > 0 && (
-                                <span className="text-[10px] font-semibold text-purple-700 bg-purple-50 border border-purple-200/60 px-1.5 py-0.5 rounded-md">
-                                  {product.adicionais.length} adicionais
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Card Bottom Controls: Quick Stock Pause & Actions */}
-                        <div className="mt-2.5 pt-2 lg:mt-3.5 lg:pt-3 border-t border-gray-100 flex items-center justify-between gap-3">
-                          {/* Quick Pause Switch */}
-                          <div className="flex items-center gap-2">
-                            <Switch
-                              id={`switch-${product.id}`}
-                              checked={isAvailable}
-                              onCheckedChange={() => handleToggleAvailability(product)}
-                              className="data-[state=checked]:bg-emerald-600 data-[state=unchecked]:bg-gray-300"
-                            />
-                            <label
-                              htmlFor={`switch-${product.id}`}
-                              className={`text-xs font-bold cursor-pointer select-none ${
-                                isAvailable ? "text-emerald-700" : "text-gray-400"
-                              }`}
-                            >
-                              {isAvailable ? "Disponível" : "Pausado"}
-                            </label>
-                          </div>
-
-                          {/* Edit / Delete Buttons */}
-                          <div className="flex items-center gap-1.5">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              className="h-10 lg:h-8 px-3 rounded-lg lg:rounded-xl border-gray-200 text-xs font-bold text-gray-700 hover:bg-gray-50 shadow-none"
-                              onClick={() => handleOpenDialog(product)}
-                            >
-                              <Edit className="h-3.5 w-3.5 mr-1 text-gray-500" />
-                              Editar
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="h-10 w-10 lg:h-8 lg:w-auto px-2 rounded-lg lg:rounded-xl text-red-500 hover:text-red-700 hover:bg-red-50"
-                              aria-label="Excluir produto"
-                              onClick={() => handleDeleteProduct(product.id)}
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </Button>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  )
-                })}
-              </div>
-            )}
-          </div>
-        )}
-      </main>
+    <div className="flex flex-col">
+      {!isDesktop ? (
+        <ProdutosMobile
+          products={products}
+          filteredProducts={filteredProducts}
+          adicionais={adicionais}
+          filteredAdicionais={filteredAdicionais}
+          categories={categories}
+          categoryCounts={categoryCounts}
+          groups={ADICIONAL_CATEGORIAS}
+          activeTab={activeTab}
+          onTabChange={setActiveTab}
+          search={searchQuery}
+          onSearchChange={setSearchQuery}
+          status={productsStatus}
+          onRetry={() => {
+            setProductsStatus("loading")
+            loadCategories()
+            loadProducts()
+            loadAdicionais()
+          }}
+          isOffline={isOffline}
+          findCategory={findProductCategory}
+          onNewCategory={() => setIsCategoryModalOpen(true)}
+          onNewProduct={() => handleOpenDialog()}
+          onEditProduct={handleOpenDialog}
+          onDeleteProduct={handleDeleteProduct}
+          onToggle={handleToggleAvailability}
+          onNewAdicional={() => handleOpenAdicionalDialog()}
+          onEditAdicional={handleOpenAdicionalDialog}
+          onDeleteAdicional={handleDeleteAdicional}
+        />
+      ) : (
+        <ProdutosDesktop
+          products={products}
+          filteredProducts={filteredProducts}
+          adicionais={adicionais}
+          filteredAdicionais={filteredAdicionais}
+          categories={categories}
+          categoryCounts={categoryCounts}
+          groups={ADICIONAL_CATEGORIAS}
+          activeTab={activeTab}
+          onTabChange={setActiveTab}
+          search={searchQuery}
+          status={productsStatus}
+          onRetry={() => {
+            setProductsStatus("loading")
+            loadCategories()
+            loadProducts()
+            loadAdicionais()
+          }}
+          isOffline={isOffline}
+          findCategory={findProductCategory}
+          onNewCategory={() => setIsCategoryModalOpen(true)}
+          onNewProduct={() => handleOpenDialog()}
+          onEditProduct={handleOpenDialog}
+          onDeleteProduct={handleDeleteProduct}
+          onToggle={handleToggleAvailability}
+          onNewAdicional={() => handleOpenAdicionalDialog()}
+          onEditAdicional={handleOpenAdicionalDialog}
+          onDeleteAdicional={handleDeleteAdicional}
+        />
+      )}
 
       {/* Dialog para Produtos */}
-      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="sm:max-w-2xl rounded-xl lg:rounded-3xl p-4 lg:p-6 max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="text-xl font-black text-gray-900">
-              {editingProduct ? "Editar Produto" : "Novo Produto no Cardápio"}
-            </DialogTitle>
-            <DialogDescription className="text-xs text-gray-500">
-              Preencha os dados e vincule os adicionais permitidos para este item.
-            </DialogDescription>
-          </DialogHeader>
-
-          <form onSubmit={handleSubmit} className="space-y-5 pt-2">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-3 min-w-0">
-                <div className="space-y-1.5">
-                  <Label className="text-xs font-bold text-gray-700">Nome do Produto *</Label>
-                  <Input
-                    value={formName}
-                    onChange={(e) => setFormName(e.target.value)}
-                    placeholder="Ex: Strogonoff de Alcatra"
-                    className="rounded-xl text-xs h-10 border-gray-200"
-                    required
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <Label className="text-xs font-bold text-gray-700">Categoria *</Label>
-                    <Link
-                      href="/admin/categorias"
-                      className="text-[11px] font-bold text-amber-700 hover:text-amber-800 hover:underline inline-flex items-center gap-1"
-                    >
-                      Gerenciar categorias
-                    </Link>
-                  </div>
-                  <Select value={selectedCategoryObj?.slug ?? formCategory} onValueChange={handleFormCategoryChange}>
-                    <SelectTrigger className="rounded-xl text-xs h-10 border-gray-200">
-                      <SelectValue placeholder="Selecione a categoria" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {categories.map((cat) => (
-                        <SelectItem key={cat.id} value={cat.slug}>
-                          <span className="flex items-center gap-2">
-                            <CategoryIcon
-                              iconUrl={cat.icon_url}
-                              iconType={cat.icon_type}
-                              fallbackIcon={cat.fallback_icon}
-                              accentColor={cat.accent_color}
-                              iconScale={cat.icon_scale}
-                              sizeClassName="w-4 h-4"
-                              iconClassName="w-3 h-3"
-                            />
-                            <span>{cat.name}</span>
-                          </span>
-                        </SelectItem>
-                      ))}
-                      {!selectedCategoryObj && formCategory && (
-                        <SelectItem value={formCategory}>{formCategory}</SelectItem>
-                      )}
-                    </SelectContent>
-                  </Select>
-
-                  {/* Regras ativas da categoria selecionada */}
-                  <div className="rounded-xl bg-amber-50/80 border border-amber-200/80 px-3 py-2 flex flex-wrap items-center gap-2 text-[11px]">
-                    <span className="font-bold text-amber-900">Regras da categoria:</span>
-                    <span
-                      className={`inline-flex items-center px-2 py-0.5 rounded-full font-bold ${
-                        allowsAddons
-                          ? "bg-emerald-100 text-emerald-800"
-                          : "bg-gray-200/80 text-gray-600"
-                      }`}
-                    >
-                      Adicionais: {allowsAddons ? "Ativado" : "Desativado"}
-                    </span>
-                    <span
-                      className={`inline-flex items-center px-2 py-0.5 rounded-full font-bold ${
-                        allowsNotes
-                          ? "bg-emerald-100 text-emerald-800"
-                          : "bg-gray-200/80 text-gray-600"
-                      }`}
-                    >
-                      Observações: {allowsNotes ? "Ativado" : "Desativado"}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label className="text-xs font-bold text-gray-700">Preço Base (R$) *</Label>
-                </div>
-
-                {/* Bloco de Precificação Psicológica & Promoção Reativa */}
-                <div className="p-3.5 bg-gradient-to-br from-amber-50/60 to-orange-50/40 rounded-2xl border border-amber-200 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-black text-[#8A6100] flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5 text-[#E3A008]" />
-                      Precificação & Promoção (iFood)
-                    </span>
-                    {formDiscountPercentage && Number(formDiscountPercentage) > 0 && (
-                      <span className="bg-[#008941] text-white text-[10px] font-black px-2 py-0.5 rounded-full shadow-2xs">
-                        -{formDiscountPercentage}%
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Preço de Venda Final */}
-                  <div className="space-y-1">
-                    <Label className="text-xs font-bold text-gray-800">
-                      Preço Final de Venda ("Por") *
-                    </Label>
-                    <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-500">
-                        R$
-                      </span>
-                      <Input
-                        type="number"
-                        step="0.01"
-                        value={formPrice}
-                        onChange={(e) => handleFinalPriceChange(e.target.value)}
-                        placeholder="28.99"
-                        className="rounded-xl text-xs h-10 pl-9 font-extrabold text-gray-900 border-gray-200 bg-white"
-                        required
-                      />
-                    </div>
-                    <p className="text-[10px] text-gray-500">
-                      Preço real cobrado no carrinho e no pedido
-                    </p>
-                  </div>
-
-                  {/* Sincronização Bidirecional: Preço Riscado "De" e Desconto "%" */}
-                  <div className="grid grid-cols-2 gap-2 pt-1">
-                    <div className="space-y-1">
-                      <Label className="text-[11px] font-bold text-gray-700">
-                        Preço Riscado ("De")
-                      </Label>
-                      <div className="relative">
-                        <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-gray-400">
-                          R$
-                        </span>
-                        <Input
-                          type="number"
-                          step="0.01"
-                          value={formOriginalPrice}
-                          onChange={(e) => handleOriginalPriceChange(e.target.value)}
-                          placeholder="32.99"
-                          className="rounded-xl text-xs h-9 pl-8 border-gray-200 bg-white font-medium"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="space-y-1">
-                      <Label className="text-[11px] font-bold text-gray-700">
-                        Desconto (%)
-                      </Label>
-                      <div className="relative">
-                        <Input
-                          type="number"
-                          step="1"
-                          min="1"
-                          max="99"
-                          value={formDiscountPercentage}
-                          onChange={(e) => handleDiscountPercentageChange(e.target.value)}
-                          placeholder="12"
-                          className="rounded-xl text-xs h-9 pr-7 border-gray-200 bg-white font-medium"
-                        />
-                        <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-gray-400">
-                          %
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Mensagem de Erro/Alerta se original_price <= price */}
-                  {pricingWarning && (
-                    <div className="flex items-center gap-1.5 p-2 rounded-lg bg-red-50 text-red-700 text-[11px] border border-red-200">
-                      <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                      <span>{pricingWarning}</span>
-                    </div>
-                  )}
-
-                  {/* Tag de Destaque e Flag de Home */}
-                  <div className="space-y-2 pt-2 border-t border-amber-200/50">
-                    <div className="space-y-1">
-                      <Label className="text-[11px] font-bold text-gray-700">
-                        Tag no Topo do Card (Opcional)
-                      </Label>
-                      <Input
-                        value={formBadgeText}
-                        onChange={(e) => setFormBadgeText(e.target.value)}
-                        placeholder="Ex: Mais pedido, Promoção, Especial"
-                        className="rounded-xl text-xs h-9 border-gray-200 bg-white"
-                      />
-                    </div>
-
-                    <div className="flex items-center justify-between pt-1">
-                      <div className="space-y-0.5">
-                        <Label className="text-xs font-bold text-gray-800 cursor-pointer">
-                          Destaque na Home
-                        </Label>
-                        <p className="text-[10px] text-gray-500">
-                          Exibir no carrossel de destaques da página inicial
-                        </p>
-                      </div>
-                      <Switch
-                        checked={formIsFeatured}
-                        onCheckedChange={setFormIsFeatured}
-                        className="data-[state=checked]:bg-[#E3A008]"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-              </div>
-
-              <div className="space-y-3 min-w-0">
-                <div className="space-y-2">
-                  <Label className="text-xs font-bold text-gray-700">Imagem do Produto</Label>
-                  <PhotoBankPicker
-                    value={formImage}
-                    onSelect={setFormImage}
-                    enabled={isDialogOpen}
-                    usedUrls={usedImageUrls}
-                    preferredName={formName}
-                  />
-                  <div className="space-y-1 pt-0.5">
-                    <Label htmlFor="product-image-url" className="text-[11px] font-medium text-gray-500">
-                      Ou cole uma URL manualmente
-                    </Label>
-                    <Input
-                      id="product-image-url"
-                      value={formImage}
-                      onChange={(e) => setFormImage(e.target.value)}
-                      placeholder="/products/nome.jpg ou https://..."
-                      className="rounded-lg text-xs h-8 border-gray-200 bg-gray-50/50 text-gray-600 focus:bg-white"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label className="text-xs font-bold text-gray-700">Descrição / Ingredientes</Label>
-                  <Textarea
-                    value={formDescription}
-                    onChange={(e) => setFormDescription(e.target.value)}
-                    placeholder="Descreva os ingredientes detalhadamente..."
-                    className="rounded-xl text-xs h-[100px] border-gray-200 resize-none"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Grouped Adicionais Manager */}
-            {allowsAddons ? (
-              <div className="space-y-3 pt-2 border-t border-gray-100">
-                <div className="flex items-center justify-between">
-                  <Label className="text-xs font-extrabold uppercase tracking-wider text-gray-800">
-                    Adicionais Permitidos ({selectedAdicionais.length} selecionados)
-                  </Label>
-                  <span className="text-[11px] text-gray-400">Marque os grupos que o cliente pode adicionar</span>
-                </div>
-
-                <div className="space-y-3 max-h-60 overflow-y-auto pr-1">
-                  {ADICIONAL_CATEGORIAS.map((cat) => {
-                    const catAdics = adicionais.filter((a) => getAdicionalCategory(a) === cat.key)
-                    if (catAdics.length === 0) return null
-
-                    const allSelected = catAdics.every((a) => selectedAdicionais.includes(a.id))
-
-                    return (
-                      <div key={cat.key} className="p-3 bg-gray-50/80 rounded-xl border border-gray-200/80">
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="text-xs font-bold text-gray-800">{cat.label}</span>
-                          <button
-                            type="button"
-                            onClick={() => toggleAllCategoryAdicionais(cat.key)}
-                            className="text-[10px] font-bold text-amber-700 hover:underline"
-                          >
-                            {allSelected ? "Desmarcar todos" : "Marcar todos"}
-                          </button>
-                        </div>
-
-                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                          {catAdics.map((adicional) => {
-                            const isChecked = selectedAdicionais.includes(adicional.id)
-                            return (
-                              <label
-                                key={adicional.id}
-                                className={`flex items-center space-x-2 p-2 rounded-lg border text-xs cursor-pointer transition-all ${
-                                  isChecked
-                                    ? "bg-amber-50/70 border-amber-300 text-amber-950 font-bold"
-                                    : "bg-white border-gray-200 text-gray-600 hover:bg-gray-100/50"
-                                }`}
-                              >
-                                <Checkbox
-                                  checked={isChecked}
-                                  onCheckedChange={() => toggleAdicional(adicional.id)}
-                                  className="data-[state=checked]:bg-amber-500 data-[state=checked]:border-amber-500"
-                                />
-                                <span className="truncate leading-none">{adicional.name}</span>
-                              </label>
-                            )
-                          })}
-                        </div>
-                      </div>
-                    )
-                  })}
-                </div>
-              </div>
-            ) : (
-              <div className="pt-2 border-t border-gray-100">
-                <div className="rounded-2xl bg-amber-50/70 border border-amber-200/80 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex items-start gap-2.5">
-                    <AlertCircle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
-                    <div className="space-y-0.5">
-                      <p className="text-xs font-bold text-amber-950">
-                        Adicionais desativados para esta categoria
-                      </p>
-                      <p className="text-[11px] text-amber-800/80 leading-relaxed">
-                        A categoria &ldquo;{selectedCategoryObj?.name || formCategory}&rdquo; está configurada para não permitir adicionais.
-                      </p>
-                    </div>
-                  </div>
-                  <Link
-                    href="/admin/categorias"
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-800 hover:text-amber-950 bg-white border border-amber-200 hover:bg-amber-50 px-3 py-1.5 rounded-xl shrink-0 transition-colors"
-                  >
-                    Configurar categoria
-                    <ExternalLink className="h-3.5 w-3.5" />
-                  </Link>
-                </div>
-              </div>
-            )}
-
-            <div className="flex justify-end gap-2 pt-4 border-t border-gray-100">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setIsDialogOpen(false)}
-                disabled={isSaving}
-                className="rounded-xl font-bold text-xs h-10 px-4"
-              >
-                Cancelar
-              </Button>
-              <Button
-                type="submit"
-                disabled={isSaving}
-                className="bg-[#EA1D2C] hover:bg-[#d01826] text-white font-bold rounded-xl text-xs h-10 px-6 shadow-sm"
-              >
-                {isSaving ? "Salvando..." : editingProduct ? "Salvar Alterações" : "Criar Produto"}
-              </Button>
-            </div>
-          </form>
-        </DialogContent>
-      </Dialog>
+      <AdminSheet
+        open={isDialogOpen}
+        onOpenChange={setIsDialogOpen}
+        title={editingProduct ? "Editar produto" : "Novo produto"}
+        subtitle="Cardápio"
+        preventOutsideClose
+        footer={
+          <>
+            <AdminSheetButton variant="ghost" onClick={() => setIsDialogOpen(false)} disabled={isSaving}>
+              Cancelar
+            </AdminSheetButton>
+            <AdminSheetButton type="submit" form="mobile-product-form" disabled={isSaving}>
+              {isSaving ? "Salvando..." : editingProduct ? "Salvar alterações" : "Criar produto"}
+            </AdminSheetButton>
+          </>
+        }
+        desktop={
+          <DesktopModalContent
+            preventOutsideClose
+            title={editingProduct ? "Editar produto" : "Novo produto no cardápio"}
+            subtitle="Preencha os dados e vincule os adicionais permitidos para este item."
+            footer={
+              <>
+                <DesktopModalButton variant="ghost" onClick={() => setIsDialogOpen(false)} disabled={isSaving}>
+                  Cancelar
+                </DesktopModalButton>
+                <DesktopModalButton type="submit" form="desktop-product-form" disabled={isSaving}>
+                  {isSaving ? "Salvando..." : editingProduct ? "Salvar alterações" : "Criar produto"}
+                </DesktopModalButton>
+              </>
+            }
+          >
+            <ProductDesktopForm
+              formId="desktop-product-form"
+              onSubmit={handleSubmit}
+              values={{
+                name: formName,
+                description: formDescription,
+                price: formPrice,
+                originalPrice: formOriginalPrice,
+                discountPercentage: formDiscountPercentage,
+                badgeText: formBadgeText,
+                isFeatured: formIsFeatured,
+                image: formImage,
+              }}
+              onName={setFormName}
+              onDescription={setFormDescription}
+              onPrice={handleFinalPriceChange}
+              onOriginalPrice={handleOriginalPriceChange}
+              onDiscount={handleDiscountPercentageChange}
+              onBadge={setFormBadgeText}
+              onFeatured={setFormIsFeatured}
+              onImage={setFormImage}
+              pricingWarning={pricingWarning}
+              categories={categories}
+              selectedCategory={selectedCategoryObj}
+              categorySlug={formCategory}
+              onCategory={handleFormCategoryChange}
+              allowsAddons={allowsAddons}
+              allowsNotes={allowsNotes}
+              adicionais={adicionais}
+              groups={ADICIONAL_CATEGORIAS}
+              selectedAdicionais={selectedAdicionais}
+              onToggleAdicional={toggleAdicional}
+              onToggleGroup={toggleAllCategoryAdicionais}
+              usedUrls={usedImageUrls}
+              isOffline={isOffline}
+            />
+          </DesktopModalContent>
+        }
+      >
+        <ProductSheetForm
+          formId="mobile-product-form"
+          onSubmit={handleSubmit}
+          values={{
+            name: formName,
+            description: formDescription,
+            price: formPrice,
+            originalPrice: formOriginalPrice,
+            discountPercentage: formDiscountPercentage,
+            badgeText: formBadgeText,
+            isFeatured: formIsFeatured,
+            image: formImage,
+          }}
+          onName={setFormName}
+          onDescription={setFormDescription}
+          onPrice={handleFinalPriceChange}
+          onOriginalPrice={handleOriginalPriceChange}
+          onDiscount={handleDiscountPercentageChange}
+          onBadge={setFormBadgeText}
+          onFeatured={setFormIsFeatured}
+          onImage={setFormImage}
+          pricingWarning={pricingWarning}
+          categories={categories}
+          selectedCategory={selectedCategoryObj}
+          categorySlug={formCategory}
+          onCategory={handleFormCategoryChange}
+          allowsAddons={allowsAddons}
+          allowsNotes={allowsNotes}
+          adicionais={adicionais}
+          groups={ADICIONAL_CATEGORIAS}
+          selectedAdicionais={selectedAdicionais}
+          onToggleAdicional={toggleAdicional}
+          onToggleGroup={toggleAllCategoryAdicionais}
+          usedUrls={usedImageUrls}
+          isOffline={isOffline}
+        />
+      </AdminSheet>
 
       {/* Dialog para Adicionais */}
-      <Dialog open={isAdicionalDialogOpen} onOpenChange={setIsAdicionalDialogOpen}>
-        <DialogContent className="max-w-md rounded-xl lg:rounded-3xl p-4 lg:p-6">
-          <DialogHeader>
-            <DialogTitle className="text-xl font-black text-gray-900">
-              {editingAdicional ? "Editar Adicional" : "Novo Adicional"}
-            </DialogTitle>
-            <DialogDescription className="text-xs text-gray-500">
-              Defina o nome, preço e categoria para organizar seu cardápio.
-            </DialogDescription>
-          </DialogHeader>
+      <AdminSheet
+        open={isAdicionalDialogOpen}
+        onOpenChange={setIsAdicionalDialogOpen}
+        title={editingAdicional ? "Editar adicional" : "Novo adicional"}
+        subtitle="Cardápio"
+        preventOutsideClose
+        footer={
+          <>
+            <AdminSheetButton variant="ghost" onClick={() => setIsAdicionalDialogOpen(false)}>
+              Cancelar
+            </AdminSheetButton>
+            <AdminSheetButton onClick={handleSaveAdicional} disabled={isSaving}>
+              {isSaving ? "Salvando..." : editingAdicional ? "Salvar" : "Criar adicional"}
+            </AdminSheetButton>
+          </>
+        }
+        desktop={
+          <DesktopModalContent
+            width={560}
+            preventOutsideClose
+            title={editingAdicional ? "Editar adicional" : "Novo adicional"}
+            subtitle="Defina o nome, preço e categoria para organizar seu cardápio."
+            footer={
+              <>
+                <DesktopModalButton variant="ghost" onClick={() => setIsAdicionalDialogOpen(false)}>
+                  Cancelar
+                </DesktopModalButton>
+                <DesktopModalButton onClick={handleSaveAdicional} disabled={isSaving}>
+                  {isSaving ? "Salvando..." : editingAdicional ? "Salvar alterações" : "Criar adicional"}
+                </DesktopModalButton>
+              </>
+            }
+          >
+            <AdicionalDesktopForm
+              name={formAdicionalName}
+              onName={setFormAdicionalName}
+              price={formAdicionalPrice}
+              onPrice={setFormAdicionalPrice}
+              category={formAdicionalCategoria}
+              onCategory={setFormAdicionalCategoria}
+              groups={ADICIONAL_CATEGORIAS}
+            />
+          </DesktopModalContent>
+        }
+      >
+        <AdicionalSheetForm
+          name={formAdicionalName}
+          onName={setFormAdicionalName}
+          price={formAdicionalPrice}
+          onPrice={setFormAdicionalPrice}
+          category={formAdicionalCategoria}
+          onCategory={setFormAdicionalCategoria}
+          groups={ADICIONAL_CATEGORIAS}
+        />
+      </AdminSheet>
 
-          <div className="space-y-4 py-2">
-            <div className="space-y-1.5">
-              <Label className="text-xs font-bold text-gray-700">Nome do Adicional *</Label>
-              <Input
-                value={formAdicionalName}
-                onChange={(e) => setFormAdicionalName(e.target.value)}
-                placeholder="Ex: Bacon Extra Crocante"
-                className="rounded-xl text-xs h-10 border-gray-200"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label className="text-xs font-bold text-gray-700">Preço (R$) *</Label>
-              <Input
-                type="number"
-                step="0.01"
-                value={formAdicionalPrice}
-                onChange={(e) => setFormAdicionalPrice(e.target.value)}
-                placeholder="0.00"
-                className="rounded-xl text-xs h-10 border-gray-200"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label className="text-xs font-bold text-gray-700">Categoria do Adicional *</Label>
-              <Select value={formAdicionalCategoria} onValueChange={setFormAdicionalCategoria}>
-                <SelectTrigger className="rounded-xl text-xs h-10 border-gray-200">
-                  <SelectValue placeholder="Selecione a categoria" />
-                </SelectTrigger>
-                <SelectContent>
-                  {ADICIONAL_CATEGORIAS.map((cat) => (
-                    <SelectItem key={cat.key} value={cat.key}>
-                      {cat.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="flex justify-end gap-2 pt-3 border-t border-gray-100">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setIsAdicionalDialogOpen(false)}
-                className="rounded-xl font-bold text-xs h-10 px-4"
-              >
+      {!isDesktop ? (
+        <AdminSheet
+          open={Boolean(pendingDelete)}
+          onOpenChange={(open) => {
+            if (!open) setPendingDelete(null)
+          }}
+          title={pendingDelete?.type === "adicional" ? "Excluir adicional?" : "Excluir produto?"}
+          subtitle="Essa ação não pode ser desfeita."
+          footer={
+            <>
+              <AdminSheetButton variant="ghost" onClick={() => setPendingDelete(null)}>
                 Cancelar
-              </Button>
-              <Button
-                onClick={handleSaveAdicional}
-                className="bg-gray-900 hover:bg-black text-white font-bold rounded-xl text-xs h-10 px-6 shadow-sm"
-              >
-                Salvar
-              </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      <AlertDialog
+              </AdminSheetButton>
+              <AdminSheetButton variant="danger" onClick={handleConfirmDelete}>
+                Excluir
+              </AdminSheetButton>
+            </>
+          }
+        >
+          <AdminSheetBlock>
+            <p className="break-words text-[14px] font-extrabold">
+              {pendingDelete?.type === "product"
+                ? products.find((p) => p.id === pendingDelete.id)?.name
+                : adicionais.find((a) => a.id === pendingDelete?.id)?.name}
+            </p>
+            <p className="text-[12px] font-medium text-[#6B6157]">
+              {pendingDelete?.type === "adicional"
+                ? "Tem certeza que deseja excluir este adicional?"
+                : "Tem certeza que deseja excluir este produto do cardápio?"}
+            </p>
+          </AdminSheetBlock>
+        </AdminSheet>
+      ) : (
+      <DesktopModal
         open={Boolean(pendingDelete)}
         onOpenChange={(open) => {
           if (!open) setPendingDelete(null)
         }}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              {pendingDelete?.type === "product" ? "Excluir produto?" : "Excluir adicional?"}
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              {pendingDelete?.type === "product"
-                ? "Tem certeza que deseja excluir este produto do cardápio?"
-                : "Tem certeza que deseja excluir este adicional?"}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleConfirmDelete}
-              className="bg-red-600 hover:bg-red-700 text-white"
-            >
+        width={520}
+        title={pendingDelete?.type === "product" ? "Excluir produto?" : "Excluir adicional?"}
+        subtitle="Essa ação não pode ser desfeita."
+        footer={
+          <>
+            <DesktopModalButton variant="ghost" onClick={() => setPendingDelete(null)}>
+              Cancelar
+            </DesktopModalButton>
+            <DesktopModalButton variant="danger" onClick={handleConfirmDelete}>
               Excluir
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+            </DesktopModalButton>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-1 rounded-[18px] border border-[#ECE7E0] bg-white/80 p-4">
+          <p className="break-words text-[15px] font-extrabold text-[#1F1B16]">
+            {pendingDelete?.type === "product"
+              ? products.find((p) => p.id === pendingDelete.id)?.name
+              : adicionais.find((a) => a.id === pendingDelete?.id)?.name}
+          </p>
+          <p className="text-[13px] font-medium text-[#6B6157]">
+            {pendingDelete?.type === "product"
+              ? "Tem certeza que deseja excluir este produto do cardápio?"
+              : "Tem certeza que deseja excluir este adicional?"}
+          </p>
+        </div>
+      </DesktopModal>
+      )}
 
       <CategoryFormModal
         open={isCategoryModalOpen}

@@ -7,7 +7,7 @@ const src = () => readFileSync(page, 'utf8')
 
 test('pagina /admin/saude existe e esta no menu do admin', () => {
   assert.ok(existsSync(page))
-  const layout = readFileSync('app/admin/layout.tsx', 'utf8')
+  const layout = readFileSync('components/admin/admin-desktop-shell.tsx', 'utf8')
   assert.match(layout, /href:\s*"\/admin\/saude"/)
 })
 

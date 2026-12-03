@@ -3,20 +3,10 @@
 import { appToast } from "@/lib/app-toast"
 
 import { useEffect, useState, useRef } from "react"
-import { Button } from "@/components/ui/button"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
 import { useAuth } from "@/lib/auth-context"
 import { useRouter } from "next/navigation"
 import { AdminTableSkeleton } from "@/components/skeletons/admin-skeleton"
 import {
-  ArrowLeft,
   Image as ImageIcon,
   Trash2,
   Copy,
@@ -34,7 +24,26 @@ import {
   ImageCategory,
   WebpConversionProgress,
 } from "@/lib/image-upload-manager"
-import Link from "next/link"
+import { AdminSkeleton, useAdminIsDesktop } from "@/components/admin/admin-kit"
+import { AdminImageArea, AdminSheet, AdminSheetButton } from "@/components/admin/admin-sheet"
+import { ImagensMobileView } from "./mobile-view"
+import {
+  DesktopButton,
+  DesktopCard,
+  DesktopCardTitle,
+  DesktopChips,
+  DesktopEmptyState,
+  DesktopIconChip,
+  DesktopModalButton,
+  DesktopModalContent,
+  DesktopNotice,
+  DesktopPage,
+  DesktopPageHeader,
+  DesktopPill,
+  desktopCardClass,
+  desktopFocus,
+  useAdminOffline,
+} from "@/components/admin/admin-desktop-kit"
 import { isAdmin as checkIsAdminRole } from "@/lib/supabase/admin"
 
 const IMAGE_CATEGORY_OPTIONS: ReadonlyArray<{
@@ -54,6 +63,9 @@ const CATEGORY_META: Record<ImageCategory, { label: string; badgeColor: string }
   brand: { label: "Logo / Identidade", badgeColor: "bg-violet-600 text-white" },
   general: { label: "Geral", badgeColor: "bg-blue-600 text-white" },
 }
+
+/** Desktop: quantas imagens aparecem por vez na galeria (carrega o resto sob demanda). */
+const DESKTOP_PAGE_SIZE = 24
 
 const CATEGORIES: ReadonlyArray<{
   key: "all" | ImageCategory
@@ -114,11 +126,21 @@ export default function AdminImagensPage() {
   const [loadingImages, setLoadingImages] = useState(true)
   const [selectedCategory, setSelectedCategory] = useState<"all" | ImageCategory>("all")
   const [uploadCategory, setUploadCategory] = useState<ImageCategory>("product")
-  const { query: searchQuery } = useAdminHeaderSearch({
+  const isDesktop = useAdminIsDesktop()
+  const offline = useAdminOffline()
+  const [loadError, setLoadError] = useState(false)
+  const { query: searchQuery, setQuery: setSearchQuery } = useAdminHeaderSearch({
     placeholder: "Buscar imagem por nome...",
     ariaLabel: "Buscar imagem por nome",
   })
   const [copiedId, setCopiedId] = useState<string | null>(null)
+  // Desktop: galeria paginada no cliente; volta ao início quando o filtro ou a busca mudam
+  const [visibleCount, setVisibleCount] = useState(DESKTOP_PAGE_SIZE)
+  const [pageKey, setPageKey] = useState(`${selectedCategory}|${searchQuery}`)
+  if (pageKey !== `${selectedCategory}|${searchQuery}`) {
+    setPageKey(`${selectedCategory}|${searchQuery}`)
+    setVisibleCount(DESKTOP_PAGE_SIZE)
+  }
   const [dimensions, setDimensions] = useState<Record<string, string>>({})
   const [updatingCategoryIds, setUpdatingCategoryIds] = useState<Record<string, boolean>>({})
 
@@ -183,6 +205,7 @@ export default function AdminImagensPage() {
   const loadImages = async () => {
     try {
       setLoadingImages(true)
+      setLoadError(false)
       const allImages = await imageUploadManager.getAllImages()
 
 
@@ -191,6 +214,7 @@ export default function AdminImagensPage() {
       setImages(allImages)
     } catch (error) {
       console.error("Erro ao carregar imagens:", error)
+      setLoadError(true)
     } finally {
       setLoadingImages(false)
     }
@@ -447,518 +471,552 @@ export default function AdminImagensPage() {
   }
 
   if (loading || !isAdmin) {
-    return <AdminTableSkeleton rows={6} />
+    return isDesktop ? (
+      <AdminTableSkeleton rows={6} />
+    ) : (
+      <div role="status" aria-label="Carregando galeria" className="flex flex-col gap-3 px-5 pt-4">
+        <AdminSkeleton className="h-12" />
+        <AdminSkeleton className="h-[240px] rounded-[22px]" />
+        <AdminSkeleton className="h-[260px] rounded-[22px]" />
+      </div>
+    )
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F9FA] text-[#1A1A1A]">
-      <main className="flex-1 py-3 px-3 md:px-8 lg:py-8">
-        <div className="container mx-auto max-w-7xl">
-          {/* Header Bar */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 md:gap-4 mb-3 lg:mb-8">
-            <div>
-              <Link href="/admin">
-                <Button variant="ghost" size="sm" className="mb-1 lg:mb-2 text-stone-600 hover:text-stone-900 hover:bg-stone-200/60 font-semibold gap-2 -ml-2">
-                  <ArrowLeft className="h-4 w-4" /> Voltar ao Painel
-                </Button>
-              </Link>
-              <div className="flex items-center gap-3">
-                <div className="hidden lg:flex h-12 w-12 bg-gradient-to-tr from-[#C1440E] to-[#E3A008] rounded-2xl items-center justify-center shadow-md shadow-amber-500/10">
-                  <ImageIcon className="h-6 w-6 text-white" />
-                </div>
-                <div>
-                  <h1 className="text-lg md:text-3xl font-extrabold text-[#1A1A1A] tracking-tight">Galeria de Mídia</h1>
-                  <p className="hidden lg:block text-stone-500 text-xs md:text-sm">Biblioteca centralizada de assets, fotos de cardápio e banners</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
+    <div className="min-h-screen flex flex-col text-[#1A1A1A] lg:text-[#1F1B16]">
+      {!isDesktop ? (
+        <ImagensMobileView
+          options={IMAGE_CATEGORY_OPTIONS}
+          filters={CATEGORIES.map((c) => ({ value: c.key, label: c.label, count: getCategoryCount(c.key) }))}
+          images={filteredImages}
+          totalCount={images.length}
+          loading={loadingImages}
+          loadError={loadError}
+          onReload={loadImages}
+          search={searchQuery}
+          onSearch={setSearchQuery}
+          selected={selectedCategory}
+          onSelect={setSelectedCategory}
+          uploadCategory={uploadCategory}
+          onUploadCategory={setUploadCategory}
+          uploadBusy={isUploadBusy}
+          uploading={uploading}
+          uploadProgress={uploadProgress}
+          uploadError={uploadError}
+          onPickFiles={() => fileInputRef.current?.click()}
+          fileInput={
+            <input
+              ref={fileInputRef}
+              type="file"
+              multiple
+              accept="image/jpeg,image/png,image/webp"
+              className="hidden"
+              onChange={(e) => handleFileUpload(e.target.files)}
+              disabled={isUploadBusy}
+            />
+          }
+          onDragOver={handleDragOver}
+          onDrop={handleDrop}
+          legacyCount={legacyCount}
+          mutationActive={isAnyMutationActive}
+          onConvert={() => setShowConvertModal(true)}
+          copiedId={copiedId}
+          onCopy={handleCopyUrl}
+          onDelete={setImageToDelete}
+          deleteDisabled={isConvertingWebp || isDeleting || uploading}
+          updatingIds={updatingCategoryIds}
+          onChangeCategory={handleCategoryChange}
+          dimensions={dimensions}
+          onImageLoad={handleImageLoad}
+          previewSrc={getImagePreviewSrc}
+          imageUrl={getImageUrl}
+          formatLabel={(image) => getImageFormat(image).label}
+        />
+      ) : (
+      <DesktopPage>
+        <DesktopPageHeader
+          kicker="Cloud storage"
+          title="Galeria de Mídia"
+          subtitle="Biblioteca centralizada de assets, fotos de cardápio e banners"
+          actions={
+            <>
               {legacyCount > 0 && (
-                <Button
-                  size="sm"
+                <DesktopButton
+                  variant="amberSoft"
                   onClick={() => setShowConvertModal(true)}
                   disabled={isAnyMutationActive || legacyCount === 0 || loadingImages}
-                  className="bg-amber-500 hover:bg-amber-600 text-stone-950 font-bold gap-2 shadow-sm rounded-xl whitespace-normal h-auto min-h-10 py-2 px-4 text-left sm:text-center"
                 >
-                  <Sparkles className="h-4 w-4 shrink-0" />
-                  <span>Converter JPG/PNG para WebP</span>
-                  <span className="text-[11px] font-extrabold bg-stone-950/15 text-stone-950 px-1.5 py-0.5 rounded-md shrink-0">
-                    {legacyCount}
-                  </span>
-                </Button>
+                  <Sparkles className="h-4 w-4" aria-hidden />
+                  Converter JPG/PNG para WebP
+                  <span className="rounded-full bg-[#A16207]/14 px-1.5 py-0.5 text-[11px] font-extrabold tabular-nums">{legacyCount}</span>
+                </DesktopButton>
               )}
+              <DesktopButton variant="ghost" onClick={loadImages} disabled={loadingImages || isAnyMutationActive}>
+                <RefreshCw className={`h-4 w-4 text-[#A16207] ${loadingImages ? "animate-spin motion-reduce:animate-none" : ""}`} aria-hidden />
+                {loadingImages ? "Atualizando..." : "Atualizar"}
+              </DesktopButton>
+              <DesktopButton onClick={() => fileInputRef.current?.click()} disabled={isUploadBusy}>
+                <UploadCloud className="h-4 w-4" aria-hidden />
+                {uploading ? "Enviando..." : "Enviar imagem"}
+              </DesktopButton>
+            </>
+          }
+        />
 
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={loadImages}
-                disabled={loadingImages || isAnyMutationActive}
-                className="bg-white border-stone-200 hover:bg-stone-50 text-stone-700 font-medium gap-2 shadow-sm rounded-xl h-10 px-4"
-              >
-                <RefreshCw className={`h-4 w-4 ${loadingImages ? "animate-spin text-amber-800" : "text-stone-500"}`} />
-                Atualizar
-              </Button>
-            </div>
-          </div>
+        {offline && (
+          <DesktopNotice
+            tone="offline"
+            title="Você está sem internet"
+            description="Envios, exclusões e conversões só funcionam com conexão. A galeria mostrada pode estar desatualizada."
+          />
+        )}
 
-          {/* Upload Zone (iFood Media Standard) */}
-          <div className="bg-white border border-stone-200/80 rounded-xl lg:rounded-2xl p-3 md:p-8 lg:shadow-sm mb-3 lg:mb-8">
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 lg:gap-4 pb-3 lg:pb-6 border-b border-stone-100">
-              <div>
-                <h2 className="text-base font-bold text-stone-900 flex items-center gap-2">
-                  <UploadCloud className="h-5 w-5 text-[#E3A008]" /> Enviar nova imagem
-                </h2>
-                <p className="text-xs text-stone-500">Selecione a categoria de destino antes de carregar o arquivo</p>
-              </div>
+        {loadError && (
+          <DesktopNotice
+            tone="error"
+            title="Não foi possível carregar a galeria"
+            description="Verifique sua conexão e tente novamente."
+            onRetry={loadImages}
+          />
+        )}
 
-              {/* Upload Category Selector */}
-              <div className="flex flex-wrap items-center gap-1.5 bg-stone-100/80 p-1 rounded-xl">
-                {IMAGE_CATEGORY_OPTIONS.map(cat => (
-                  <button
-                    key={cat.key}
-                    type="button"
-                    disabled={isUploadBusy}
-                    onClick={() => setUploadCategory(cat.key)}
-                    className={`px-3 py-2 rounded-lg text-xs font-bold transition-all disabled:opacity-60 disabled:cursor-not-allowed ${
-                      uploadCategory === cat.key
-                        ? "bg-white text-stone-900 shadow-sm"
-                        : "text-stone-600 hover:text-stone-900"
-                    }`}
-                  >
-                    {cat.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Drag & Drop Area */}
-            <div
-              onDragOver={handleDragOver}
-              onDragLeave={handleDragLeave}
-              onDrop={handleDrop}
-              onClick={() => {
-                if (!isUploadBusy) fileInputRef.current?.click()
-              }}
-              aria-disabled={isUploadBusy}
-              className={`mt-3 lg:mt-6 border-2 border-dashed rounded-xl lg:rounded-2xl p-4 md:p-10 text-center transition-all ${
-                isUploadBusy
-                  ? "cursor-not-allowed opacity-60 border-stone-200 bg-stone-50/50"
-                  : isDragging
-                  ? "cursor-pointer border-[#E3A008] bg-amber-50/50 scale-[0.99]"
-                  : "cursor-pointer border-stone-200 hover:border-amber-400 bg-stone-50/50 hover:bg-stone-50"
-              }`}
-            >
-              <input
-                ref={fileInputRef}
-                type="file"
-                multiple
-                accept="image/jpeg,image/png,image/webp"
-                className="hidden"
-                onChange={e => handleFileUpload(e.target.files)}
-                disabled={isUploadBusy}
-              />
-
-              <div className="flex flex-col items-center justify-center gap-2 lg:gap-3">
-                <div className={`h-10 w-10 lg:h-14 lg:w-14 rounded-xl lg:rounded-2xl flex items-center justify-center transition-colors ${
-                  isDragging ? "bg-amber-100 text-amber-800" : "bg-white text-stone-400 shadow-sm"
-                }`}>
-                  <UploadCloud className="h-5 w-5 lg:h-7 lg:w-7" />
-                </div>
-
-                <div>
-                  <p className="text-sm font-bold text-stone-800">
-                    Clique para selecionar uma ou mais imagens ou arraste aqui
-                  </p>
-                  <p className="text-xs text-stone-500 mt-1">
-                    Formatos aceitos: JPG, PNG, WebP (Até 5MB por imagem)
-                  </p>
-                </div>
-
-                {uploading && (
-                  <div className="flex items-center gap-2 text-xs font-semibold text-amber-800 bg-amber-50 px-3 py-1.5 rounded-xl text-left break-words max-w-full border border-amber-200 mt-2">
-                    <RefreshCw className="h-3.5 w-3.5 animate-spin shrink-0" />
-                    <span className="min-w-0 break-words">{uploadProgress || "Enviando imagem..."}</span>
-                  </div>
-                )}
-
-                {uploadProgress && !uploading && !uploadError && (
-                  <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-xl text-left break-words max-w-full border border-emerald-200 mt-2">
-                    <Check className="h-3.5 w-3.5 shrink-0" />
-                    <span className="min-w-0 break-words">{uploadProgress}</span>
-                  </div>
-                )}
-
-                {uploadError && (
-                  <div className="flex items-center gap-2 text-xs font-semibold text-rose-700 bg-rose-50 px-3 py-1.5 rounded-xl text-left break-words max-w-full border border-rose-200 mt-2">
-                    <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                    <span className="min-w-0 break-words">{uploadError}</span>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Library Section */}
-          <div className="space-y-3 lg:space-y-4">
-            {/* Filter Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-4 bg-white p-2 lg:p-4 rounded-xl lg:rounded-2xl border border-stone-200/80 lg:shadow-sm">
-              {/* Category Pills */}
-              <div className="flex flex-wrap items-center gap-1.5">
-                {CATEGORIES.map(cat => (
-                  <button
-                    key={cat.key}
-                    type="button"
-                    onClick={() => setSelectedCategory(cat.key)}
-                    className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
-                      selectedCategory === cat.key
-                        ? "bg-[#1A1A1A] text-white shadow-sm"
-                        : "bg-stone-100 text-stone-600 hover:bg-stone-200/80 hover:text-stone-900"
-                    }`}
-                  >
-                    <span>{cat.label}</span>
-                    <span className={`text-[10px] px-1.5 py-0.5 rounded-md font-semibold ${
-                      selectedCategory === cat.key
-                        ? "bg-stone-700 text-stone-200"
-                        : "bg-stone-200 text-stone-600"
-                    }`}>
-                      {getCategoryCount(cat.key)}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Gallery Grid */}
-            {loadingImages ? (
-              <div className="bg-white rounded-xl lg:rounded-2xl border border-stone-200/80 p-6 lg:p-16 text-center lg:shadow-sm">
-                <div className="animate-spin rounded-full h-10 w-10 border-4 border-amber-200 border-t-amber-500 mx-auto mb-3" />
-                <p className="text-stone-600 text-xs font-semibold">Carregando galeria de imagens...</p>
-              </div>
-            ) : filteredImages.length === 0 ? (
-              <div className="bg-white rounded-xl lg:rounded-2xl border border-stone-200/80 p-6 lg:p-16 text-center lg:shadow-sm">
-                <div className="h-10 w-10 lg:h-16 lg:w-16 bg-stone-100 text-stone-400 rounded-full flex items-center justify-center mx-auto mb-3">
-                  <ImageIcon className="h-5 w-5 lg:h-8 lg:w-8" />
-                </div>
-                <h3 className="text-sm font-bold text-stone-800">Nenhuma imagem encontrada</h3>
-                <p className="text-xs text-stone-500 mt-1">
-                  {searchQuery ? "Tente buscar com outro termo." : "Faça o upload da sua primeira foto usando a área acima."}
-                </p>
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-2 lg:gap-4">
-                {filteredImages.map(image => {
-                  const isCopied = copiedId === image.id
-                  const dim = dimensions[image.id]
-                  const categoryMeta = CATEGORY_META[image.category] ?? CATEGORY_META.general
-                  const format = getImageFormat(image)
-                  const isUpdatingCategory = Boolean(updatingCategoryIds[image.id])
-
+        {/* Envio de imagem */}
+        <DesktopCard>
+          <DesktopCardTitle
+            title="Enviar nova imagem"
+            subtitle="Selecione a categoria de destino antes de carregar o arquivo"
+            aside={
+              <div role="radiogroup" aria-label="Categoria de destino do envio" className="flex gap-1 rounded-[16px] bg-[#1F1B16]/[0.06] p-1">
+                {IMAGE_CATEGORY_OPTIONS.map((cat) => {
+                  const active = uploadCategory === cat.key
                   return (
-                    <div
-                      key={image.id}
-                      className="group bg-white rounded-xl lg:rounded-2xl border border-stone-200/80 hover:border-amber-400 lg:shadow-sm lg:hover:shadow-md transition-all overflow-hidden flex flex-col"
+                    <button
+                      key={cat.key}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      disabled={isUploadBusy}
+                      onClick={() => setUploadCategory(cat.key)}
+                      className={`h-9 rounded-[12px] px-3.5 text-[12px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                        active ? "bg-[#1F1B16] text-white" : "text-[#6B6157] hover:text-[#1F1B16]"
+                      } ${desktopFocus}`}
                     >
-                      {/* Thumbnail Container */}
-                      <div className="relative aspect-square w-full bg-stone-100 overflow-hidden">
-                        <img
-                          src={getImagePreviewSrc(image)}
-                          alt={image.name}
-                          loading="lazy"
-                          decoding="async"
-                          onLoad={e => handleImageLoad(image.id, e)}
-                          onError={(e) => { e.currentTarget.src = "/placeholder.svg?height=300&width=300&query=imagem" }}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        />
-
-                        {/* Top Badges */}
-                        <span className={`absolute top-2 left-2 max-w-[calc(100%-1rem)] truncate pointer-events-none text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md shadow-sm ${categoryMeta.badgeColor}`}>
-                          {categoryMeta.label}
-                        </span>
-                        {dim && (
-                          <span className="absolute bottom-2 right-2 whitespace-nowrap pointer-events-none text-[10px] font-bold bg-black/75 backdrop-blur-sm text-white px-2 py-0.5 rounded-md shadow-sm">
-                            {dim}
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Card Info & Actions */}
-                      <div className="p-2 lg:p-3.5 flex flex-col flex-1 justify-between gap-2 lg:gap-3">
-                        <div className="space-y-2">
-                          <div>
-                            <p className="text-xs font-bold text-stone-900 truncate" title={image.name}>
-                              {image.name}
-                            </p>
-                            <div className="flex items-center justify-between gap-2 text-[11px] text-stone-600 mt-1">
-                              <span>{new Date(image.uploadedAt).toLocaleDateString("pt-BR")}</span>
-                              <span
-                                className={`uppercase text-[10px] font-extrabold tracking-wider px-2 py-0.5 rounded-md border ${
-                                  format.isWebp
-                                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                                    : format.isLegacy
-                                    ? "bg-amber-50 text-amber-800 border-amber-200"
-                                    : "bg-stone-100 text-stone-600 border-stone-200"
-                                }`}
-                              >
-                                {format.label}
-                              </span>
-                            </div>
-                          </div>
-
-                          {/* Category Reclassification Select */}
-                          <div className="flex items-center gap-1.5">
-                            <select
-                              aria-label={`Categoria de ${image.name}`}
-                              value={image.category}
-                              disabled={isUpdatingCategory || isConvertingWebp || isDeleting || uploading}
-                              onChange={e => handleCategoryChange(image, e.target.value as ImageCategory)}
-                              className="w-full min-w-0 h-10 sm:h-8 pl-2.5 pr-7 text-base sm:text-xs font-semibold text-stone-700 bg-stone-50 border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white disabled:opacity-60 disabled:cursor-not-allowed transition-all"
-                            >
-                              {IMAGE_CATEGORY_OPTIONS.map(opt => (
-                                <option key={opt.key} value={opt.key}>
-                                  {opt.label}
-                                </option>
-                              ))}
-                            </select>
-                            {isUpdatingCategory && (
-                              <RefreshCw className="h-3.5 w-3.5 animate-spin text-amber-800 flex-shrink-0" />
-                            )}
-                          </div>
-                        </div>
-
-                        {/* Action Buttons */}
-                        <div className="flex items-center gap-1.5 pt-2 border-t border-stone-100">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleCopyUrl(image)}
-                            aria-label={isCopied ? "URL copiada" : "Copiar URL"}
-                            className={`min-w-0 flex-1 text-xs font-semibold h-10 sm:h-8 rounded-lg gap-1.5 transition-colors ${
-                              isCopied
-                                ? "bg-emerald-50 text-emerald-700 border-emerald-300 hover:bg-emerald-100"
-                                : "bg-stone-50 text-stone-700 border-stone-200 hover:bg-stone-100 hover:text-stone-900"
-                            }`}
-                          >
-                            {isCopied ? (
-                              <>
-                                <Check className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-                                <span className="truncate hidden sm:inline">Copiado!</span>
-                              </>
-                            ) : (
-                              <>
-                                <Copy className="h-3.5 w-3.5 text-stone-500 shrink-0" />
-                                <span className="truncate hidden sm:inline">Copiar URL</span>
-                              </>
-                            )}
-                          </Button>
-
-                          <a
-                            href={getImageUrl(image)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label="Abrir imagem em nova aba"
-                            className="shrink-0 h-10 w-10 sm:h-8 sm:w-8 inline-flex items-center justify-center rounded-lg border border-stone-200 bg-stone-50 hover:bg-stone-100 text-stone-500 hover:text-stone-800 transition-colors"
-                            title="Abrir em nova aba"
-                          >
-                            <ExternalLink className="h-3.5 w-3.5" />
-                          </a>
-
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            aria-label="Excluir imagem"
-                            onClick={() => setImageToDelete(image)}
-                            disabled={isConvertingWebp || isUpdatingCategory || isDeleting || uploading}
-                            className="shrink-0 h-10 w-10 sm:h-8 sm:w-8 p-0 rounded-lg text-rose-500 hover:text-rose-700 hover:bg-rose-50"
-                            title="Excluir imagem"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </Button>
-                        </div>
-                      </div>
-                    </div>
+                      {cat.label}
+                    </button>
                   )
                 })}
               </div>
+            }
+          />
+
+          <div
+            role="button"
+            tabIndex={isUploadBusy ? -1 : 0}
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
+            onClick={() => {
+              if (!isUploadBusy) fileInputRef.current?.click()
+            }}
+            onKeyDown={(e) => {
+              if ((e.key === "Enter" || e.key === " ") && !isUploadBusy) {
+                e.preventDefault()
+                fileInputRef.current?.click()
+              }
+            }}
+            aria-disabled={isUploadBusy}
+            aria-label="Selecionar imagens para enviar"
+            className={`flex items-center gap-5 rounded-[18px] border-[1.5px] border-dashed px-6 py-6 transition-colors duration-150 ${desktopFocus} ${
+              isUploadBusy
+                ? "cursor-not-allowed border-[#1F1B16]/12 bg-white/40 opacity-60"
+                : isDragging
+                ? "cursor-pointer border-[#E3A008] bg-[#E3A008]/10"
+                : "cursor-pointer border-[#E3A008]/40 bg-gradient-to-br from-[#FFE9B8]/60 to-[#F6BC5C]/30 hover:border-[#E3A008]"
+            }`}
+          >
+            <input
+              ref={fileInputRef}
+              type="file"
+              multiple
+              accept="image/jpeg,image/png,image/webp"
+              className="hidden"
+              onChange={(e) => handleFileUpload(e.target.files)}
+              disabled={isUploadBusy}
+            />
+            <span
+              aria-hidden
+              className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-[18px] ${
+                isDragging ? "bg-[#E3A008] text-[#1F1B16]" : "bg-white/85 text-[#A16207] shadow-[0_6px_16px_rgba(122,90,32,0.08)]"
+              }`}
+            >
+              <UploadCloud className="h-7 w-7" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-[14px] font-extrabold text-[#1F1B16]">
+                Clique para selecionar uma ou mais imagens ou arraste aqui
+              </p>
+              <p className="mt-1 text-[12px] font-medium text-[#6B6157]">
+                Formatos aceitos: JPG, PNG, WebP (Até 5MB por imagem) · Destino: {CATEGORY_META[uploadCategory].label}
+              </p>
+            </div>
+          </div>
+
+          <div aria-live="polite" className="flex flex-col gap-2 empty:hidden">
+            {uploading && (
+              <p className="flex items-center gap-2 rounded-[14px] border border-[#E3A008]/30 bg-[#E3A008]/10 px-3.5 py-2.5 text-[12px] font-bold text-[#A16207]">
+                <RefreshCw className="h-4 w-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden />
+                <span className="min-w-0 break-words">{uploadProgress || "Enviando imagem..."}</span>
+              </p>
+            )}
+            {uploadProgress && !uploading && !uploadError && (
+              <p className="flex items-center gap-2 rounded-[14px] border border-[#15803D]/20 bg-[#15803D]/[0.08] px-3.5 py-2.5 text-[12px] font-bold text-[#15803D]">
+                <Check className="h-4 w-4 shrink-0" aria-hidden />
+                <span className="min-w-0 break-words">{uploadProgress}</span>
+              </p>
+            )}
+            {uploadError && (
+              <p role="alert" className="flex items-center gap-2 rounded-[14px] border border-[#C1440E]/20 bg-[#C1440E]/[0.08] px-3.5 py-2.5 text-[12px] font-bold text-[#C1440E]">
+                <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden />
+                <span className="min-w-0 break-words">{uploadError}</span>
+              </p>
             )}
           </div>
+        </DesktopCard>
+
+        {/* Biblioteca */}
+        <div className="flex items-center justify-between gap-4">
+          <DesktopChips
+            ariaLabel="Filtrar por categoria"
+            options={CATEGORIES.map((cat) => ({ value: cat.key, label: cat.label, count: getCategoryCount(cat.key) }))}
+            value={selectedCategory}
+            onChange={setSelectedCategory}
+          />
+          {!loadingImages && filteredImages.length > 0 && (
+            <p className="shrink-0 text-[12px] font-medium text-[#9C9188] tabular-nums">
+              Mostrando {Math.min(visibleCount, filteredImages.length)} de {filteredImages.length}
+            </p>
+          )}
         </div>
-      </main>
+
+        {loadingImages ? (
+          <div role="status" aria-label="Carregando galeria de imagens" className="grid grid-cols-3 gap-5 xl:grid-cols-4 2xl:grid-cols-5">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <AdminSkeleton key={i} className="h-[340px] rounded-[22px]" />
+            ))}
+          </div>
+        ) : filteredImages.length === 0 ? (
+          <DesktopEmptyState
+            icon={ImageIcon}
+            title="Nenhuma imagem encontrada"
+            description={searchQuery ? "Tente buscar com outro termo." : "Faça o upload da sua primeira foto usando a área acima."}
+            action={
+              searchQuery ? (
+                <DesktopButton variant="ghost" onClick={() => setSearchQuery("")}>
+                  Limpar busca
+                </DesktopButton>
+              ) : (
+                <DesktopButton onClick={() => fileInputRef.current?.click()} disabled={isUploadBusy}>
+                  <UploadCloud className="h-4 w-4" aria-hidden />
+                  Enviar imagem
+                </DesktopButton>
+              )
+            }
+          />
+        ) : (
+          <>
+            <ul className="grid grid-cols-3 gap-5 xl:grid-cols-4 2xl:grid-cols-5">
+              {filteredImages.slice(0, visibleCount).map((image) => {
+                const isCopied = copiedId === image.id
+                const dim = dimensions[image.id]
+                const categoryMeta = CATEGORY_META[image.category] ?? CATEGORY_META.general
+                const format = getImageFormat(image)
+                const isUpdatingCategory = Boolean(updatingCategoryIds[image.id])
+
+                return (
+                  <li key={image.id} className={`${desktopCardClass} group flex min-w-0 flex-col overflow-hidden`}>
+                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-gradient-to-br from-[#FFE9B8] to-[#F6BC5C]">
+                      <img
+                        src={getImagePreviewSrc(image)}
+                        alt={image.name}
+                        loading="lazy"
+                        decoding="async"
+                        onLoad={(e) => handleImageLoad(image.id, e)}
+                        onError={(e) => {
+                          e.currentTarget.src = "/placeholder.svg?height=300&width=300&query=imagem"
+                        }}
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"
+                      />
+                      <span className={`pointer-events-none absolute left-3 top-3 max-w-[calc(100%-1.5rem)] truncate rounded-full px-2.5 py-[5px] text-[10px] font-extrabold uppercase shadow-sm ${categoryMeta.badgeColor}`}>
+                        {categoryMeta.label}
+                      </span>
+                      {dim && (
+                        <span className="pointer-events-none absolute bottom-3 right-3 whitespace-nowrap rounded-full bg-[#1F1B16]/75 px-2.5 py-[5px] text-[10px] font-bold text-white tabular-nums">
+                          {dim}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex flex-1 flex-col gap-3 p-4">
+                      <div className="min-w-0">
+                        <p className="truncate text-[13px] font-extrabold text-[#1F1B16]" title={image.name}>
+                          {image.name}
+                        </p>
+                        <div className="mt-1.5 flex items-center justify-between gap-2">
+                          <span className="text-[12px] font-medium text-[#6B6157] tabular-nums">
+                            {new Date(image.uploadedAt).toLocaleDateString("pt-BR")}
+                          </span>
+                          <DesktopPill tone={format.isWebp ? "green" : format.isLegacy ? "amber" : "neutral"}>{format.label}</DesktopPill>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <select
+                          aria-label={`Categoria de ${image.name}`}
+                          value={image.category}
+                          disabled={isUpdatingCategory || isConvertingWebp || isDeleting || uploading}
+                          onChange={(e) => handleCategoryChange(image, e.target.value as ImageCategory)}
+                          className="h-10 w-full min-w-0 rounded-[12px] border border-[#ECE7E0] bg-white/85 pl-3 pr-7 text-[12px] font-semibold text-[#1F1B16] focus:border-[#E3A008] focus:outline-none focus:ring-2 focus:ring-[#E3A008]/30 disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                          {IMAGE_CATEGORY_OPTIONS.map((opt) => (
+                            <option key={opt.key} value={opt.key}>
+                              {opt.label}
+                            </option>
+                          ))}
+                        </select>
+                        {isUpdatingCategory && (
+                          <RefreshCw aria-label="Atualizando categoria" className="h-4 w-4 shrink-0 animate-spin text-[#A16207] motion-reduce:animate-none" />
+                        )}
+                      </div>
+
+                      <div className="mt-auto flex items-center gap-2 border-t border-[#ECE7E0] pt-3">
+                        <button
+                          type="button"
+                          onClick={() => handleCopyUrl(image)}
+                          aria-label={isCopied ? "URL copiada" : "Copiar URL"}
+                          className={`inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[12px] border text-[12px] font-bold transition-colors ${desktopFocus} ${
+                            isCopied
+                              ? "border-[#15803D]/25 bg-[#15803D]/10 text-[#15803D]"
+                              : "border-[#ECE7E0] bg-white/85 text-[#1F1B16] hover:bg-white"
+                          }`}
+                        >
+                          {isCopied ? <Check className="h-4 w-4 shrink-0" aria-hidden /> : <Copy className="h-4 w-4 shrink-0 text-[#A16207]" aria-hidden />}
+                          <span className="truncate">{isCopied ? "Copiado!" : "Copiar URL"}</span>
+                        </button>
+                        <a
+                          href={getImageUrl(image)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label="Abrir imagem em nova aba"
+                          title="Abrir em nova aba"
+                          className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] border border-[#ECE7E0] bg-white/85 text-[#6B6157] transition-colors hover:bg-white hover:text-[#1F1B16] ${desktopFocus}`}
+                        >
+                          <ExternalLink className="h-4 w-4" aria-hidden />
+                        </a>
+                        <button
+                          type="button"
+                          aria-label="Excluir imagem"
+                          title="Excluir imagem"
+                          onClick={() => setImageToDelete(image)}
+                          disabled={isConvertingWebp || isUpdatingCategory || isDeleting || uploading}
+                          className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] border border-[#ECE7E0] bg-white/85 text-[#C1440E] transition-colors hover:bg-[#C1440E]/10 disabled:pointer-events-none disabled:opacity-50 ${desktopFocus}`}
+                        >
+                          <Trash2 className="h-4 w-4" aria-hidden />
+                        </button>
+                      </div>
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+
+            {filteredImages.length > visibleCount && (
+              <div className="flex justify-center">
+                <DesktopButton variant="ghost" onClick={() => setVisibleCount((n) => n + DESKTOP_PAGE_SIZE)}>
+                  Carregar mais ({filteredImages.length - visibleCount} restantes)
+                </DesktopButton>
+              </div>
+            )}
+          </>
+        )}
+      </DesktopPage>
+      )}
 
       {/* Deletion Confirmation Modal */}
-      <Dialog
+      <AdminSheet
         open={Boolean(imageToDelete)}
         onOpenChange={(open) => {
           if (!open && !isDeleting) setImageToDelete(null)
         }}
-      >
-        <DialogContent
-          showCloseButton={false}
-          onInteractOutside={(e) => {
-            if (isDeleting) e.preventDefault()
-          }}
-          onEscapeKeyDown={(e) => {
-            if (isDeleting) e.preventDefault()
-          }}
-          className="bg-white rounded-xl lg:rounded-3xl sm:max-w-md w-full p-4 lg:p-6 shadow-2xl border border-stone-100 flex flex-col gap-4"
-        >
-          <DialogHeader className="text-left">
-            <div className="flex items-start gap-3">
-              <div className="h-10 w-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center flex-shrink-0">
-                <AlertTriangle className="h-5 w-5" />
-              </div>
-              <div className="flex-1">
-                <DialogTitle className="text-base font-extrabold text-stone-900">
-                  Excluir imagem permanentemente?
-                </DialogTitle>
-                <DialogDescription className="text-xs text-stone-500 mt-1">
-                  Esta ação não pode ser desfeita. A imagem deixará de carregar em qualquer produto ou banner vinculado.
-                </DialogDescription>
-              </div>
-            </div>
-          </DialogHeader>
-
-          {/* Thumbnail preview */}
-          {imageToDelete && (
-            <div className="flex items-center gap-3 p-3 bg-stone-50 rounded-2xl border border-stone-200/80">
-              <img
-                src={getImagePreviewSrc(imageToDelete)}
-                alt={imageToDelete.name}
-                className="h-14 w-14 rounded-xl object-cover border border-stone-200"
-              />
-              <div className="min-w-0 flex-1">
-                <p className="text-xs font-bold text-stone-900 truncate">{imageToDelete.name}</p>
-                <p className="text-[11px] text-stone-500">
-                  Categoria: {CATEGORY_META[imageToDelete.category]?.label ?? "Geral"}
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* Modal Actions */}
-          <DialogFooter className="flex-row items-center justify-end gap-2 pt-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setImageToDelete(null)}
-              disabled={isDeleting}
-              className="rounded-xl border-stone-200 text-stone-700 hover:bg-stone-50 font-semibold px-4"
-            >
+        title="Excluir imagem?"
+        subtitle="Esta ação não pode ser desfeita. A imagem deixará de carregar em qualquer produto ou banner vinculado."
+        preventOutsideClose={isDeleting}
+        footer={
+          <>
+            <AdminSheetButton variant="ghost" onClick={() => setImageToDelete(null)} disabled={isDeleting}>
               Cancelar
-            </Button>
-            <Button
-              size="sm"
-              onClick={confirmDelete}
-              disabled={isDeleting || isConvertingWebp || uploading}
-              className="rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold px-4 gap-1.5 shadow-sm shadow-rose-600/20"
-            >
-              {isDeleting ? (
-                <>
-                  <RefreshCw className="h-3.5 w-3.5 animate-spin" />
-                  Excluindo...
-                </>
-              ) : (
-                <>
-                  <Trash2 className="h-3.5 w-3.5" />
-                  Excluir Imagem
-                </>
-              )}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+            </AdminSheetButton>
+            <AdminSheetButton variant="danger" onClick={confirmDelete} disabled={isDeleting || isConvertingWebp || uploading}>
+              {isDeleting ? "Excluindo..." : "Excluir"}
+            </AdminSheetButton>
+          </>
+        }
+        desktop={
+          <DesktopModalContent
+            width={560}
+            title="Excluir imagem permanentemente?"
+            subtitle="Esta ação não pode ser desfeita. A imagem deixará de carregar em qualquer produto ou banner vinculado."
+            preventOutsideClose={isDeleting}
+            footer={
+              <>
+                <DesktopModalButton variant="ghost" onClick={() => setImageToDelete(null)} disabled={isDeleting}>
+                  Cancelar
+                </DesktopModalButton>
+                <DesktopModalButton variant="danger" onClick={confirmDelete} disabled={isDeleting || isConvertingWebp || uploading}>
+                  {isDeleting ? (
+                    <>
+                      <RefreshCw className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden />
+                      Excluindo...
+                    </>
+                  ) : (
+                    <>
+                      <Trash2 className="h-4 w-4" aria-hidden />
+                      Excluir Imagem
+                    </>
+                  )}
+                </DesktopModalButton>
+              </>
+            }
+          >
+            {imageToDelete && (
+              <div className="flex items-center gap-4 rounded-[18px] border border-[#ECE7E0] bg-white/75 p-3.5">
+                <img
+                  src={getImagePreviewSrc(imageToDelete)}
+                  alt={imageToDelete.name}
+                  className="h-16 w-16 shrink-0 rounded-[14px] object-cover"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[14px] font-extrabold text-[#1F1B16]">{imageToDelete.name}</p>
+                  <p className="mt-0.5 text-[12px] font-medium text-[#6B6157]">
+                    Categoria: {CATEGORY_META[imageToDelete.category]?.label ?? "Geral"}
+                  </p>
+                </div>
+                <DesktopIconChip icon={AlertTriangle} tone="red" size={40} />
+              </div>
+            )}
+          </DesktopModalContent>
+        }
+      >
+        {imageToDelete && (
+          <AdminImageArea className="shrink-0 flex-col gap-2 p-4 text-center">
+            <img src={getImagePreviewSrc(imageToDelete)} alt={imageToDelete.name} className="h-24 w-24 rounded-[14px] object-cover" />
+            <p className="max-w-full break-all text-[13px] font-extrabold">{imageToDelete.name}</p>
+            <p className="text-[12px] font-semibold text-[#6B6157]">
+              Categoria: {CATEGORY_META[imageToDelete.category]?.label ?? "Geral"}
+            </p>
+          </AdminImageArea>
+        )}
+      </AdminSheet>
 
       {/* Batch WebP Conversion Confirmation Modal */}
-      <Dialog
+      <AdminSheet
         open={showConvertModal}
         onOpenChange={(open) => {
           if (!open && !isConvertingWebp) setShowConvertModal(false)
         }}
-      >
-        <DialogContent
-          showCloseButton={false}
-          onInteractOutside={(e) => {
-            if (isConvertingWebp) e.preventDefault()
-          }}
-          onEscapeKeyDown={(e) => {
-            if (isConvertingWebp) e.preventDefault()
-          }}
-          className="bg-white rounded-xl lg:rounded-3xl sm:max-w-md w-full p-4 lg:p-6 shadow-2xl border border-stone-100 flex flex-col gap-4"
-        >
-          <DialogHeader className="text-left">
-            <div className="flex items-start gap-3">
-              <div className="h-10 w-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center flex-shrink-0">
-                <Sparkles className="h-5 w-5" />
-              </div>
-              <div className="flex-1">
-                <DialogTitle className="text-base font-extrabold text-stone-900">
-                  Converter JPG/PNG para WebP?
-                </DialogTitle>
-                <DialogDescription className="text-xs text-stone-500 mt-1">
-                  {legacyCount} {legacyCount === 1 ? "imagem JPG/PNG será convertida" : "imagens JPG/PNG serão convertidas"} para
-                  WebP preservando a transparência. Todas as referências de URL no banco de dados serão atualizadas antes de remover os arquivos antigos.
-                </DialogDescription>
-              </div>
-            </div>
-          </DialogHeader>
-
-          {isConvertingWebp && (
-            <div className="p-3.5 bg-stone-50 rounded-2xl border border-stone-200/80 space-y-2">
-              <div className="flex items-center justify-between gap-2 text-xs font-bold text-stone-800">
-                <span className="truncate">
-                  {conversionProgress
-                    ? `Convertendo ${conversionProgress.current} de ${conversionProgress.total} — ${conversionProgress.currentName}`
-                    : `Preparando conversão de ${legacyCount} imagem(ns)...`}
-                </span>
-                <span className="text-amber-800 flex-shrink-0">{conversionPercent}%</span>
-              </div>
-              <div className="w-full h-2.5 bg-stone-200 rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-gradient-to-r from-[#C1440E] to-[#E3A008] transition-all duration-300"
-                  style={{ width: `${conversionPercent}%` }}
-                />
-              </div>
-              {conversionProgress && (
-                <p className="text-[11px] text-stone-500">
-                  Convertidas: {conversionProgress.converted}
-                  {conversionProgress.failed > 0 ? ` • Falhas: ${conversionProgress.failed}` : ""}
-                </p>
-              )}
-            </div>
-          )}
-
-          {/* Modal Actions */}
-          <DialogFooter className="flex-row items-center justify-end gap-2 pt-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setShowConvertModal(false)}
-              disabled={isConvertingWebp}
-              className="rounded-xl border-stone-200 text-stone-700 hover:bg-stone-50 font-semibold px-4"
-            >
+        title="Converter para WebP?"
+        subtitle={`${legacyCount} ${legacyCount === 1 ? "imagem JPG/PNG será convertida" : "imagens JPG/PNG serão convertidas"} preservando a transparência. As referências no banco são atualizadas antes de remover os arquivos antigos.`}
+        preventOutsideClose={isConvertingWebp}
+        footer={
+          <>
+            <AdminSheetButton variant="ghost" onClick={() => setShowConvertModal(false)} disabled={isConvertingWebp}>
               Cancelar
-            </Button>
-            <Button
-              size="sm"
-              onClick={handleConvertLegacyImages}
-              disabled={isAnyMutationActive || legacyCount === 0}
-              className="rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-bold px-4 gap-1.5 shadow-sm shadow-amber-500/20"
-            >
-              {isConvertingWebp ? (
-                <>
-                  <RefreshCw className="h-3.5 w-3.5 animate-spin" />
-                  Convertendo...
-                </>
-              ) : (
-                <>
-                  <Sparkles className="h-3.5 w-3.5" />
-                  Iniciar Conversão
-                </>
-              )}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+            </AdminSheetButton>
+            <AdminSheetButton onClick={handleConvertLegacyImages} disabled={isAnyMutationActive || legacyCount === 0}>
+              {isConvertingWebp ? "Convertendo..." : "Iniciar conversão"}
+            </AdminSheetButton>
+          </>
+        }
+        desktop={
+          <DesktopModalContent
+            width={600}
+            title="Converter JPG/PNG para WebP?"
+            subtitle={`${legacyCount} ${legacyCount === 1 ? "imagem JPG/PNG será convertida" : "imagens JPG/PNG serão convertidas"} para WebP preservando a transparência. Todas as referências de URL no banco de dados serão atualizadas antes de remover os arquivos antigos.`}
+            preventOutsideClose={isConvertingWebp}
+            footer={
+              <>
+                <DesktopModalButton variant="ghost" onClick={() => setShowConvertModal(false)} disabled={isConvertingWebp}>
+                  Cancelar
+                </DesktopModalButton>
+                <DesktopModalButton onClick={handleConvertLegacyImages} disabled={isAnyMutationActive || legacyCount === 0}>
+                  {isConvertingWebp ? (
+                    <>
+                      <RefreshCw className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden />
+                      Convertendo...
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="h-4 w-4" aria-hidden />
+                      Iniciar Conversão
+                    </>
+                  )}
+                </DesktopModalButton>
+              </>
+            }
+          >
+            {isConvertingWebp ? (
+              <div role="status" className="flex flex-col gap-2.5 rounded-[18px] border border-[#ECE7E0] bg-white/75 p-4">
+                <div className="flex items-center justify-between gap-3 text-[13px] font-bold text-[#1F1B16]">
+                  <span className="min-w-0 truncate">
+                    {conversionProgress
+                      ? `Convertendo ${conversionProgress.current} de ${conversionProgress.total} — ${conversionProgress.currentName}`
+                      : `Preparando conversão de ${legacyCount} imagem(ns)...`}
+                  </span>
+                  <span className="shrink-0 text-[#A16207] tabular-nums">{conversionPercent}%</span>
+                </div>
+                <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#1F1B16]/[0.08]">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-[#F5B31B] to-[#E0850C] transition-[width] duration-300 motion-reduce:transition-none"
+                    style={{ width: `${conversionPercent}%` }}
+                  />
+                </div>
+                {conversionProgress && (
+                  <p className="text-[12px] font-medium text-[#6B6157] tabular-nums">
+                    Convertidas: {conversionProgress.converted}
+                    {conversionProgress.failed > 0 ? ` • Falhas: ${conversionProgress.failed}` : ""}
+                  </p>
+                )}
+              </div>
+            ) : (
+              <div className="flex items-center gap-3 rounded-[18px] border border-[#E3A008]/30 bg-[#E3A008]/10 p-4">
+                <DesktopIconChip icon={Sparkles} tone="amber" size={40} />
+                <p className="text-[13px] font-semibold text-[#1F1B16]">
+                  Não feche esta janela durante a conversão. Você pode continuar usando o painel depois.
+                </p>
+              </div>
+            )}
+          </DesktopModalContent>
+        }
+      >
+        {isConvertingWebp && (
+          <div role="status" className="flex flex-col gap-2 rounded-[18px] border border-[#ECE7E0] bg-white/75 p-3.5">
+            <p className="break-words text-[12px] font-bold">
+              {conversionProgress
+                ? `Convertendo ${conversionProgress.current} de ${conversionProgress.total}: ${conversionProgress.currentName}`
+                : `Preparando conversão de ${legacyCount} imagem(ns)...`}{" "}
+              ({conversionPercent}%)
+            </p>
+            <div className="h-2.5 overflow-hidden rounded-full bg-[#1F1B16]/10">
+              <div className="h-full bg-[#E3A008] transition-all" style={{ width: `${conversionPercent}%` }} />
+            </div>
+            {conversionProgress && (
+              <p className="text-[11px] font-medium text-[#6B6157]">
+                Convertidas: {conversionProgress.converted}
+                {conversionProgress.failed > 0 ? ` • Falhas: ${conversionProgress.failed}` : ""}
+              </p>
+            )}
+          </div>
+        )}
+      </AdminSheet>
     </div>
   )
 }

@@ -8,25 +8,51 @@ import { bannersManager, isSafeImageUrl, type HomeBannerItem } from "@/lib/banne
 import { couponsManager, type Coupon } from "@/lib/cupons-manager"
 import { imageUploadManager, type UploadedImage } from "@/lib/image-upload-manager"
 import { getSupabaseBrowserClient } from "@/lib/supabase/client"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Switch } from "@/components/ui/switch"
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog"
+import { cn } from "@/lib/utils"
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
+  DesktopButton,
+  DesktopCard,
+  DesktopCardTitle,
+  DesktopEmptyState,
+  DesktopModalButton,
+  DesktopModalContent,
+  DesktopNotice,
+  DesktopPill,
+  desktopButtonClass,
+  desktopFocus,
+} from "@/components/admin/admin-desktop-kit"
+import {
+  DesktopConfirmModal,
+  DesktopModalSectionLabel,
+  DesktopSwitchRow,
+} from "@/components/admin/marketing-desktop-kit"
 import { Plus, Trash2, Edit2, Image as ImageIcon, Tag, ArrowUpDown, Sparkles, Upload, CheckCircle2, Link2, X } from "lucide-react"
+import {
+  AdminButton,
+  AdminEmptyState,
+  AdminErrorBanner,
+  AdminSectionTitle,
+  AdminSkeleton,
+  AdminSwitch,
+  adminFocus,
+  useAdminIsDesktop,
+} from "@/components/admin/admin-kit"
+import {
+  AdminField,
+  AdminImageArea,
+  AdminSegmented,
+  AdminSheet,
+  AdminSheetButton,
+  adminInputClass,
+} from "@/components/admin/admin-sheet"
+import { AdminConfirmSheet, AdminSwitchRow } from "@/components/admin/marketing-mobile-kit"
 
-export function AdminHomeBannersSection() {
+/** createSignal: incrementar abre o popup de novo banner (usado pelo "+" do cabeçalho mobile). */
+export function AdminHomeBannersSection({ createSignal = 0 }: { createSignal?: number } = {}) {
+  const isDesktop = useAdminIsDesktop()
+  const handledSignalRef = useRef(createSignal)
+  const [loadError, setLoadError] = useState(false)
+  const [imageSource, setImageSource] = useState<"upload" | "url" | "saved">("upload")
   const fileInputRef = useRef<HTMLInputElement | null>(null)
   const [banners, setBanners] = useState<HomeBannerItem[]>([])
   const [coupons, setCoupons] = useState<Coupon[]>([])
@@ -47,9 +73,13 @@ export function AdminHomeBannersSection() {
 
   const loadData = async () => {
     setLoading(true)
+    setLoadError(false)
     try {
       const [bannersList, couponsList, imagesList] = await Promise.all([
-        bannersManager.getAllBanners().catch(() => []),
+        bannersManager.getAllBanners().catch(() => {
+          setLoadError(true)
+          return []
+        }),
         couponsManager.getCoupons().catch(() => []),
         imageUploadManager.getAllImages().catch(() => []),
       ])
@@ -79,8 +109,15 @@ export function AdminHomeBannersSection() {
     setDisplayOrder(banners.length > 0 ? banners[0].display_order + 1 : 0)
     setIsActive(true)
     setShowUrlInput(false)
+    setImageSource("upload")
     setModalOpen(true)
   }
+
+  useEffect(() => {
+    if (createSignal === handledSignalRef.current) return
+    handledSignalRef.current = createSignal
+    handleOpenCreate()
+  }, [createSignal])
 
   const handleOpenEdit = (b: HomeBannerItem) => {
     setEditingBanner(b)
@@ -90,6 +127,7 @@ export function AdminHomeBannersSection() {
     setDisplayOrder(b.display_order)
     setIsActive(b.is_active)
     setShowUrlInput(false)
+    setImageSource("upload")
     setModalOpen(true)
   }
 
@@ -190,317 +228,560 @@ export function AdminHomeBannersSection() {
     }
   }
 
-  return (
-    <Card className="border-stone-200 shadow-sm mt-8">
-      <CardHeader className="flex flex-row items-center justify-between pb-4">
-        <div>
-          <CardTitle className="text-lg font-bold text-stone-900 flex items-center gap-2">
-            <ImageIcon className="w-5 h-5 text-[#E3A008]" />
-            Banners Promocionais da Home (App & Web)
-          </CardTitle>
-          <p className="text-xs text-stone-500 mt-1">
-            Sincronizados em tempo real entre o Aplicativo Mobile e o Site.
-          </p>
-        </div>
-        <Button onClick={handleOpenCreate} className="bg-[#E3A008] hover:bg-[#C88A00] text-black font-semibold text-xs gap-1.5 cursor-pointer">
-          <Plus className="w-4 h-4" /> Novo Banner
-        </Button>
-      </CardHeader>
-
-      <CardContent>
-        {loading ? (
-          <div className="py-8 text-center text-xs text-stone-500 animate-pulse">Carregando banners...</div>
-        ) : banners.length === 0 ? (
-          <div className="py-8 text-center text-xs text-stone-500 border border-dashed rounded-xl">
-            Nenhum banner cadastrado. Clique em &quot;Novo Banner&quot; para adicionar.
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {banners.map((b) => (
-              <div
-                key={b.id}
-                className="group relative rounded-xl border border-stone-200 overflow-hidden bg-white shadow-2xs hover:shadow-md transition-shadow"
-              >
-                <div className="aspect-[16/9] relative bg-stone-100 overflow-hidden">
-                  <img src={b.image_url} alt={b.title || "Banner"} className="w-full h-full object-cover" />
-                  {!b.is_active && (
-                    <div className="absolute inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center text-white text-xs font-bold uppercase tracking-wider">
-                      Inativo
-                    </div>
-                  )}
-                  {b.coupon && (
-                    <div className="absolute top-2 left-2 bg-black/75 text-white text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
-                      <Tag className="w-3 h-3 text-[#E3A008]" />
-                      Cupom: {b.coupon.code}
-                    </div>
-                  )}
-                </div>
-
-                <div className="p-3 flex items-center justify-between gap-2 border-t border-stone-100">
-                  <div className="min-w-0">
-                    <p className="text-xs font-bold text-stone-800 truncate">{b.title || "Sem título"}</p>
-                    <p className="text-[10px] text-stone-400 flex items-center gap-1">
-                      <ArrowUpDown className="w-2.5 h-2.5" /> Ordem: {b.display_order}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <Switch checked={b.is_active} onCheckedChange={() => handleToggleStatus(b)} />
-                    <Button size="icon" variant="ghost" className="h-7 w-7 text-stone-600 hover:text-stone-900" onClick={() => handleOpenEdit(b)}>
-                      <Edit2 className="w-3.5 h-3.5" />
-                    </Button>
-                    <Button size="icon" variant="ghost" className="h-7 w-7 text-red-500 hover:text-red-700" onClick={() => setBannerToDeleteId(b.id)}>
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </Button>
-                  </div>
-                </div>
+  const mobileList = (
+    <section className="flex flex-col gap-3">
+      <AdminSectionTitle title="Banners da Home" actionLabel="Novo banner" onAction={handleOpenCreate} />
+      {loadError && <AdminErrorBanner title="Não foi possível carregar os banners" onRetry={loadData} />}
+      {loading ? (
+        <AdminSkeleton className="h-[140px] rounded-[28px]" />
+      ) : banners.length === 0 ? (
+        !loadError && (
+          <AdminEmptyState
+            icon={ImageIcon}
+            title="Nenhum banner cadastrado"
+            description="Adicione uma arte 16:9 para o carrossel da Home."
+            action={<AdminButton onClick={handleOpenCreate}>Novo banner</AdminButton>}
+          />
+        )
+      ) : (
+        banners.map((b) => (
+          <article
+            key={b.id}
+            className="overflow-hidden rounded-[22px] border-[1.5px] border-white/95 bg-white/64 shadow-[0_10px_28px_rgba(122,90,32,0.08)]"
+          >
+            <div className="relative aspect-[16/9] bg-gradient-to-br from-[#2A2119] to-[#8A3F10]">
+              <img
+                src={b.image_url}
+                alt={b.title || "Banner"}
+                loading="lazy"
+                decoding="async"
+                className="h-full w-full object-cover"
+              />
+              <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+              {!b.is_active && (
+                <span className="absolute right-3 top-3 rounded-full bg-black/70 px-2.5 py-1 text-[10px] font-bold uppercase text-white">
+                  Inativo
+                </span>
+              )}
+              <div className="absolute inset-x-4 bottom-3 text-white">
+                <p className="truncate text-[20px] font-extrabold">{b.title || "Sem título"}</p>
+                <p className="truncate text-[12px] font-medium text-[#FFE3D6]">
+                  {b.coupon ? `Cupom ${b.coupon.code} · ` : ""}Ordem {b.display_order}
+                </p>
               </div>
-            ))}
-          </div>
+            </div>
+            <div className="flex items-center gap-2 p-3">
+              <AdminSwitch
+                checked={b.is_active}
+                onCheckedChange={() => handleToggleStatus(b)}
+                label={`Banner ${b.title || "sem título"} ativo`}
+              />
+              <AdminButton variant="ghost" className="ml-auto" onClick={() => handleOpenEdit(b)}>
+                <Edit2 className="h-4 w-4" /> Editar
+              </AdminButton>
+              <AdminButton variant="danger" aria-label="Remover banner" onClick={() => setBannerToDeleteId(b.id)}>
+                <Trash2 className="h-4 w-4" />
+              </AdminButton>
+            </div>
+          </article>
+        ))
+      )}
+    </section>
+  )
+
+  const bannerToDelete = banners.find((b) => b.id === bannerToDeleteId)
+
+  const mobileForm = (
+    <form id="home-banner-mobile-form" onSubmit={handleSave} className="flex flex-col gap-3">
+      <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileUpload} className="hidden" />
+      <AdminSegmented
+        ariaLabel="Origem da imagem"
+        value={imageSource}
+        onChange={setImageSource}
+        options={[
+          { value: "upload", label: "Galeria" },
+          { value: "url", label: "URL" },
+          { value: "saved", label: "Salvos" },
+        ]}
+      />
+      <AdminImageArea className="aspect-[16/9] w-full">
+        {imageUrl ? (
+          <img src={imageUrl} alt="Arte selecionada" className="h-full w-full object-cover" />
+        ) : (
+          <span className="text-[13px] font-extrabold text-[#5A3A00]">Arte 16:9 *</span>
         )}
+      </AdminImageArea>
+      {imageSource === "upload" && (
+        <AdminButton variant="ghost" disabled={uploading} onClick={() => fileInputRef.current?.click()}>
+          <Upload className="h-4 w-4" />
+          {uploading ? "Subindo..." : imageUrl ? "Trocar imagem" : "Escolher do aparelho"}
+        </AdminButton>
+      )}
+      {imageUrl && (
+        <AdminButton variant="danger" onClick={() => setImageUrl("")}>
+          <X className="h-4 w-4" /> Remover imagem
+        </AdminButton>
+      )}
+      {imageSource === "url" && (
+        <AdminField label="Link da imagem" htmlFor="hb-url">
+          <input
+            id="hb-url"
+            value={imageUrl}
+            onChange={(e) => setImageUrl(e.target.value)}
+            placeholder="https://..."
+            className={adminInputClass}
+          />
+        </AdminField>
+      )}
+      {imageSource === "saved" &&
+        (loading ? (
+          <AdminSkeleton className="h-[72px]" />
+        ) : promoImages.length === 0 ? (
+          <p className="text-[12px] font-medium text-[#6B6157]">
+            Nenhum banner salvo. Use a aba Galeria para enviar uma imagem.
+          </p>
+        ) : (
+          <div className="grid grid-cols-2 gap-2">
+            {promoImages.map((img) => {
+              const directUrl = `/api/images/${img.id}`
+              const dataUrl = img.data ? `data:${img.mimeType};base64,${img.data}` : directUrl
+              const isSelected = imageUrl === directUrl || imageUrl === dataUrl || imageUrl.includes(img.id)
+              const friendlyName =
+                img.name
+                  .replace(/\.[^/.]+$/, "")
+                  .replace(/^banner[-_]?\d*[-_]?/i, "")
+                  .replace(/[-_]/g, " ")
+                  .toUpperCase() || img.name
+              return (
+                <button
+                  key={img.id}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => {
+                    setImageUrl(directUrl)
+                    if (!title) setTitle(friendlyName)
+                  }}
+                  className={`min-w-0 rounded-[14px] border-2 bg-white p-1.5 text-left ${
+                    isSelected ? "border-[#E3A008]" : "border-[#ECE7E0]"
+                  } ${adminFocus}`}
+                >
+                  <span className="mb-1 block truncate text-[10px] font-bold">{friendlyName}</span>
+                  <img
+                    src={dataUrl}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="aspect-[16/9] w-full rounded-[10px] object-cover"
+                  />
+                </button>
+              )
+            })}
+          </div>
+        ))}
+      <AdminField label="Título (opcional)" htmlFor="hb-title">
+        <input
+          id="hb-title"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="Ex: Combo do Fim de Semana"
+          className={adminInputClass}
+        />
+      </AdminField>
+      <div className="grid grid-cols-2 gap-3">
+        <AdminField label="Cupom vinculado" htmlFor="hb-coupon" hint="Copiado ao clicar">
+          <select id="hb-coupon" value={couponId} onChange={(e) => setCouponId(e.target.value)} className={adminInputClass}>
+            <option value="">Nenhum</option>
+            {coupons.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.code} — ({c.type === "percentage" ? `${c.discount}%` : `R$ ${c.discount}`})
+              </option>
+            ))}
+          </select>
+        </AdminField>
+        <AdminField label="Ordem" htmlFor="hb-order">
+          <input
+            id="hb-order"
+            type="number"
+            inputMode="numeric"
+            value={displayOrder}
+            onChange={(e) => setDisplayOrder(parseInt(e.target.value, 10) || 0)}
+            className={adminInputClass}
+          />
+        </AdminField>
+      </div>
+      <AdminSwitchRow label="Ativo na Home" checked={isActive} onCheckedChange={setIsActive} />
+    </form>
+  )
 
-        <Dialog open={modalOpen} onOpenChange={setModalOpen}>
-          <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle className="text-base font-bold text-stone-900">
-                {editingBanner ? "Editar Banner Promocional" : "Novo Banner Promocional"}
-              </DialogTitle>
-            </DialogHeader>
+  return (
+    <>
+      {!isDesktop ? (
+        mobileList
+      ) : (
+    <DesktopCard className="gap-4">
+      <DesktopCardTitle
+        title="Banners promocionais da Home (App & Web)"
+        subtitle="Sincronizados em tempo real entre o Aplicativo Mobile e o Site."
+        aside={
+          <DesktopButton onClick={handleOpenCreate}>
+            <Plus aria-hidden className="h-4 w-4" /> Novo banner
+          </DesktopButton>
+        }
+      />
 
-            <form onSubmit={handleSave} className="space-y-4 pt-1">
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <Label className="text-xs font-semibold text-stone-900">
-                    Arte do Banner 16:9 (Obrigatório)
-                  </Label>
-                  <div className="flex items-center gap-1.5">
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      accept="image/*"
-                      onChange={handleFileUpload}
-                      className="hidden"
-                    />
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      disabled={uploading}
-                      onClick={() => fileInputRef.current?.click()}
-                      className="h-7 text-[11px] gap-1 px-2.5 border-stone-300 hover:bg-stone-50 cursor-pointer"
-                    >
-                      <Upload className="w-3 h-3 text-stone-600" />
-                      {uploading ? "Subindo..." : "Subir do Computador"}
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setShowUrlInput((v) => !v)}
-                      className={`h-7 text-[11px] gap-1 px-2 text-stone-600 hover:text-stone-900 cursor-pointer ${
-                        showUrlInput ? "bg-stone-100 font-semibold" : ""
-                      }`}
-                      title="Inserir link externo"
-                    >
-                      <Link2 className="w-3 h-3" />
-                      URL
-                    </Button>
-                  </div>
-                </div>
+      {loadError && (
+        <DesktopNotice tone="error" title="Não foi possível carregar os banners" onRetry={loadData} />
+      )}
 
-                {/* Campo compacto de URL externa (aparece apenas quando solicitado) */}
-                {showUrlInput && (
-                  <div className="flex gap-1.5 mb-2.5 p-2 bg-stone-50 rounded-lg border border-stone-200">
-                    <Input
-                      value={imageUrl}
-                      onChange={(e) => setImageUrl(e.target.value)}
-                      placeholder="Cole o link da imagem (ex: https://...)"
-                      className="text-xs h-7 flex-1 bg-white"
-                    />
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setShowUrlInput(false)}
-                      className="h-7 w-7 p-0 text-stone-400 hover:text-stone-600 cursor-pointer"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </Button>
+      {loading ? (
+        <div role="status" aria-busy="true" aria-label="Carregando banners" className="grid grid-cols-2 gap-4 xl:grid-cols-3">
+          {[0, 1, 2].map((i) => (
+            <AdminSkeleton key={i} className="h-[232px] rounded-[18px]" />
+          ))}
+        </div>
+      ) : banners.length === 0 ? (
+        !loadError && (
+          <DesktopEmptyState
+            icon={ImageIcon}
+            title="Nenhum banner cadastrado"
+            description='Clique em "Novo banner" para adicionar uma arte 16:9 ao carrossel da Home.'
+            action={<DesktopButton onClick={handleOpenCreate}>Novo banner</DesktopButton>}
+          />
+        )
+      ) : (
+        <div className="grid grid-cols-2 gap-4 xl:grid-cols-3">
+          {banners.map((b) => (
+            <article
+              key={b.id}
+              className="flex min-w-0 flex-col overflow-hidden rounded-[18px] border border-[#ECE7E0] bg-white/80"
+            >
+              <div className="relative aspect-[16/9] overflow-hidden bg-gradient-to-br from-[#2A2119] to-[#8A3F10]">
+                <img
+                  src={b.image_url}
+                  alt={b.title || "Banner"}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover"
+                />
+                {!b.is_active && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/55 text-[12px] font-extrabold uppercase tracking-wider text-white">
+                    Inativo
                   </div>
                 )}
+                {b.coupon && (
+                  <span className="absolute left-2.5 top-2.5 flex items-center gap-1 rounded-full bg-black/75 px-2.5 py-1 text-[11px] font-bold text-white">
+                    <Tag aria-hidden className="h-3 w-3 text-[#FFC53D]" />
+                    Cupom: {b.coupon.code}
+                  </span>
+                )}
+              </div>
+              <div className="flex items-center gap-2 border-t border-[#ECE7E0] p-3">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[13px] font-extrabold text-[#1F1B16]">{b.title || "Sem título"}</p>
+                  <p className="flex items-center gap-1 text-[11px] font-medium text-[#9C9188]">
+                    <ArrowUpDown aria-hidden className="h-3 w-3" /> Ordem: {b.display_order}
+                  </p>
+                </div>
+                <AdminSwitch
+                  checked={b.is_active}
+                  onCheckedChange={() => handleToggleStatus(b)}
+                  label={`Banner ${b.title || "sem título"} ativo`}
+                />
+                <DesktopButton
+                  variant="ghost"
+                  icon
+                  aria-label={`Editar banner ${b.title || "sem título"}`}
+                  title="Editar banner"
+                  onClick={() => handleOpenEdit(b)}
+                >
+                  <Edit2 aria-hidden className="h-4 w-4" />
+                </DesktopButton>
+                <DesktopButton
+                  variant="danger"
+                  icon
+                  aria-label={`Remover banner ${b.title || "sem título"}`}
+                  title="Remover banner"
+                  onClick={() => setBannerToDeleteId(b.id)}
+                >
+                  <Trash2 aria-hidden className="h-4 w-4" />
+                </DesktopButton>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </DesktopCard>
+      )}
 
-                {/* Galeria de Banners no Supabase com nomezinho em cima e miniatura embaixo */}
-                {promoImages.length > 0 ? (
-                  <div className="space-y-1.5">
-                    <span className="text-[11px] font-semibold text-stone-500 flex items-center gap-1">
-                      <Sparkles className="w-3 h-3 text-[#E3A008]" />
-                      Banners no Supabase (toque para escolher):
-                    </span>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-56 overflow-y-auto pr-1 py-1 rounded-lg border border-stone-200/80 p-2 bg-stone-50/50">
+        <AdminSheet
+          open={modalOpen}
+          onOpenChange={setModalOpen}
+          preventOutsideClose
+          title={editingBanner ? "Editar banner" : "Novo banner"}
+          subtitle="Home do app e site"
+          footer={
+            <>
+              <AdminSheetButton variant="ghost" onClick={() => setModalOpen(false)}>
+                Cancelar
+              </AdminSheetButton>
+              <AdminSheetButton type="submit" form="home-banner-mobile-form" disabled={saving || uploading}>
+                {saving ? "Salvando..." : "Salvar banner"}
+              </AdminSheetButton>
+            </>
+          }
+          desktop={
+            <DesktopModalContent
+              preventOutsideClose
+              title={editingBanner ? "Editar banner promocional" : "Novo banner promocional"}
+              subtitle="Carrossel da Home do app e do site"
+              footer={
+                <>
+                  <DesktopModalButton variant="ghost" onClick={() => setModalOpen(false)}>
+                    Cancelar
+                  </DesktopModalButton>
+                  <DesktopModalButton type="submit" form="home-banner-desktop-form" disabled={saving || uploading}>
+                    {saving ? "Salvando..." : "Salvar banner"}
+                  </DesktopModalButton>
+                </>
+              }
+            >
+              <form id="home-banner-desktop-form" onSubmit={handleSave} className="grid grid-cols-2 gap-6">
+                {/* Coluna esquerda: origem da arte */}
+                <div className="flex min-w-0 flex-col gap-3">
+                  <DesktopModalSectionLabel>Arte do banner 16:9 (obrigatório)</DesktopModalSectionLabel>
+                  <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileUpload} className="hidden" />
+                  <div className="flex gap-2">
+                    <DesktopButton
+                      variant="ghost"
+                      className="min-w-0 flex-1"
+                      disabled={uploading}
+                      onClick={() => fileInputRef.current?.click()}
+                    >
+                      <Upload aria-hidden className="h-4 w-4" />
+                      {uploading ? "Subindo..." : "Subir do computador"}
+                    </DesktopButton>
+                    <button
+                      type="button"
+                      aria-pressed={showUrlInput}
+                      onClick={() => setShowUrlInput((v) => !v)}
+                      title="Inserir link externo"
+                      className={desktopButtonClass("ghost", {
+                        className: cn(
+                          "min-w-0 px-4",
+                          showUrlInput && "border-[#E3A008]/40 bg-[#E3A008]/14 text-[#A16207] hover:bg-[#E3A008]/22",
+                        ),
+                      })}
+                    >
+                      <Link2 aria-hidden className="h-4 w-4" /> URL
+                    </button>
+                  </div>
+
+                  {/* Campo de URL externa (aparece só quando pedido) */}
+                  {showUrlInput && (
+                    <AdminField label="Link da imagem" htmlFor="hbd-url">
+                      <input
+                        id="hbd-url"
+                        value={imageUrl}
+                        onChange={(e) => setImageUrl(e.target.value)}
+                        placeholder="Cole o link da imagem (ex: https://...)"
+                        className={adminInputClass}
+                      />
+                    </AdminField>
+                  )}
+
+                  {/* Banners salvos no Supabase: nome em cima e miniatura embaixo */}
+                  <p className="flex items-center gap-1 text-[11px] font-bold text-[#6B6157]">
+                    <Sparkles aria-hidden className="h-3 w-3 text-[#E3A008]" />
+                    Banners no Supabase (clique para escolher)
+                  </p>
+                  {loading ? (
+                    <div role="status" aria-label="Carregando banners salvos" className="grid grid-cols-3 gap-2">
+                      {[0, 1, 2].map((i) => (
+                        <AdminSkeleton key={i} className="aspect-[16/12] rounded-[12px]" />
+                      ))}
+                    </div>
+                  ) : promoImages.length > 0 ? (
+                    <div className="grid max-h-64 grid-cols-3 gap-2 overflow-y-auto rounded-[14px] border border-[#ECE7E0] bg-white/60 p-2">
                       {promoImages.map((img) => {
                         const directUrl = `/api/images/${img.id}`
                         const dataUrl = img.data ? `data:${img.mimeType};base64,${img.data}` : directUrl
-                        const isSelected =
-                          imageUrl === directUrl ||
-                          imageUrl === dataUrl ||
-                          imageUrl.includes(img.id)
-
+                        const isSelected = imageUrl === directUrl || imageUrl === dataUrl || imageUrl.includes(img.id)
                         const friendlyName =
                           img.name
                             .replace(/\.[^/.]+$/, "")
                             .replace(/^banner[-_]?\d*[-_]?/i, "")
                             .replace(/[-_]/g, " ")
                             .toUpperCase() || img.name
-
                         return (
                           <button
                             key={img.id}
                             type="button"
+                            aria-pressed={isSelected}
+                            title={img.name}
                             onClick={() => {
                               setImageUrl(directUrl)
                               if (!title) setTitle(friendlyName)
                             }}
-                            className={`p-1.5 rounded-lg border text-left cursor-pointer transition-all flex flex-col justify-between group ${
-                              isSelected
-                                ? "border-[#E3A008] bg-amber-500/10 ring-2 ring-[#E3A008]/40 shadow-xs"
-                                : "border-stone-200 hover:border-stone-400 bg-white"
-                            }`}
+                            className={cn(
+                              "group flex min-w-0 flex-col rounded-[12px] border-2 bg-white p-1.5 text-left transition-colors",
+                              isSelected ? "border-[#E3A008]" : "border-[#ECE7E0] hover:border-[#E3A008]/50",
+                              desktopFocus,
+                            )}
                           >
-                            {/* Nomezinho em cima */}
-                            <div className="flex items-center justify-between gap-1 mb-1 px-0.5">
+                            <span className="mb-1 flex items-center justify-between gap-1 px-0.5">
                               <span
-                                className={`text-[10px] font-bold truncate block ${
-                                  isSelected ? "text-[#C1440E]" : "text-stone-700"
-                                }`}
-                                title={img.name}
+                                className={cn(
+                                  "block truncate text-[10px] font-bold",
+                                  isSelected ? "text-[#A16207]" : "text-[#1F1B16]",
+                                )}
                               >
                                 {friendlyName}
                               </span>
-                              {isSelected && (
-                                <CheckCircle2 className="w-3 h-3 text-[#E3A008] shrink-0" />
-                              )}
-                            </div>
-
-                            {/* Imagem pequena embaixo */}
-                            <div className="w-full aspect-[16/9] rounded overflow-hidden bg-stone-100 border border-stone-200/50">
+                              {isSelected && <CheckCircle2 aria-hidden className="h-3 w-3 shrink-0 text-[#E3A008]" />}
+                            </span>
+                            <span className="block aspect-[16/9] w-full overflow-hidden rounded-[8px] bg-[#1F1B16]/5">
                               <img
                                 src={dataUrl}
-                                alt={img.name}
-                                className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                                alt=""
                                 loading="lazy"
+                                decoding="async"
+                                className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none"
                               />
-                            </div>
+                            </span>
                           </button>
                         )
                       })}
                     </div>
-                  </div>
-                ) : (
-                  <div className="p-3 text-center rounded-lg border border-dashed border-stone-200 text-stone-400 text-xs">
-                    Nenhum banner encontrado no Supabase. Clique em "Subir do Computador".
-                  </div>
-                )}
+                  ) : (
+                    <p className="rounded-[14px] border border-dashed border-[#1F1B16]/12 p-3 text-center text-[12px] font-medium text-[#6B6157]">
+                      Nenhum banner encontrado no Supabase. Clique em &quot;Subir do computador&quot;.
+                    </p>
+                  )}
+                </div>
 
-                {/* Banner Selecionado com destaque */}
-                {Boolean(imageUrl) && (
-                  <div className="mt-2.5 p-2 rounded-lg border border-[#E3A008]/40 bg-amber-50/40 flex items-center gap-3">
-                    <div className="w-20 aspect-[16/9] rounded overflow-hidden shrink-0 border border-stone-200 bg-stone-100 shadow-2xs">
-                      <img src={imageUrl} alt="Selecionado" className="w-full h-full object-cover" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <span className="text-[10px] font-bold text-amber-800 uppercase tracking-wide block">
-                        ✓ Imagem Selecionada
+                {/* Coluna direita: prévia e dados */}
+                <div className="flex min-w-0 flex-col gap-3">
+                  <DesktopModalSectionLabel
+                    aside={
+                      imageUrl ? (
+                        <button
+                          type="button"
+                          onClick={() => setImageUrl("")}
+                          className={cn(
+                            "inline-flex h-8 items-center gap-1 rounded-[10px] px-2.5 text-[12px] font-bold text-[#C1440E] hover:bg-[#C1440E]/10",
+                            desktopFocus,
+                          )}
+                        >
+                          <X aria-hidden className="h-3.5 w-3.5" /> Trocar
+                        </button>
+                      ) : undefined
+                    }
+                  >
+                    Imagem selecionada
+                  </DesktopModalSectionLabel>
+                  <AdminImageArea className="aspect-[16/9] w-full">
+                    {imageUrl ? (
+                      <img src={imageUrl} alt="Arte selecionada" className="h-full w-full object-cover" />
+                    ) : (
+                      <span className="flex flex-col items-center gap-1 text-[13px] font-extrabold text-[#5A3A00]">
+                        <ImageIcon aria-hidden className="h-6 w-6" />
+                        Arte 16:9 *
                       </span>
-                      <p className="text-xs font-semibold text-stone-900 truncate">
-                        {title || imageUrl}
-                      </p>
-                    </div>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setImageUrl("")}
-                      className="h-7 text-[11px] text-stone-500 hover:text-red-600 cursor-pointer"
+                    )}
+                    {imageUrl && (
+                      <span className="absolute left-2.5 top-2.5">
+                        <DesktopPill tone="green" className="bg-white/90">
+                          <CheckCircle2 aria-hidden className="h-3 w-3" /> Imagem selecionada
+                        </DesktopPill>
+                      </span>
+                    )}
+                  </AdminImageArea>
+
+                  <AdminField label="Título do banner (opcional)" htmlFor="hbd-title">
+                    <input
+                      id="hbd-title"
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
+                      placeholder="Ex: Combo do Fim de Semana"
+                      className={adminInputClass}
+                    />
+                  </AdminField>
+                  <AdminField label="Cupom vinculado (copiado ao clicar)" htmlFor="hbd-coupon">
+                    <select
+                      id="hbd-coupon"
+                      value={couponId}
+                      onChange={(e) => setCouponId(e.target.value)}
+                      className={adminInputClass}
                     >
-                      Trocar
-                    </Button>
-                  </div>
-                )}
-              </div>
-
-              <div>
-                <Label className="text-xs font-semibold">Título do Banner (Opcional)</Label>
-                <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex: Combo do Fim de Semana" className="mt-1 text-xs" />
-              </div>
-
-              <div>
-                <Label className="text-xs font-semibold">Cupom Vinculado (Copiado ao Clicar)</Label>
-                <select
-                  value={couponId}
-                  onChange={(e) => setCouponId(e.target.value)}
-                  className="mt-1 w-full text-xs rounded-md border border-stone-200 bg-white px-3 py-2 text-stone-800"
-                >
-                  <option value="">Nenhum cupom vinculado</option>
-                  {coupons.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.code} — ({c.type === "percentage" ? `${c.discount}%` : `R$ ${c.discount}`})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <Label className="text-xs font-semibold">Ordem de Exibição</Label>
-                  <Input type="number" value={displayOrder} onChange={(e) => setDisplayOrder(parseInt(e.target.value, 10) || 0)} className="mt-1 text-xs" />
+                      <option value="">Nenhum cupom vinculado</option>
+                      {coupons.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.code} — ({c.type === "percentage" ? `${c.discount}%` : `R$ ${c.discount}`})
+                        </option>
+                      ))}
+                    </select>
+                  </AdminField>
+                  <AdminField label="Ordem de exibição" htmlFor="hbd-order">
+                    <input
+                      id="hbd-order"
+                      type="number"
+                      inputMode="numeric"
+                      value={displayOrder}
+                      onChange={(e) => setDisplayOrder(parseInt(e.target.value, 10) || 0)}
+                      className={adminInputClass}
+                    />
+                  </AdminField>
+                  <DesktopSwitchRow
+                    label="Ativo na Home"
+                    hint="Exibe o banner no carrossel da página inicial"
+                    checked={isActive}
+                    onCheckedChange={setIsActive}
+                  />
                 </div>
-                <div className="flex flex-col justify-end">
-                  <div className="flex items-center gap-2 h-9">
-                    <Switch checked={isActive} onCheckedChange={setIsActive} id="banner-active" />
-                    <Label htmlFor="banner-active" className="text-xs font-semibold cursor-pointer">Ativo na Home</Label>
-                  </div>
-                </div>
-              </div>
+              </form>
+            </DesktopModalContent>
+          }
+        >
+          {mobileForm}
+        </AdminSheet>
 
-              <DialogFooter className="pt-2">
-                <Button type="button" variant="outline" onClick={() => setModalOpen(false)} className="text-xs cursor-pointer">Cancelar</Button>
-                <Button type="submit" disabled={saving} className="bg-[#E3A008] hover:bg-[#C88A00] text-black font-semibold text-xs cursor-pointer">
-                  {saving ? "Salvando..." : "Salvar Banner"}
-                </Button>
-              </DialogFooter>
-            </form>
-          </DialogContent>
-        </Dialog>
+        {!isDesktop && (
+          <AdminConfirmSheet
+            open={bannerToDeleteId !== null}
+            onClose={() => setBannerToDeleteId(null)}
+            title="Remover banner?"
+            description="Essa ação não pode ser desfeita."
+            confirmLabel="Remover"
+            destructive
+            onConfirm={() => {
+              if (bannerToDeleteId) void handleDelete(bannerToDeleteId)
+            }}
+          >
+            {bannerToDelete && (
+              <AdminImageArea className="aspect-[16/9] w-full shrink-0">
+                <img src={bannerToDelete.image_url} alt={bannerToDelete.title || "Banner"} className="h-full w-full object-cover" />
+              </AdminImageArea>
+            )}
+          </AdminConfirmSheet>
+        )}
 
-        <AlertDialog
-          open={bannerToDeleteId !== null}
-          onOpenChange={(open) => {
-            if (!open) setBannerToDeleteId(null)
+        <DesktopConfirmModal
+          open={isDesktop && bannerToDeleteId !== null}
+          onClose={() => setBannerToDeleteId(null)}
+          title="Remover banner?"
+          description="Remover este banner? Essa ação não pode ser desfeita."
+          confirmLabel="Remover"
+          destructive
+          onConfirm={() => {
+            if (bannerToDeleteId) void handleDelete(bannerToDeleteId)
           }}
         >
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Remover banner</AlertDialogTitle>
-              <AlertDialogDescription>
-                Remover este banner?
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel className="text-xs cursor-pointer">Cancelar</AlertDialogCancel>
-              <AlertDialogAction
-                className="bg-red-600 hover:bg-red-700 text-white text-xs cursor-pointer"
-                onClick={() => {
-                  if (bannerToDeleteId) {
-                    void handleDelete(bannerToDeleteId)
-                  }
-                }}
-              >
-                Remover
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-      </CardContent>
-    </Card>
+          {bannerToDelete && (
+            <AdminImageArea className="aspect-[16/9] w-full shrink-0">
+              <img src={bannerToDelete.image_url} alt={bannerToDelete.title || "Banner"} className="h-full w-full object-cover" />
+            </AdminImageArea>
+          )}
+        </DesktopConfirmModal>
+    </>
   )
 }

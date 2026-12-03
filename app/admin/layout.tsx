@@ -3,78 +3,32 @@
 import { appToast } from "@/lib/app-toast"
 
 import { useEffect, useState, useRef } from "react"
-import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { useAuth } from "@/lib/auth-context"
 import { isAdmin as checkIsAdmin } from "@/lib/supabase/admin"
 import { getSupabaseBrowserClient } from "@/lib/supabase/client"
 import { storeStatusManager, StoreStatus } from "@/lib/store-status-manager"
-import { BusinessHours } from "@/components/business-hours"
-import { AdminLayoutSkeleton } from "@/components/skeletons/admin-skeleton"
 import {
   AdminHeaderSearchProvider,
   useAdminHeaderSearchState,
 } from "@/components/admin/admin-header-search-context"
+import { ADMIN_LAYOUT_SCOPE, AdminAuras, AdminSkeleton } from "@/components/admin/admin-kit"
+import { AdminTabBar } from "@/components/admin/admin-tab-bar"
+import { AdminMobileHeader } from "@/components/admin/admin-mobile-header"
+import { AdminStoreSheetHost } from "@/components/admin/admin-store-sheets"
+import { ADMIN_OWN_HEADER_ROUTES } from "@/components/admin/admin-nav"
+import { AdminDesktopAuras } from "@/components/admin/admin-desktop-kit"
 import {
-  LayoutDashboard,
-  ShoppingBag,
-  Package,
-  Layers,
-  Ticket,
-  DollarSign,
-  Image as ImageIcon,
-  Megaphone,
-  Star,
-  ShieldCheck,
-  ExternalLink,
-  LogOut,
-  Clock,
-  Menu,
-  X,
-  Store,
-  ChevronRight,
-  Flame,
-  Bell,
-  Search,
-  LayoutGrid,
-  HeartPulse,
-  ArrowLeft,
-} from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog"
+  AdminDesktopShellSkeleton,
+  AdminDesktopSidebar,
+  AdminDesktopTopbar,
+} from "@/components/admin/admin-desktop-shell"
+import { AdminDesktopStoreModalHost } from "@/components/admin/admin-desktop-store-modals"
 
-const navItems = [
-  { name: "Visão Geral", href: "/admin", icon: LayoutDashboard },
-  { name: "Gestor de Pedidos", href: "/admin/pedidos", icon: ShoppingBag },
-  { name: "Cardápio & Itens", href: "/admin/produtos", icon: Package },
-  { name: "Categorias & Vitrine", href: "/admin/categorias", icon: Layers },
-  { name: "Cupons de Desconto", href: "/admin/cupons", icon: Ticket },
-  { name: "Campanhas Push", href: "/admin/campanhas", icon: Bell },
-  { name: "Gestão Financeira", href: "/admin/caixa", icon: DollarSign },
-  { name: "Saúde do Sistema", href: "/admin/saude", icon: HeartPulse },
-  { name: "Banco de Imagens", href: "/admin/imagens", icon: ImageIcon },
-  { name: "Banner & Promoções", href: "/admin/promocoes", icon: Megaphone },
-  { name: "Avaliações", href: "/admin/feedbacks", icon: Star },
-  { name: "Administradores", href: "/admin/administradores", icon: ShieldCheck },
-]
-
-// Abas fixas da barra inferior (mobile). O resto fica em "Mais".
-const bottomTabs = [
-  { name: "Início", href: "/admin", icon: LayoutDashboard },
-  { name: "Pedidos", href: "/admin/pedidos", icon: ShoppingBag },
-  { name: "Cardápio", href: "/admin/produtos", icon: Package },
-  { name: "Caixa", href: "/admin/caixa", icon: DollarSign },
-]
-
-const isRouteActive = (pathname: string, href: string) =>
-  href === "/admin" ? pathname === "/admin" : pathname.startsWith(href)
+// Abaixo de 1024px a navegação é a barra flutuante (components/admin/admin-tab-bar.tsx)
+// e as demais telas ficam na tela "Mais" (app/admin/mais). Config em components/admin/admin-nav.ts.
+// A partir de 1024px: barra lateral recolhida (80) que abre por cima do conteúdo
+// (components/admin/admin-desktop-shell.tsx, 12 itens na ordem de ADMIN_DESKTOP_NAV).
 
 export default function AdminLayout({
   children,
@@ -105,8 +59,10 @@ function AdminLayoutContent({
   const [isAdmin, setIsAdmin] = useState(false)
   const [checkingAuth, setCheckingAuth] = useState(true)
   const [storeStatus, setStoreStatus] = useState<StoreStatus | null>(null)
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const [isHoursModalOpen, setIsHoursModalOpen] = useState(false)
+  // Popup da loja no mobile (bottom sheet)
+  const [storeSheetOpen, setStoreSheetOpen] = useState(false)
+  // Popup da loja no desktop (modal 880): topbar "Horários" e barra lateral "Horários & Entrega"
+  const [desktopStoreOpen, setDesktopStoreOpen] = useState(false)
   const [pendingCount, setPendingCount] = useState(0)
   const processedOrdersRef = useRef<Set<string>>(new Set())
   const isPlayingAudioRef = useRef(false)
@@ -446,13 +402,35 @@ function AdminLayoutContent({
     }
   }, [])
 
-  // Fechar menu mobile ao mudar de rota
-  useEffect(() => {
-    setMobileMenuOpen(false)
-  }, [pathname])
-
   if (loading || checkingAuth) {
-    return <AdminLayoutSkeleton />
+    return (
+      <>
+        <div
+          role="status"
+          aria-busy="true"
+          aria-label="Carregando painel administrativo"
+          className={`lg:hidden relative min-h-screen ${ADMIN_LAYOUT_SCOPE}`}
+        >
+          <AdminAuras />
+          <div className="relative flex flex-col gap-3 px-5 pt-[calc(16px+env(safe-area-inset-top))]">
+            <AdminSkeleton className="h-3 w-36" />
+            <AdminSkeleton className="h-8 w-28" />
+            <AdminSkeleton className="h-[188px] w-full rounded-[28px]" />
+            <div className="grid grid-cols-4 gap-2.5">
+              {[0, 1, 2, 3].map((i) => (
+                <AdminSkeleton key={i} className="h-[76px] rounded-[18px]" />
+              ))}
+            </div>
+            <AdminSkeleton className="h-[76px] w-full rounded-[22px]" />
+            <AdminSkeleton className="h-[200px] w-full rounded-[22px]" />
+          </div>
+        </div>
+        <div className={`hidden lg:block lg:bg-[#F8F6F2] lg:font-[family-name:var(--font-admin)] ${ADMIN_LAYOUT_SCOPE}`}>
+          <AdminDesktopAuras />
+          <AdminDesktopShellSkeleton />
+        </div>
+      </>
+    )
   }
 
   if (!isAdmin) {
@@ -460,413 +438,70 @@ function AdminLayoutContent({
   }
 
   const isStoreOpen = storeStatus?.isOpen ?? false
-  const moreActive =
-    mobileMenuOpen || !bottomTabs.some((tab) => isRouteActive(pathname, tab.href))
-  const userInitial = user?.email ? user.email[0].toUpperCase() : "A"
-  const currentRouteName =
-    navItems.find((item) => isRouteActive(pathname, item.href))?.name || "Portal do Parceiro"
+  const hasOwnMobileHeader = ADMIN_OWN_HEADER_ROUTES.includes(pathname)
 
   return (
-    <div className="flex h-screen overflow-hidden bg-stone-100">
-      {/* Backdrop Mobile */}
-      {mobileMenuOpen && (
-        <div
-          onClick={() => setMobileMenuOpen(false)}
-          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden transition-opacity"
-        />
-      )}
+    <div
+      className={`flex h-screen overflow-hidden lg:bg-[#F8F6F2] lg:font-[family-name:var(--font-admin)] lg:text-[#1F1B16] lg:antialiased ${ADMIN_LAYOUT_SCOPE}`}
+    >
+      {/* Fundo "vidro claro": auras do mobile (< lg) e do desktop (>= lg) */}
+      <AdminAuras className="lg:hidden" />
+      <AdminDesktopAuras className="hidden lg:block" />
 
-      {/* SIDEBAR FIXA ESTILO IFOOD PARTNER PORTAL */}
-      <aside
-        className={`fixed inset-y-0 left-0 z-50 w-72 bg-[#1F1B16] text-stone-200 border-r border-[#2D2721] flex flex-col transition-transform duration-300 ease-in-out lg:static lg:translate-x-0 ${
-          mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
-        }`}
-      >
-        {/* Brand Header */}
-        <div className="h-20 px-5 flex items-center justify-between border-b border-[#2D2721] bg-[#14100C]">
-          <Link href="/admin" className="flex items-center gap-3 group">
-            <img
-              src="/brand/logo.png"
-              alt="Batata Top Logo"
-              className="h-14 w-14 object-contain shrink-0 group-hover:scale-105 transition-transform"
-            />
-            <div>
-              <div className="text-sm font-black tracking-wider text-white flex items-center gap-1.5 uppercase">
-                BATATA TOP
-                <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-[#E3A008] text-[#1F1B16]">
-                  PARCEIRO
-                </span>
-              </div>
-              <p className="text-[11px] text-amber-200/60 font-medium">Gestor Operacional</p>
-            </div>
-          </Link>
-          <button
-            onClick={() => setMobileMenuOpen(false)}
-            className="p-1.5 text-stone-400 hover:text-white rounded-lg lg:hidden"
-            aria-label="Fechar menu"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
+      {/* BARRA LATERAL DESKTOP (>= lg): recolhida 80, abre por cima no hover/foco */}
+      <AdminDesktopSidebar
+        pathname={pathname}
+        pendingCount={pendingCount}
+        email={user?.email}
+        onOpenHours={() => setDesktopStoreOpen(true)}
+        onSignOut={() => signOut()}
+      />
 
-        {/* Navigation Items */}
-        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
-          <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-stone-400">
-            Gerenciamento
-          </p>
-          {navItems.map((item) => {
-            const Icon = item.icon
-            const isActive = isRouteActive(pathname, item.href)
-
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`group flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
-                  isActive
-                    ? "bg-[#E3A008] text-[#1F1B16] shadow-sm font-bold"
-                    : "text-stone-300 hover:bg-[#2A241E] hover:text-white"
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <Icon
-                    className={`h-4 w-4 transition-transform group-hover:scale-110 ${
-                      isActive ? "text-[#1F1B16]" : "text-[#E3A008]"
-                    }`}
-                  />
-                  <span>{item.name}</span>
-                </div>
-                {isActive && (
-                  <ChevronRight className="h-4 w-4 text-[#1F1B16]/70" />
-                )}
-              </Link>
-            )
-          })}
-        </nav>
-
-        {/* Sidebar Footer */}
-        <div className="p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:pb-3 border-t border-[#2D2721] bg-[#191511] space-y-2">
-          {/* Horários (no mobile o botão do topo fica oculto) */}
-          <button
-            type="button"
-            onClick={() => {
-              setMobileMenuOpen(false)
-              setIsHoursModalOpen(true)
-            }}
-            className="sm:hidden w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-semibold text-stone-300 hover:bg-[#2A241E] hover:text-[#E3A008] transition-colors"
-          >
-            <div className="flex items-center gap-2">
-              <Clock className="h-4 w-4 text-[#E3A008]" />
-              <span>Horários & Entrega</span>
-            </div>
-            <ChevronRight className="h-3.5 w-3.5 text-stone-400" />
-          </button>
-          {/* Link para o Cardápio / Loja */}
-          <Link
-            href="/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold text-stone-300 hover:bg-[#2A241E] hover:text-[#E3A008] transition-colors"
-          >
-            <div className="flex items-center gap-2">
-              <Store className="h-4 w-4 text-[#E3A008]" />
-              <span>Ver Cardápio ao Vivo</span>
-            </div>
-            <ExternalLink className="h-3.5 w-3.5 text-stone-400" />
-          </Link>
-
-          {/* User Profile & Logout */}
-          <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#231E19] border border-[#2D2721]">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="h-7 w-7 rounded-lg bg-[#E3A008] text-[#1F1B16] font-black text-xs flex items-center justify-center shrink-0">
-                {userInitial}
-              </div>
-              <div className="truncate">
-                <p className="text-xs font-bold text-stone-200 truncate">
-                  {user?.email}
-                </p>
-                <p className="text-[10px] text-stone-400">Administrador</p>
-              </div>
-            </div>
-            <button
-              onClick={() => signOut()}
-              title="Sair"
-              className="p-1.5 text-stone-400 hover:text-red-400 rounded-lg hover:bg-red-950/30 transition-colors shrink-0"
-            >
-              <LogOut className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
-      </aside>
-
-      {/* ÁREA PRINCIPAL: TOPBAR + CANVAS SCROLLÁVEL */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        {/* Topbar iFood Partner Style */}
-        <header className="bg-white border-b border-stone-200 shrink-0 z-20 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
-          {/* Header mobile compacto (< lg), igual ao app */}
-          <div className="lg:hidden h-14 px-3 flex items-center gap-3">
-            <Link
-              href="/"
-              aria-label="Voltar para a loja"
-              title="Voltar para a página inicial da loja"
-              className="h-10 w-10 shrink-0 rounded-xl border border-stone-200 bg-white flex items-center justify-center text-[#1F1B16] hover:bg-stone-50 active:bg-stone-100"
-            >
-              <ArrowLeft className="h-5 w-5" />
-            </Link>
-            <div className="min-w-0 flex-1 leading-tight">
-              <p className="text-[11px] font-semibold text-stone-500 truncate">Batata Top · Parceiro</p>
-              <h2 className="text-lg font-black text-[#1F1B16] tracking-tight truncate">
-                {pathname === "/admin" ? "Painel Admin" : currentRouteName}
-              </h2>
-            </div>
-            <button
-              type="button"
-              onClick={() => setIsHoursModalOpen(true)}
-              aria-label="Horários de funcionamento"
-              className="h-10 w-10 shrink-0 rounded-xl border border-stone-200 bg-white flex items-center justify-center text-stone-700 hover:bg-stone-50"
-            >
-              <Clock className="h-4 w-4 text-[#E3A008]" />
-            </button>
-            <div
-              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-black uppercase tracking-wide border shrink-0 ${
-                isStoreOpen
-                  ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-                  : "bg-rose-50 text-rose-800 border-rose-200"
-              }`}
-            >
-              <span className={`h-2 w-2 rounded-full ${isStoreOpen ? "bg-emerald-600" : "bg-rose-600"}`} />
-              {isStoreOpen ? "Aberta" : "Fechada"}
-            </div>
-          </div>
-
-          <div className="hidden lg:flex h-16 px-6 items-center justify-between gap-4">
-            <div className="flex items-center gap-3 md:gap-4 min-w-0 flex-1">
-              <div className="flex items-center gap-3 shrink-0">
-                <button
-                  onClick={() => setMobileMenuOpen(true)}
-                  className="hidden md:inline-flex lg:hidden p-2 -ml-2 text-stone-700 hover:text-black rounded-lg hover:bg-stone-100"
-                  aria-label="Abrir menu lateral"
-                >
-                  <Menu className="h-5 w-5" />
-                </button>
-                <div className="min-w-0">
-                  <h2 className="text-base font-bold text-stone-900 tracking-tight truncate">
-                    {currentRouteName}
-                  </h2>
-                  <p className="text-[11px] text-stone-500 hidden sm:block truncate">
-                    Painel de Operações • Batata Top Gourmet
-                  </p>
-                </div>
-              </div>
-
-              {/* Barra de busca contextual na frente do título da página (Desktop/Tablet) */}
-              {searchConfig && (
-                <div className="hidden md:flex items-center flex-1 max-w-sm lg:max-w-md ml-1 lg:ml-2">
-                  <div className="relative w-full">
-                    <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400" />
-                    <input
-                      type="text"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder={searchConfig.placeholder}
-                      aria-label={searchConfig.ariaLabel || searchConfig.placeholder}
-                      className="w-full h-9 pl-9 pr-8 rounded-xl border border-stone-200 bg-stone-50/80 text-sm text-stone-900 placeholder:text-stone-400 focus:bg-white focus:outline-none focus:border-[#E3A008] focus:ring-2 focus:ring-[#E3A008]/25 transition-all"
-                    />
-                    {searchQuery.length > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => setSearchQuery("")}
-                        aria-label="Limpar busca"
-                        className="absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex items-center justify-center h-6 w-6 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-200/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E3A008]"
-                      >
-                        <X className="h-3.5 w-3.5" />
-                      </button>
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-              {/* Botão de Retorno à Loja / Home (Destacado e Claro) */}
-              <Link href="/">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  aria-label="Ir para a loja"
-                  className="flex items-center gap-2 h-11 px-3.5 sm:px-5 rounded-xl border-2 border-[#E3A008]/60 bg-[#FEF8EC] text-[#8A6100] hover:bg-[#E3A008] hover:text-white font-extrabold text-sm shadow-2xs transition-all"
-                  title="Voltar para a página inicial da loja"
-                >
-                  <Store className="h-5 w-5" />
-                  <span className="sm:hidden">Loja</span>
-                  <span className="hidden sm:inline">Ir para a Loja</span>
-                  <ExternalLink className="hidden sm:block h-3.5 w-3.5 opacity-70" />
-                </Button>
-              </Link>
-
-              {/* Live Store Status Badge */}
-              <div
-                className={`flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-bold border transition-colors ${
-                  isStoreOpen
-                    ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-                    : "bg-rose-50 text-rose-800 border-rose-200"
-                }`}
-              >
-                <span className="relative flex h-2 w-2">
-                  <span
-                    className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${
-                      isStoreOpen ? "bg-emerald-500" : "bg-rose-500"
-                    }`}
-                  />
-                  <span
-                    className={`relative inline-flex rounded-full h-2 w-2 ${
-                      isStoreOpen ? "bg-emerald-600" : "bg-rose-600"
-                    }`}
-                  />
-                </span>
-                <span className="sm:hidden">{isStoreOpen ? "Aberta" : "Fechada"}</span>
-                <span className="hidden sm:inline">{isStoreOpen ? "Loja Aberta" : "Loja Fechada"}</span>
-              </div>
-
-              {/* Quick Action: Horários de Funcionamento Modal */}
-              <Dialog open={isHoursModalOpen} onOpenChange={setIsHoursModalOpen}>
-                <DialogTrigger asChild>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="hidden sm:inline-flex items-center gap-1.5 h-9 rounded-xl border-stone-300 font-semibold text-stone-700 hover:bg-stone-50 hover:text-stone-900"
-                  >
-                    <Clock className="h-3.5 w-3.5 text-[#E3A008]" />
-                    <span>Horários</span>
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-                  <DialogHeader>
-                    <DialogTitle className="text-xl font-bold text-stone-900">
-                      Configuração de Horários & Entrega
-                    </DialogTitle>
-                  </DialogHeader>
-                  <div className="py-2">
-                    <BusinessHours showToggle={true} />
-                  </div>
-                </DialogContent>
-              </Dialog>
-
-              {/* Admin Profile Pill */}
-              <div className="hidden sm:flex items-center gap-2 pl-2 border-l border-stone-200">
-                <div className="h-8 w-8 rounded-full bg-[#E3A008]/20 text-[#C1440E] border border-[#E3A008]/40 font-black text-xs flex items-center justify-center">
-                  {userInitial}
-                </div>
-                <div className="hidden md:block text-left text-xs leading-tight">
-                  <p className="font-bold text-stone-800 truncate max-w-[130px]">
-                    {user?.email?.split("@")[0]}
-                  </p>
-                  <Badge
-                    variant="outline"
-                    className="text-[9px] py-0 px-1 font-bold bg-amber-50 text-[#C1440E] border-amber-200"
-                  >
-                    Admin
-                  </Badge>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Barra de busca contextual no header mobile */}
-          {searchConfig && (
-            <div className="lg:hidden px-3 pb-2.5 pt-0.5">
-              <div className="relative w-full">
-                <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={searchConfig.placeholder}
-                  aria-label={searchConfig.ariaLabel || searchConfig.placeholder}
-                  className="w-full h-9 pl-9 pr-8 rounded-xl border border-stone-200 bg-stone-50/80 text-sm text-stone-900 placeholder:text-stone-400 focus:bg-white focus:outline-none focus:border-[#E3A008] focus:ring-2 focus:ring-[#E3A008]/25 transition-all"
-                />
-                {searchQuery.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery("")}
-                    aria-label="Limpar busca"
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex items-center justify-center h-6 w-6 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-200/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E3A008]"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                )}
-              </div>
-            </div>
-          )}
+      {/* ÁREA PRINCIPAL: CABEÇALHO MOBILE + CANVAS SCROLLÁVEL */}
+      <div className="relative flex-1 flex flex-col min-w-0 overflow-hidden">
+        {/* Header mobile (< lg) no estilo "vidro claro" */}
+        <header className={`shrink-0 z-20 lg:hidden ${hasOwnMobileHeader ? "max-lg:hidden" : ""}`}>
+          <AdminMobileHeader
+            pathname={pathname}
+            isStoreOpen={isStoreOpen}
+            onOpenStoreSheet={() => setStoreSheetOpen(true)}
+            searchConfig={searchConfig}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+          />
         </header>
 
-        {/* Canvas de Conteúdo com Scroll Próprio */}
-        <main className="flex-1 overflow-y-auto bg-stone-50/70 pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0">
+        {/* Canvas de Conteúdo com Scroll Próprio. Desktop: conteúdo em x=128, margem direita 24. */}
+        <main className="flex-1 overflow-y-auto pb-[calc(104px+env(safe-area-inset-bottom))] lg:pb-8 lg:pl-32 lg:pr-6 lg:pt-6">
+          {/* Topbar desktop (dentro do conteúdo) */}
+          <AdminDesktopTopbar
+            isStoreOpen={isStoreOpen}
+            storeLoading={storeStatus === null}
+            onOpenHours={() => setDesktopStoreOpen(true)}
+            email={user?.email}
+            search={
+              searchConfig
+                ? {
+                    placeholder: searchConfig.placeholder,
+                    ariaLabel: searchConfig.ariaLabel,
+                    value: searchQuery,
+                    onChange: setSearchQuery,
+                  }
+                : null
+            }
+          />
           {children}
         </main>
       </div>
 
-      {/* BARRA INFERIOR MOBILE: páginas principais a 1 toque */}
-      <nav
-        aria-label="Navegação do painel"
-        className="lg:hidden fixed inset-x-0 bottom-0 z-30 bg-white/95 backdrop-blur border-t border-stone-200 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] pb-[env(safe-area-inset-bottom)]"
-      >
-        <div className="grid grid-cols-5 h-16">
-          {bottomTabs.map((tab) => {
-            const Icon = tab.icon
-            const active = isRouteActive(pathname, tab.href)
-            return (
-              <Link
-                key={tab.href}
-                href={tab.href}
-                aria-current={active ? "page" : undefined}
-                className="flex flex-col items-center justify-center gap-0.5 focus-visible:outline-none focus-visible:bg-stone-100"
-              >
-                <span
-                  className={`relative flex items-center justify-center h-8 w-14 rounded-full transition-colors ${
-                    active ? "bg-[#FCE8C3]" : ""
-                  }`}
-                >
-                  <Icon className={`h-5 w-5 ${active ? "text-[#1F1B16]" : "text-stone-500"}`} />
-                  {tab.href === "/admin/pedidos" && pendingCount > 0 && (
-                    <span className="absolute -top-1 right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#C1440E] text-white text-[10px] font-black flex items-center justify-center ring-2 ring-white">
-                      {pendingCount > 99 ? "99+" : pendingCount}
-                    </span>
-                  )}
-                </span>
-                <span
-                  className={`text-[11px] ${
-                    active ? "font-extrabold text-[#1F1B16]" : "font-semibold text-stone-500"
-                  }`}
-                >
-                  {tab.name}
-                </span>
-              </Link>
-            )
-          })}
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(true)}
-            aria-label="Mais páginas"
-            className="flex flex-col items-center justify-center gap-0.5 focus-visible:outline-none focus-visible:bg-stone-100"
-          >
-            <span
-              className={`flex items-center justify-center h-8 w-14 rounded-full transition-colors ${
-                moreActive ? "bg-[#FCE8C3]" : ""
-              }`}
-            >
-              <LayoutGrid className={`h-5 w-5 ${moreActive ? "text-[#1F1B16]" : "text-stone-500"}`} />
-            </span>
-            <span
-              className={`text-[11px] ${
-                moreActive ? "font-extrabold text-[#1F1B16]" : "font-semibold text-stone-500"
-              }`}
-            >
-              Mais
-            </span>
-          </button>
-        </div>
-      </nav>
+      {/* BARRA DE ABAS FLUTUANTE (< lg): Início, Pedidos, Cardápio, Caixa, Mais */}
+      <AdminTabBar pendingCount={pendingCount} />
+
+      {/* Popup da loja no mobile (status, entregas, taxa, horários) */}
+      <AdminStoreSheetHost open={storeSheetOpen} onOpenChange={setStoreSheetOpen} />
+
+      {/* Popup da loja no desktop (status, entregas, taxa, horários) */}
+      <AdminDesktopStoreModalHost open={desktopStoreOpen} onOpenChange={setDesktopStoreOpen} />
     </div>
   )
 }
