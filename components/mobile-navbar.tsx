@@ -3,21 +3,58 @@
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import {
-  Home,
-  Package,
-  User,
-  UtensilsCrossed,
-} from "lucide-react"
 import { useAuth } from "@/lib/auth-context"
-import { useCart } from "@/lib/cart-context"
+
+type TabIconName = "index" | "cardapio" | "pedidos" | "profile"
+
+// Ícones do redesign B (mesmos paths de Batatop-app/components/FloatingTabBar.js).
+function TabIcon({ name }: { name: TabIconName }) {
+  const common = {
+    stroke: "currentColor",
+    strokeWidth: 2,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+  }
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+      {name === "index" && (
+        <>
+          <path d="M3 10.5L12 3L21 10.5V19.5C21 20.33 20.33 21 19.5 21H4.5C3.67 21 3 20.33 3 19.5V10.5Z" {...common} />
+          <path d="M9 21V13.5H15V21" {...common} />
+        </>
+      )}
+      {name === "cardapio" && (
+        <>
+          <path d="M4 18.5V5.5C4 4.12 5.12 3 6.5 3H19C19.55 3 20 3.45 20 4V20C20 20.55 19.55 21 19 21H6.5C5.12 21 4 19.88 4 18.5Z" {...common} />
+          <path d="M4 18.5C4 17.12 5.12 16 6.5 16H20" {...common} />
+          <path d="M8.5 8H15.5M8.5 12H13.5" {...common} />
+        </>
+      )}
+      {name === "pedidos" && (
+        <>
+          <path d="M5 5C5 3.9 5.9 3 7 3H17C18.1 3 19 3.9 19 5V20.5L15.5 18.5L12 20.5L8.5 18.5L5 20.5V5Z" {...common} />
+          <path d="M8.5 8.5H15.5M8.5 12.5H13.5" {...common} />
+        </>
+      )}
+      {name === "profile" && (
+        <>
+          <circle cx="12" cy="8" r="4" {...common} />
+          <path d="M4.5 20.5C4.5 16.91 7.86 14.5 12 14.5C16.14 14.5 19.5 16.91 19.5 20.5" {...common} />
+        </>
+      )}
+    </svg>
+  )
+}
+
+// Geometria da cápsula (app: BAR_PADDING 8, TAB_BAR_GAP 4, MAX_TAB_PILL_WIDTH 82).
+const TAB_COUNT = 4
+const SLOT = `((100% - 28px) / ${TAB_COUNT})`
+const PILL_WIDTH = `min(calc(${SLOT}), 82px)`
 
 export function MobileNavbar() {
   const pathname = usePathname()
   const router = useRouter()
   const { user, openAuthModal } = useAuth()
-  const { items } = useCart()
-  const hasCartItems = items.reduce((sum, item) => sum + item.quantity, 0) > 0
   const [isMapActive, setIsMapActive] = useState(false)
   // Render inicial determinístico (SSR == 1º render do client): só exibe após o mount
   const [mounted, setMounted] = useState(false)
@@ -96,45 +133,62 @@ export function MobileNavbar() {
     }
   }
 
-  const navItems = [
-    { href: "/", icon: Home, label: "Início", action: null },
-    { href: "/cardapio", icon: UtensilsCrossed, label: "Cardápio", action: handleCardapioClick },
-    { href: "/pedidos", icon: Package, label: "Pedidos", action: null },
-    { href: user ? "/perfil" : "#login", icon: User, label: user ? "Perfil" : "Entrar", action: handleUserClick },
+  const navItems: { href: string; icon: TabIconName; label: string; action: (() => void) | null }[] = [
+    { href: "/", icon: "index", label: "Início", action: null },
+    { href: "/cardapio", icon: "cardapio", label: "Cardápio", action: handleCardapioClick },
+    { href: "/pedidos", icon: "pedidos", label: "Pedidos", action: null },
+    { href: user ? "/perfil" : "#login", icon: "profile", label: user ? "Perfil" : "Entrar", action: handleUserClick },
   ]
 
+  const activeIndex = navItems.findIndex((item) => isActive(item.href))
+  const pillLeft = `calc(8px + ${Math.max(0, activeIndex)} * (${SLOT} + 4px) + (${SLOT} - ${PILL_WIDTH}) / 2)`
+  const tabClass =
+    "b-press relative z-[1] flex flex-1 min-w-0 min-h-[52px] flex-col items-center justify-center gap-0.5 px-0.5 py-1.5 rounded-[26px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-b-red"
+
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 lg:hidden">
-      {/* Bottom Navigation */}
-      <nav
-        aria-label="Navegação móvel principal"
-        className={`bg-white pb-safe ${
-          hasCartItems
-            ? "border-t-0 shadow-none"
-            : "border-t border-[#ECE7E0] shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]"
-        }`}
-      >
-        <div className="flex items-center justify-around h-16 relative max-w-lg mx-auto px-2">
+    <div
+      className="fixed bottom-0 left-0 right-0 z-50 px-4 lg:hidden font-b-body pointer-events-none"
+      style={{ paddingBottom: "calc(max(env(safe-area-inset-bottom), 10px) + 8px)" }}
+    >
+      {/* Navbar flutuante do redesign B (cápsula branca + pílula amarela com gotinha) */}
+      <nav aria-label="Navegação móvel principal" className="relative pointer-events-auto">
+        <div className="relative flex min-h-[68px] items-center gap-1 rounded-[34px] bg-white p-2 shadow-b-navbar">
+          {activeIndex >= 0 && (
+            <span
+              aria-hidden="true"
+              className="absolute top-2 bottom-2 rounded-[26px] bg-b-yellow transition-[left] duration-300 ease-[cubic-bezier(0.34,1.3,0.64,1)] motion-reduce:transition-none"
+              style={{ left: pillLeft, width: PILL_WIDTH }}
+            />
+          )}
+
           {navItems.map((item) => {
-            const Icon = item.icon
             const active = isActive(item.href)
+            const content = (
+              <>
+                <span className={active ? "text-b-ink" : "text-b-ink-secondary"}>
+                  <TabIcon name={item.icon} />
+                </span>
+                <span
+                  className={`w-full truncate text-center text-[10px] leading-[13px] ${
+                    active ? "font-black text-b-ink" : "font-bold text-b-ink-secondary"
+                  }`}
+                >
+                  {item.label}
+                </span>
+              </>
+            )
 
             if (item.action) {
               return (
                 <button
                   key={item.label}
+                  type="button"
                   onClick={item.action}
                   aria-label={item.label}
-                  className="flex flex-col items-center justify-center flex-1 h-full min-h-[44px] min-w-[44px] group active:scale-[0.98] transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E3A008] rounded-lg cursor-pointer"
+                  aria-current={active ? "page" : undefined}
+                  className={tabClass}
                 >
-                  <div className="relative flex items-center justify-center mb-0.5">
-                    <Icon className={`h-6 w-6 sm:h-7 sm:w-7 transition-colors ${active ? "text-[#E3A008] fill-current" : "text-[#717171]"}`} aria-hidden="true" />
-                  </div>
-                  <span className={`text-[10px] sm:text-[11px] font-bold transition-colors text-center w-full truncate px-1 ${
-                    active ? "text-[#E3A008]" : "text-[#717171]"
-                  }`}>
-                    {item.label}
-                  </span>
+                  {content}
                 </button>
               )
             }
@@ -143,21 +197,24 @@ export function MobileNavbar() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="flex flex-col items-center justify-center flex-1 h-full min-h-[44px] min-w-[44px] group active:scale-[0.98] transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E3A008] rounded-lg cursor-pointer"
                 aria-label={item.label}
+                aria-current={active ? "page" : undefined}
+                className={tabClass}
               >
-                <div className="relative flex items-center justify-center mb-0.5">
-                  <Icon className={`h-6 w-6 sm:h-7 sm:w-7 transition-colors ${active ? "text-[#E3A008] fill-current" : "text-[#717171]"}`} aria-hidden="true" />
-                </div>
-                <span className={`text-[10px] sm:text-[11px] font-bold transition-colors text-center w-full truncate px-1 ${
-                  active ? "text-[#E3A008]" : "text-[#717171]"
-                }`}>
-                  {item.label}
-                </span>
+                {content}
               </Link>
             )
           })}
         </div>
+
+        {activeIndex >= 0 && (
+          /* Gotinha de queijo pendurada sob a pílula ativa */
+          <span
+            aria-hidden="true"
+            className="absolute z-[2] h-[14px] w-[10px] rounded-[5px] bg-b-yellow transition-[left] duration-300 ease-[cubic-bezier(0.34,1.3,0.64,1)] motion-reduce:transition-none"
+            style={{ top: "calc(100% - 9px)", left: `calc(${pillLeft} + (${PILL_WIDTH} - 10px) / 2)` }}
+          />
+        )}
       </nav>
     </div>
   )

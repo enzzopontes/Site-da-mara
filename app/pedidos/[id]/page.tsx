@@ -17,6 +17,7 @@ import { trackPurchase } from "@/lib/meta-pixel"
 import { reportOrderToMeta } from "@/lib/meta-capi-client"
 import { FeedbackModal } from "@/components/feedback-modal"
 import { PedidoDetalheSkeleton } from "@/components/skeletons/pedido-detalhe-skeleton"
+import { BAccountHeader } from "@/components/b-account-header"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -76,7 +77,10 @@ function MinimalHeader({
   onBack: () => void
 }) {
   return (
-    <div className="sticky top-0 z-30 bg-white border-b border-[#ECE7E0]">
+    <>
+    {/* Redesign B (< 1024px): topo vermelho com queijo (port de Batatop-app/components/orders/OrderHeaderB.js) */}
+    <BAccountHeader title="Acompanhar pedido" subtitle={orderNumber ? `#${orderNumber}` : undefined} onBack={onBack} />
+    <div className="max-lg:hidden sticky top-0 z-30 bg-white border-b border-[#ECE7E0]">
       <div className="container mx-auto px-4 max-w-2xl h-14 flex items-center justify-between">
         <button
           onClick={onBack}
@@ -96,6 +100,7 @@ function MinimalHeader({
         <div className="w-8" />
       </div>
     </div>
+    </>
   )
 }
 
@@ -147,10 +152,10 @@ function ProgressBar({
   return (
     <div className="pt-4 pb-1">
       {/* Trilho de fundo (igual ao app) */}
-      <div className="h-1 bg-gray-100 rounded-full mb-2 mx-[30px] overflow-hidden" aria-hidden="true">
+      <div className="max-lg:h-1.5 lg:h-1 max-lg:bg-[#E9DFCC] lg:bg-gray-100 rounded-full mb-2 mx-[30px] overflow-hidden" aria-hidden="true">
         {/* Trilho preenchido em amarelo */}
         <div
-          className="h-full bg-[#E3A008] rounded-full transition-all duration-700 ease-out motion-reduce:transition-none"
+          className="h-full max-lg:bg-b-red lg:bg-[#E3A008] rounded-full transition-all duration-700 ease-out motion-reduce:transition-none"
           style={{ width: `${progressPercent}%` }}
         />
       </div>
@@ -172,22 +177,25 @@ function ProgressBar({
             >
               <div className="h-[18px] mb-1 flex items-center justify-center" aria-hidden="true">
                 {isActive ? (
-                  <PulsingRadarDot color="#E3A008" />
+                  <>
+                    <div className="lg:hidden"><PulsingRadarDot color="var(--b-red)" /></div>
+                    <div className="max-lg:hidden"><PulsingRadarDot color="#E3A008" /></div>
+                  </>
                 ) : done ? (
-                  <div className="w-3.5 h-3.5 rounded-full bg-[#E3A008] text-[#1F1B16] flex items-center justify-center">
+                  <div className="w-3.5 h-3.5 rounded-full max-lg:bg-b-red max-lg:text-white lg:bg-[#E3A008] lg:text-[#1F1B16] flex items-center justify-center">
                     <Check className="w-[9px] h-[9px] stroke-[3]" />
                   </div>
                 ) : (
-                  <div className="w-2 h-2 rounded-full bg-gray-200" />
+                  <div className="w-2 h-2 rounded-full max-lg:bg-[#E9DFCC] lg:bg-gray-200" />
                 )}
               </div>
               <span
-                className={`text-[9.5px] text-center leading-tight w-full break-words ${
+                className={`max-lg:text-[10.5px] lg:text-[9.5px] text-center leading-tight w-full break-words ${
                   isActive
-                    ? "font-extrabold text-[#B45309]"
+                    ? "font-extrabold max-lg:text-b-red lg:text-[#B45309]"
                     : done
-                    ? "font-bold text-gray-700"
-                    : "font-semibold text-gray-500"
+                    ? "font-bold max-lg:text-b-ink lg:text-gray-700"
+                    : "font-semibold max-lg:text-b-ink-muted lg:text-gray-500"
                 }`}
               >
                 {label}
@@ -476,19 +484,19 @@ export default function DetalhesPedidoPage() {
 
   if (loadError && !order) {
     return (
-      <div className="min-h-screen flex flex-col bg-[#F7F4EF]">
+      <div className="min-h-screen flex flex-col max-lg:bg-b-cream max-lg:font-b-body lg:bg-[#F7F4EF]">
         <MinimalHeader onBack={() => router.push("/pedidos")} />
         <main className="flex-1 flex flex-col items-center justify-center p-6 text-center">
-          <div className="w-16 h-16 rounded-3xl bg-amber-100 flex items-center justify-center text-amber-600 mb-4">
+          <div className="w-16 h-16 max-lg:rounded-full lg:rounded-3xl max-lg:bg-[#FDE3E1] max-lg:text-b-red lg:bg-amber-100 flex items-center justify-center lg:text-amber-600 mb-4">
             <AlertCircle className="w-8 h-8" />
           </div>
-          <h2 className="text-xl font-black text-[#1F1B16] mb-2">Não foi possível carregar o pedido</h2>
-          <p className="text-sm text-[#6B6157] font-medium mb-6">
+          <h2 className="text-xl font-black max-lg:font-b-display max-lg:text-b-ink lg:text-[#1F1B16] mb-2">Não foi possível carregar o pedido</h2>
+          <p className="text-sm max-lg:text-b-ink-secondary max-lg:font-semibold lg:text-[#6B6157] lg:font-medium mb-6">
             Verifique sua conexão e tente novamente.
           </p>
           <button
             onClick={() => loadOrder(false)}
-            className="px-6 py-3 bg-[#E3A008] text-[#1F1B16] font-extrabold text-sm rounded-xl shadow-md"
+            className="px-6 py-3 max-lg:bg-b-red max-lg:text-white max-lg:rounded-b-pill max-lg:shadow-b-card lg:bg-[#E3A008] lg:text-[#1F1B16] font-extrabold text-sm lg:rounded-xl lg:shadow-md"
           >
             Tentar novamente
           </button>
@@ -500,19 +508,19 @@ export default function DetalhesPedidoPage() {
 
   if (!order) {
     return (
-      <div className="min-h-screen flex flex-col bg-[#F7F4EF]">
+      <div className="min-h-screen flex flex-col max-lg:bg-b-cream max-lg:font-b-body lg:bg-[#F7F4EF]">
         <MinimalHeader onBack={() => router.push("/pedidos")} />
         <main className="flex-1 flex flex-col items-center justify-center p-6 text-center">
-          <div className="w-16 h-16 rounded-3xl bg-amber-100 flex items-center justify-center text-amber-600 mb-4">
+          <div className="w-16 h-16 max-lg:rounded-full lg:rounded-3xl max-lg:bg-[#FDE3E1] max-lg:text-b-red lg:bg-amber-100 flex items-center justify-center lg:text-amber-600 mb-4">
             <Package className="w-8 h-8" />
           </div>
-          <h2 className="text-xl font-black text-[#1F1B16] mb-2">Pedido não encontrado</h2>
-          <p className="text-sm text-[#6B6157] font-medium mb-6">
+          <h2 className="text-xl font-black max-lg:font-b-display max-lg:text-b-ink lg:text-[#1F1B16] mb-2">Pedido não encontrado</h2>
+          <p className="text-sm max-lg:text-b-ink-secondary max-lg:font-semibold lg:text-[#6B6157] lg:font-medium mb-6">
             Não foi possível carregar os detalhes deste pedido.
           </p>
           <button
             onClick={() => router.push("/pedidos")}
-            className="px-6 py-3 bg-[#E3A008] text-[#1F1B16] font-extrabold text-sm rounded-xl shadow-md"
+            className="px-6 py-3 max-lg:bg-b-red max-lg:text-white max-lg:rounded-b-pill max-lg:shadow-b-card lg:bg-[#E3A008] lg:text-[#1F1B16] font-extrabold text-sm lg:rounded-xl lg:shadow-md"
           >
             Voltar para Pedidos
           </button>
@@ -715,14 +723,14 @@ export default function DetalhesPedidoPage() {
   const isCancellable = ["awaiting_payment", "pending"].includes(order.status)
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F4EF]">
+    <div className="min-h-screen flex flex-col max-lg:bg-b-cream max-lg:font-b-body lg:bg-[#F7F4EF]">
       <MinimalHeader
         orderNumber={num}
         onBack={() => router.push("/pedidos")}
       />
 
       <main className="flex-1 pb-28 lg:pb-12">
-        <div className="container mx-auto px-4 max-w-2xl py-5 space-y-4">
+        <div className="container mx-auto px-4 max-w-2xl max-lg:pt-2 max-lg:pb-5 lg:py-5 space-y-4 max-lg:space-y-3.5">
           {/* 1. Bloco Pix Embutido caso aguarde pagamento */}
           {isPixAwaiting && (
             <PixPaymentBox
@@ -735,16 +743,16 @@ export default function DetalhesPedidoPage() {
 
           {/* 1b. Card de Revisão — Pagamento Pix com valor divergente (held_underpaid) */}
           {isUnderpaidReview && (
-            <div className="bg-[#FFFBEB] border border-[#FCD34D] rounded-3xl p-5 shadow-xs">
+            <div className="max-lg:bg-[#FFF0C2] lg:bg-[#FFFBEB] border max-lg:border-b-yellow lg:border-[#FCD34D] max-lg:rounded-[20px] lg:rounded-3xl p-5 max-lg:p-4 shadow-xs">
               <div className="flex items-start gap-3.5">
-                <div className="w-10 h-10 rounded-2xl bg-[#FEF3C7] text-[#D97706] flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 max-lg:rounded-full lg:rounded-2xl max-lg:bg-white max-lg:text-b-cardboard lg:bg-[#FEF3C7] lg:text-[#D97706] flex items-center justify-center shrink-0">
                   <AlertCircle className="w-5 h-5" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h3 className="text-sm font-extrabold text-[#92400E]">
+                  <h3 className="max-lg:text-[15px] max-lg:font-black max-lg:text-b-ink lg:text-sm lg:font-extrabold lg:text-[#92400E]">
                     Pagamento em revisão
                   </h3>
-                  <p className="text-xs font-medium text-[#92400E]/90 mt-0.5 leading-relaxed">
+                  <p className="max-lg:text-[13px] max-lg:font-semibold max-lg:text-b-ink-secondary lg:text-xs lg:font-medium lg:text-[#92400E]/90 mt-0.5 leading-relaxed">
                     Identificamos uma divergência no valor pago. Nossa equipe já foi notificada e analisará seu pedido em breve.
                   </p>
                 </div>
@@ -753,19 +761,25 @@ export default function DetalhesPedidoPage() {
           )}
 
           {/* 2. Card de Status Visual Estilo App Mobile */}
-          <div className="bg-white rounded-3xl p-5 sm:p-6 shadow-xs border border-[#ECE7E0]">
+          <div className="bg-white max-lg:rounded-[20px] lg:rounded-3xl p-5 max-lg:p-4 lg:p-6 max-lg:shadow-b-card lg:shadow-xs border max-lg:border-(--b-border) lg:border-[#ECE7E0]">
             <div className="flex items-center gap-4">
               <div
-                className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${statusConfig.badgeBg} ${statusConfig.badgeColor}`}
+                className={`w-12 h-12 max-lg:rounded-full lg:rounded-2xl flex items-center justify-center shrink-0 ${statusConfig.badgeBg} ${statusConfig.badgeColor} ${
+                  order.status === "delivered"
+                    ? "max-lg:bg-[#E3F3E8] max-lg:text-b-green"
+                    : order.status === "cancelled"
+                    ? "max-lg:bg-b-cream-dark max-lg:text-b-ink-secondary"
+                    : "max-lg:bg-[#FFE7A1] max-lg:text-b-red"
+                }`}
               >
                 {statusConfig.icon}
               </div>
               <div className="flex-1 min-w-0">
-                <h2 className="text-base sm:text-lg font-extrabold text-[#1F1B16] leading-tight">
+                <h2 className="max-lg:font-b-display max-lg:text-[19px] max-lg:leading-6 max-lg:font-black max-lg:text-b-ink text-base lg:text-lg lg:font-extrabold lg:text-[#1F1B16] lg:leading-tight">
                   {statusConfig.title}
                 </h2>
                 {formattedTimeOrEta && (
-                  <p className="text-xs font-semibold text-[#6B6157] mt-0.5">
+                  <p className="max-lg:text-[12.5px] max-lg:font-bold max-lg:text-b-ink-secondary lg:text-xs lg:font-semibold lg:text-[#6B6157] mt-0.5">
                     {formattedTimeOrEta}
                   </p>
                 )}
@@ -780,31 +794,31 @@ export default function DetalhesPedidoPage() {
           {order.status === "out_for_delivery" && (
             <div className="space-y-3">
               {Boolean(order.metadata?.arrived_at) && (
-                <div className="bg-emerald-50 border border-emerald-200 rounded-3xl p-4 sm:p-5 shadow-xs flex items-start gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                <div className="max-lg:bg-[#E3F3E8] lg:bg-emerald-50 border max-lg:border-b-green/25 lg:border-emerald-200 max-lg:rounded-[20px] lg:rounded-3xl p-4 lg:p-5 shadow-xs flex items-start gap-3">
+                  <div className="w-10 h-10 max-lg:rounded-full lg:rounded-2xl max-lg:bg-b-green lg:bg-emerald-600 text-white flex items-center justify-center shrink-0">
                     <CheckCircle2 className="w-5 h-5" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="text-sm font-extrabold text-emerald-950">
+                    <h3 className="max-lg:text-[15px] max-lg:font-black max-lg:text-b-ink lg:text-sm lg:font-extrabold lg:text-emerald-950">
                       A entregadora chegou no seu portão!
                     </h3>
-                    <p className="text-xs font-medium text-emerald-800 mt-0.5 leading-relaxed">
+                    <p className="max-lg:text-[13px] max-lg:font-semibold max-lg:text-b-ink-secondary lg:text-xs lg:font-medium lg:text-emerald-800 mt-0.5 leading-relaxed">
                       Seu pedido está na porta. Após receber, toque em &ldquo;Já recebi meu pedido&rdquo; abaixo.
                     </p>
                   </div>
                 </div>
               )}
 
-              <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-3xl p-5 shadow-xs space-y-3.5">
+              <div className="max-lg:bg-white lg:bg-gradient-to-r lg:from-blue-50 lg:to-indigo-50 border max-lg:border-(--b-border) lg:border-blue-200 max-lg:rounded-[20px] lg:rounded-3xl p-5 max-lg:p-4 max-lg:shadow-b-card lg:shadow-xs space-y-3.5">
                 <div className="flex items-start gap-3.5">
-                  <div className="w-10 h-10 rounded-2xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-blue-200">
+                  <div className="w-10 h-10 max-lg:rounded-full lg:rounded-2xl max-lg:bg-b-red lg:bg-blue-600 text-white flex items-center justify-center shrink-0 lg:shadow-md lg:shadow-blue-200">
                     <Bike className="w-5 h-5" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="text-sm font-extrabold text-blue-950">
+                    <h3 className="max-lg:text-[15px] max-lg:font-black max-lg:text-b-ink lg:text-sm lg:font-extrabold lg:text-blue-950">
                       A Batata Top saiu para entrega!
                     </h3>
-                    <p className="text-xs font-medium text-blue-800 mt-0.5 leading-relaxed">
+                    <p className="max-lg:text-[13px] max-lg:font-semibold max-lg:text-b-ink-secondary lg:text-xs lg:font-medium lg:text-blue-800 mt-0.5 leading-relaxed">
                       O entregador está a caminho do seu endereço com o pedido quentinho. Fique atento ao interfone ou portão.
                     </p>
                   </div>
@@ -825,7 +839,7 @@ export default function DetalhesPedidoPage() {
                       appToast.error("Não foi possível confirmar", "Tente novamente em alguns instantes.")
                     }
                   }}
-                  className="w-full py-3 px-4 rounded-2xl bg-[#E3A008] hover:bg-[#C1440E] text-white font-extrabold text-xs sm:text-sm shadow-sm transition-all active:scale-[0.99] cursor-pointer"
+                  className="w-full py-3 px-4 max-lg:min-h-12 max-lg:rounded-b-pill max-lg:bg-b-red max-lg:text-[14.5px] lg:rounded-2xl lg:bg-[#E3A008] lg:hover:bg-[#C1440E] text-white font-extrabold text-xs sm:text-sm shadow-sm transition-all active:scale-[0.99] cursor-pointer"
                 >
                   Já recebi meu pedido
                 </button>
@@ -834,15 +848,15 @@ export default function DetalhesPedidoPage() {
           )}
 
           {/* 4. Card: Itens do Pedido */}
-          <div className="bg-white rounded-3xl shadow-xs border border-[#ECE7E0] overflow-hidden">
-            <div className="px-5 py-4 border-b border-[#F5F2ED] flex items-center justify-between">
-              <h3 className="text-xs font-black text-[#1F1B16] uppercase tracking-wider flex items-center gap-2">
-                <ShoppingBag className="w-4 h-4 text-[#E3A008]" />
+          <div className="bg-white max-lg:rounded-[20px] lg:rounded-3xl max-lg:shadow-b-card lg:shadow-xs border max-lg:border-(--b-border) lg:border-[#ECE7E0] overflow-hidden">
+            <div className="px-5 max-lg:px-4 py-4 max-lg:pb-3 border-b max-lg:border-(--b-border) lg:border-[#F5F2ED] flex items-center justify-between">
+              <h3 className="max-lg:font-b-display max-lg:text-[17px] max-lg:leading-[22px] max-lg:text-b-ink lg:text-xs font-black lg:text-[#1F1B16] lg:uppercase lg:tracking-wider flex items-center gap-2">
+                <ShoppingBag className="w-4 h-4 max-lg:text-b-red lg:text-[#E3A008]" />
                 Itens do Pedido ({order.items?.length || 0})
               </h3>
             </div>
 
-            <div className="p-5 space-y-4">
+            <div className="p-5 max-lg:p-4 space-y-4">
               {Array.isArray(order.items) && order.items.length > 0 ? (
                 order.items.map((item: any, idx: number) => {
                   if (!item || typeof item !== "object") return null
@@ -859,20 +873,20 @@ export default function DetalhesPedidoPage() {
                   return (
                     <div
                       key={idx}
-                      className="flex items-start justify-between gap-3 text-xs pb-3 border-b border-[#F5F2ED] last:border-0 last:pb-0"
+                      className="flex items-start justify-between gap-3 max-lg:text-[13.5px] lg:text-xs pb-3 border-b max-lg:border-(--b-border) lg:border-[#F5F2ED] last:border-0 last:pb-0"
                     >
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="w-5 h-5 rounded-md bg-[#FEF8EC] text-[#A16207] text-[11px] font-black flex items-center justify-center shrink-0">
+                          <span className="max-lg:w-[22px] max-lg:h-[22px] lg:w-5 lg:h-5 max-lg:rounded-[8px] lg:rounded-md max-lg:bg-b-cream-dark max-lg:text-b-ink max-lg:text-xs lg:bg-[#FEF8EC] lg:text-[#A16207] lg:text-[11px] font-black flex items-center justify-center shrink-0">
                             {item.quantity}
                           </span>
-                          <span className="font-extrabold text-[#1F1B16] truncate">
+                          <span className="font-extrabold max-lg:text-b-ink lg:text-[#1F1B16] truncate">
                             {item.name}
                           </span>
                         </div>
 
                         {typeof item.pastaType === "string" && item.pastaType.trim().length > 0 && (
-                          <span className="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md inline-block mt-1 ml-7">
+                          <span className="text-[10px] font-bold max-lg:text-b-ink max-lg:bg-[#FFF0C2] lg:text-amber-700 lg:bg-amber-50 px-2 py-0.5 rounded-md inline-block mt-1 ml-7">
                             Massa: {item.pastaType.toUpperCase()}
                           </span>
                         )}
@@ -888,10 +902,10 @@ export default function DetalhesPedidoPage() {
                                   ? a.trim() || "Adicional"
                                   : String(a?.name || a?.nome || "Adicional")
                               return (
-                                <p key={aIdx} className="text-[11px] text-[#6B6157] font-medium flex items-center justify-between">
+                                <p key={aIdx} className="max-lg:text-xs max-lg:font-semibold max-lg:text-b-ink-secondary lg:text-[11px] lg:text-[#6B6157] lg:font-medium flex items-center justify-between">
                                   <span>+ {aQty}x {aLabel}</span>
                                   {aPrice > 0 && (
-                                    <span className="text-emerald-700 font-bold ml-2">
+                                    <span className="max-lg:text-b-green lg:text-emerald-700 font-bold ml-2">
                                       + R$ {(aPrice * aQty).toFixed(2).replace(".", ",")}
                                     </span>
                                   )}
@@ -902,43 +916,43 @@ export default function DetalhesPedidoPage() {
                         )}
 
                         {item.notes && (
-                          <p className="text-[11px] text-[#9C9188] italic pl-7 mt-0.5">
+                          <p className="max-lg:text-[11.5px] max-lg:text-b-ink-muted lg:text-[11px] lg:text-[#9C9188] italic pl-7 mt-0.5">
                             Obs: {item.notes}
                           </p>
                         )}
                       </div>
 
-                      <span className="font-extrabold text-[#1F1B16] shrink-0 text-right">
+                      <span className="font-extrabold max-lg:text-b-ink lg:text-[#1F1B16] shrink-0 text-right">
                         R$ {itemTotal.toFixed(2).replace(".", ",")}
                       </span>
                     </div>
                   )
                 })
               ) : (
-                <p className="text-xs text-[#9C9188] italic">Itens indisponíveis</p>
+                <p className="max-lg:text-[12.5px] max-lg:text-b-ink-muted lg:text-xs lg:text-[#9C9188] italic">Itens indisponíveis</p>
               )}
 
               {/* Observação geral do pedido */}
               {order.notes && (
-                <div className="p-3 rounded-2xl bg-[#FAF8F5] border border-[#ECE7E0] text-xs space-y-0.5">
-                  <p className="font-extrabold text-[#1F1B16] text-[11px] uppercase tracking-wider">
+                <div className="p-3 max-lg:rounded-[14px] lg:rounded-2xl max-lg:bg-b-cream lg:bg-[#FAF8F5] border max-lg:border-(--b-border) lg:border-[#ECE7E0] text-xs space-y-0.5">
+                  <p className="font-extrabold max-lg:text-b-ink lg:text-[#1F1B16] text-[11px] uppercase tracking-wider">
                     Observações do pedido
                   </p>
-                  <p className="text-[#6B6157] font-medium leading-relaxed">{order.notes}</p>
+                  <p className="max-lg:text-b-ink-secondary max-lg:font-semibold lg:text-[#6B6157] lg:font-medium leading-relaxed">{order.notes}</p>
                 </div>
               )}
 
               {/* Cupom de desconto aplicado */}
               {order.couponCode && (
-                <div className="flex items-center justify-between p-3 rounded-2xl bg-emerald-50 border border-emerald-100 text-emerald-800 text-xs">
+                <div className="flex items-center justify-between p-3 max-lg:rounded-[14px] lg:rounded-2xl max-lg:bg-[#E3F3E8] lg:bg-emerald-50 border max-lg:border-transparent lg:border-emerald-100 max-lg:text-b-green lg:text-emerald-800 text-xs">
                   <div className="flex items-center gap-2">
-                    <Ticket className="w-4 h-4 text-emerald-600" />
+                    <Ticket className="w-4 h-4 max-lg:text-b-green lg:text-emerald-600" />
                     <span className="font-extrabold uppercase">
                       Cupom: {order.couponCode}
                     </span>
                   </div>
                   {(order.discountAmount ?? 0) > 0 && (
-                    <span className="font-extrabold text-emerald-700">
+                    <span className="font-extrabold max-lg:text-b-green lg:text-emerald-700">
                       - R$ {(order.discountAmount ?? 0).toFixed(2).replace(".", ",")}
                     </span>
                   )}
@@ -946,18 +960,18 @@ export default function DetalhesPedidoPage() {
               )}
 
               {/* Resumo financeiro */}
-              <div className="pt-3 border-t border-[#F5F2ED] space-y-2 text-xs">
-                <div className="flex justify-between text-[#6B6157] font-medium">
+              <div className="pt-3 border-t max-lg:border-(--b-border) lg:border-[#F5F2ED] space-y-2 max-lg:text-[13px] lg:text-xs">
+                <div className="flex justify-between max-lg:text-b-ink-secondary max-lg:font-semibold lg:text-[#6B6157] lg:font-medium">
                   <span>Subtotal</span>
                   <span>R$ {subtotalValue.toFixed(2).replace(".", ",")}</span>
                 </div>
-                <div className="flex justify-between text-[#6B6157] font-medium">
+                <div className="flex justify-between max-lg:text-b-ink-secondary max-lg:font-semibold lg:text-[#6B6157] lg:font-medium">
                   <span>Entrega ({isPickup ? "Retirada" : "Delivery"})</span>
                   <span>{freteText}</span>
                 </div>
-                <div className="flex justify-between items-center text-sm font-black text-[#1F1B16] pt-1 border-t border-[#F5F2ED]">
+                <div className="flex justify-between items-center text-sm font-black max-lg:text-b-ink lg:text-[#1F1B16] pt-1 border-t max-lg:border-(--b-border) lg:border-[#F5F2ED]">
                   <span>Total</span>
-                  <span className="text-lg font-black text-[#E3A008]">
+                  <span className="text-lg font-black max-lg:text-b-red lg:text-[#E3A008]">
                     R$ {Number(order.total || 0).toFixed(2).replace(".", ",")}
                   </span>
                 </div>
@@ -968,17 +982,17 @@ export default function DetalhesPedidoPage() {
           {/* 5. Cards de Entrega e Pagamento */}
           <div className="grid sm:grid-cols-2 gap-3.5">
             {/* Endereço */}
-            <div className="bg-white rounded-3xl p-5 shadow-xs border border-[#ECE7E0] space-y-1.5">
-              <h3 className="text-xs font-black text-[#1F1B16] uppercase tracking-wider flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-[#E3A008]" />
+            <div className="bg-white max-lg:rounded-[20px] lg:rounded-3xl p-5 max-lg:p-4 max-lg:shadow-b-card lg:shadow-xs border max-lg:border-(--b-border) lg:border-[#ECE7E0] space-y-1.5">
+              <h3 className="max-lg:font-b-display max-lg:text-[17px] max-lg:leading-[22px] max-lg:text-b-ink lg:text-xs font-black lg:text-[#1F1B16] lg:uppercase lg:tracking-wider flex items-center gap-2">
+                <MapPin className="w-4 h-4 max-lg:text-b-red lg:text-[#E3A008]" />
                 {isPickup ? "Retirada na Loja" : "Endereço de Entrega"}
               </h3>
               {isPickup ? (
-                <p className="text-xs font-medium text-[#6B6157] leading-relaxed">
+                <p className="max-lg:text-[13px] max-lg:font-semibold max-lg:text-b-ink-secondary lg:text-xs lg:font-medium lg:text-[#6B6157] leading-relaxed">
                   Rua Carlos Roberto Crepaldi, 120 - Centro, Iacanga-SP (Portão de ferro preto)
                 </p>
               ) : (
-                <div className="space-y-0.5 text-xs font-medium text-[#6B6157] leading-relaxed">
+                <div className="space-y-0.5 max-lg:text-[13px] max-lg:font-semibold max-lg:text-b-ink-secondary lg:text-xs lg:font-medium lg:text-[#6B6157] leading-relaxed">
                   <p>{order.address || "Endereço informado na compra"}</p>
                   {order.complement && <p>Complemento: {order.complement}</p>}
                   {order.neighborhood && <p>Bairro: {order.neighborhood}</p>}
@@ -987,12 +1001,12 @@ export default function DetalhesPedidoPage() {
             </div>
 
             {/* Pagamento */}
-            <div className="bg-white rounded-3xl p-5 shadow-xs border border-[#ECE7E0] space-y-1.5">
-              <h3 className="text-xs font-black text-[#1F1B16] uppercase tracking-wider flex items-center gap-2">
-                <CreditCard className="w-4 h-4 text-[#E3A008]" />
+            <div className="bg-white max-lg:rounded-[20px] lg:rounded-3xl p-5 max-lg:p-4 max-lg:shadow-b-card lg:shadow-xs border max-lg:border-(--b-border) lg:border-[#ECE7E0] space-y-1.5">
+              <h3 className="max-lg:font-b-display max-lg:text-[17px] max-lg:leading-[22px] max-lg:text-b-ink lg:text-xs font-black lg:text-[#1F1B16] lg:uppercase lg:tracking-wider flex items-center gap-2">
+                <CreditCard className="w-4 h-4 max-lg:text-b-red lg:text-[#E3A008]" />
                 Forma de Pagamento
               </h3>
-              <p className="text-xs font-medium text-[#6B6157]">
+              <p className="max-lg:text-[13px] max-lg:font-semibold max-lg:text-b-ink-secondary lg:text-xs lg:font-medium lg:text-[#6B6157]">
                 {paymentLabel}
                 {order.metadata?.troco ? ` • Troco para R$ ${order.metadata.troco}` : ""}
               </p>
@@ -1011,9 +1025,9 @@ export default function DetalhesPedidoPage() {
               <button
                 type="button"
                 onClick={() => setFeedbackModalVisible(true)}
-                className="w-full h-12 rounded-2xl bg-[#FEF8EC] border border-[#E3A008]/40 hover:bg-[#E3A008] hover:text-white active:scale-98 text-xs font-extrabold text-[#A16207] transition-all flex items-center justify-center gap-2 shadow-xs"
+                className="w-full h-12 max-lg:rounded-b-pill lg:rounded-2xl max-lg:bg-[#FFF0C2] max-lg:text-b-ink max-lg:text-[14.5px] lg:bg-[#FEF8EC] border max-lg:border-transparent lg:border-[#E3A008]/40 lg:hover:bg-[#E3A008] lg:hover:text-white active:scale-98 lg:text-xs font-extrabold lg:text-[#A16207] transition-all flex items-center justify-center gap-2 shadow-xs"
               >
-                <Star className="w-4 h-4 text-[#FFB800] fill-[#FFB800]" />
+                <Star className="w-4 h-4 max-lg:text-b-cardboard max-lg:fill-b-yellow lg:text-[#FFB800] lg:fill-[#FFB800]" />
                 <span>Avaliar este pedido</span>
               </button>
             )}
@@ -1023,7 +1037,7 @@ export default function DetalhesPedidoPage() {
               <button
                 type="button"
                 onClick={handleReorder}
-                className="w-full h-12 rounded-2xl bg-[#E3A008] hover:bg-[#B5860A] text-[#1F1B16] active:scale-98 text-xs font-extrabold transition-all flex items-center justify-center gap-2 shadow-md shadow-amber-500/20"
+                className="w-full h-12 max-lg:rounded-b-pill lg:rounded-2xl max-lg:bg-b-ink max-lg:text-b-yellow max-lg:text-[14.5px] max-lg:shadow-b-card lg:bg-[#E3A008] lg:hover:bg-[#B5860A] lg:text-[#1F1B16] active:scale-98 lg:text-xs font-extrabold transition-all flex items-center justify-center gap-2 lg:shadow-md lg:shadow-amber-500/20"
               >
                 <RotateCcw className="w-4 h-4" />
                 <span>Pedir novamente</span>
@@ -1034,9 +1048,9 @@ export default function DetalhesPedidoPage() {
             <button
               type="button"
               onClick={handleHelp}
-              className="w-full h-12 rounded-2xl bg-white border border-[#ECE7E0] hover:bg-gray-50 active:scale-98 text-xs font-extrabold text-[#1F1B16] transition-all flex items-center justify-center gap-2"
+              className="w-full h-12 max-lg:rounded-b-pill lg:rounded-2xl bg-white border max-lg:border-[1.5px] max-lg:border-(--b-border) lg:border-[#ECE7E0] lg:hover:bg-gray-50 active:scale-98 max-lg:text-[14.5px] max-lg:text-b-ink-secondary lg:text-xs font-extrabold lg:text-[#1F1B16] transition-all flex items-center justify-center gap-2"
             >
-              <MessageSquare className="w-4 h-4 text-emerald-600" />
+              <MessageSquare className="w-4 h-4 max-lg:text-b-green lg:text-emerald-600" />
               <span>Preciso de ajuda com este pedido</span>
             </button>
 
@@ -1046,7 +1060,7 @@ export default function DetalhesPedidoPage() {
                 type="button"
                 onClick={() => setCancelDialogOpen(true)}
                 disabled={cancelling}
-                className="w-full h-11 rounded-2xl bg-white border border-red-200 hover:bg-red-50 text-red-600 active:scale-98 text-xs font-bold transition-all flex items-center justify-center gap-1.5"
+                className="w-full h-11 max-lg:rounded-b-pill lg:rounded-2xl bg-white border max-lg:border-[1.5px] max-lg:border-b-red/40 lg:border-red-200 lg:hover:bg-red-50 max-lg:text-b-red lg:text-red-600 active:scale-98 max-lg:text-[13.5px] lg:text-xs max-lg:font-extrabold lg:font-bold transition-all flex items-center justify-center gap-1.5"
               >
                 {cancelling ? (
                   <Loader2 className="w-4 h-4 animate-spin text-red-500" />
@@ -1067,27 +1081,27 @@ export default function DetalhesPedidoPage() {
 
       {/* Modal de confirmação de cancelamento */}
       <AlertDialog open={cancelDialogOpen} onOpenChange={setCancelDialogOpen}>
-        <AlertDialogContent className="rounded-3xl border-[#ECE7E0] bg-white max-w-sm">
+        <AlertDialogContent className="max-lg:rounded-[20px] max-lg:font-b-body max-lg:border-(--b-border) lg:rounded-3xl lg:border-[#ECE7E0] bg-white max-w-sm">
           <AlertDialogHeader className="items-center text-center sm:text-center">
-            <div className="w-12 h-12 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center mb-1">
+            <div className="w-12 h-12 max-lg:rounded-full lg:rounded-2xl max-lg:bg-[#FDE3E1] max-lg:text-b-red lg:bg-red-50 lg:text-red-600 flex items-center justify-center mb-1">
               <AlertCircle className="w-6 h-6" />
             </div>
-            <AlertDialogTitle className="text-base font-extrabold text-[#1F1B16]">
+            <AlertDialogTitle className="max-lg:font-b-display max-lg:text-lg max-lg:font-black max-lg:text-b-ink lg:text-base lg:font-extrabold lg:text-[#1F1B16]">
               Cancelar pedido
             </AlertDialogTitle>
-            <AlertDialogDescription className="text-xs font-medium text-[#6B6157] leading-relaxed">
+            <AlertDialogDescription className="max-lg:text-[13px] max-lg:font-semibold max-lg:text-b-ink-secondary lg:text-xs lg:font-medium lg:text-[#6B6157] leading-relaxed">
               Tem certeza que deseja cancelar o pedido{" "}
               <span className="font-extrabold text-[#1F1B16]">#{num}</span>? Essa ação não pode ser desfeita.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="sm:justify-center gap-2">
-            <AlertDialogCancel className="rounded-xl border-[#ECE7E0] text-[#1F1B16] font-bold text-xs">
+            <AlertDialogCancel className="max-lg:min-h-11 max-lg:rounded-b-pill max-lg:border-[1.5px] max-lg:border-(--b-border) max-lg:text-b-ink-secondary max-lg:font-extrabold lg:rounded-xl lg:border-[#ECE7E0] lg:text-[#1F1B16] lg:font-bold text-xs">
               Voltar
             </AlertDialogCancel>
             <AlertDialogAction
               onClick={confirmCancelOrder}
               disabled={cancelling}
-              className="rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs"
+              className="max-lg:min-h-11 max-lg:rounded-b-pill max-lg:bg-b-red max-lg:font-extrabold lg:rounded-xl lg:bg-red-600 lg:hover:bg-red-700 text-white lg:font-bold text-xs"
             >
               Cancelar pedido
             </AlertDialogAction>

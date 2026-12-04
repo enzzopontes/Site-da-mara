@@ -5,7 +5,7 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { ScrollReveal } from "@/components/ui/scroll-reveal"
 import { ProductCard } from "@/components/product-card"
-import { AlertCircle, ChevronRight, RefreshCw } from "lucide-react"
+import { AlertCircle, ChevronRight, RefreshCw, UtensilsCrossed } from "lucide-react"
 import { DEFAULT_CATEGORIES, type Category } from "@/lib/categories-db"
 import { normalizeLegacyCategorySlug } from "@/lib/category-icons"
 import type { Product } from "@/lib/products-db"
@@ -27,6 +27,55 @@ export interface FeaturedProductsProps {
   topBatatasNames?: string[]
   topMacarraoNames?: string[]
   afterFeaturedSlot?: ReactNode
+  /** "b" = redesign B (mobile < 1024px). */
+  variant?: "default" | "b"
+  className?: string
+}
+
+// Título de seção no padrão B (Fraunces + "Ver todos" vermelho), igual ao app.
+export function SectionHeaderB({
+  title,
+  actionLabel,
+  href,
+  badgeText,
+  badgeColor,
+  desc,
+}: {
+  title: string
+  actionLabel?: string
+  href?: string
+  badgeText?: string | null
+  badgeColor?: string | null
+  desc?: string | null
+}) {
+  return (
+    <div className="flex flex-col gap-0.5 px-5">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 shrink items-center gap-2">
+          <h2 className="min-w-0 shrink font-b-display text-[22px] leading-[27px] tracking-[-0.3px] text-b-ink line-clamp-2">
+            {title}
+          </h2>
+          {badgeText ? (
+            <span
+              className="shrink-0 truncate rounded-full px-1.5 py-0.5 text-[9px] font-black uppercase tracking-[0.3px] text-white"
+              style={{ backgroundColor: badgeColor || "var(--b-red)" }}
+            >
+              {badgeText}
+            </span>
+          ) : null}
+        </div>
+        {href && actionLabel ? (
+          <Link
+            href={href}
+            className="flex min-h-8 shrink-0 items-center text-[13px] leading-[17px] font-extrabold text-b-red"
+          >
+            {actionLabel}
+          </Link>
+        ) : null}
+      </div>
+      {desc ? <p className="text-xs leading-4 font-semibold text-b-ink-muted">{desc}</p> : null}
+    </div>
+  )
 }
 
 export function FeaturedProducts({
@@ -38,6 +87,8 @@ export function FeaturedProducts({
   mostRequestedProductId,
   loadError = false,
   afterFeaturedSlot,
+  variant = "default",
+  className = "",
 }: FeaturedProductsProps) {
   // Lista de batatas e macarrão separadas com fallback legado quando featuredSections não é passado
   const batatasList =
@@ -97,6 +148,105 @@ export function FeaturedProducts({
   const isEmpty = allAvailableProducts.length === 0 && !loadError
   const hasTopBlocks = isLoadErrorEmpty || isEmpty || displayFeatured.length > 0
   const hasBottomBlocks = displayPromos.length > 0 || effectiveSections.length > 0 || !isLoadErrorEmpty
+
+  // ── Redesign B (port de Batatop-app/app/index.js) ──
+  if (variant === "b") {
+    return (
+      <div className={`font-b-body pb-7 ${className}`.trim()}>
+        {(isLoadErrorEmpty || isEmpty || displayFeatured.length > 0) && (
+          <ScrollReveal as="section" className="flex flex-col gap-3.5 pt-7">
+            <SectionHeaderB title="Destaques" actionLabel="Ver todos" href="/cardapio" />
+            {isLoadErrorEmpty || isEmpty ? (
+              <div
+                role={isLoadErrorEmpty ? "alert" : undefined}
+                className="mx-5 flex flex-col items-center gap-2 rounded-[20px] border border-(--b-border) bg-white p-5 text-center"
+              >
+                {isLoadErrorEmpty ? (
+                  <AlertCircle className="h-7 w-7 text-b-red" aria-hidden="true" />
+                ) : (
+                  <UtensilsCrossed className="h-7 w-7 text-b-cardboard" aria-hidden="true" />
+                )}
+                <p className="text-sm leading-[18px] font-extrabold text-b-ink">
+                  {isLoadErrorEmpty ? "Não foi possível carregar o cardápio agora" : "Cardápio em atualização"}
+                </p>
+                <p className="text-xs leading-4 font-semibold text-b-ink-secondary">
+                  {isLoadErrorEmpty
+                    ? "Tente novamente em alguns instantes para ver nossos produtos."
+                    : "Em breve novos pratos disponíveis."}
+                </p>
+                {isLoadErrorEmpty && (
+                  <button
+                    type="button"
+                    onClick={() => window.location.reload()}
+                    className="b-press mt-1 inline-flex min-h-9 items-center gap-1.5 rounded-full bg-b-red px-4 text-xs leading-4 font-extrabold text-white cursor-pointer"
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                    Tentar novamente
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="flex items-stretch gap-3 overflow-x-auto no-scrollbar px-5 py-1">
+                {displayFeatured.map((product) => (
+                  <div key={`b-feat-${product.id}`} className="flex shrink-0">
+                    <ProductCard
+                      product={product}
+                      layout="b-mini"
+                      categoryRules={categoryRulesBySlug?.[normalizeLegacyCategorySlug(product.category)]}
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
+          </ScrollReveal>
+        )}
+
+        {afterFeaturedSlot}
+
+        {effectiveSections.map((section) => {
+          const cat = section.category
+          const slugNorm = normalizeLegacyCategorySlug(cat.slug)
+          const title =
+            slugNorm === "batata"
+              ? "Batatas Recheadas Mais Pedidas"
+              : slugNorm === "macarrao"
+              ? "Massas e Macarrão Mais Pedidos"
+              : section.showRanking
+              ? `${cat.name} Mais Pedidos`
+              : cat.name
+          return (
+            <section
+              key={`b-${cat.id}`}
+              data-b-section-slug={cat.slug}
+              className="flex flex-col gap-3.5 pt-7 scroll-mt-[146px]"
+            >
+              <ScrollReveal>
+                <SectionHeaderB
+                  title={title}
+                  actionLabel="Ver todos"
+                  href={`/cardapio?category=${encodeURIComponent(cat.slug)}`}
+                  badgeText={cat.badge_text}
+                  badgeColor={cat.badge_color}
+                  desc={cat.description}
+                />
+              </ScrollReveal>
+              <div className="flex flex-col gap-3 px-5">
+                {section.products.map((product) => (
+                  <ScrollReveal key={`b-${cat.id}-${product.id}`}>
+                    <ProductCard
+                      product={product}
+                      layout="b-row"
+                      categoryRules={{ allowsAddons: cat.allows_addons, allowsNotes: cat.allows_notes }}
+                    />
+                  </ScrollReveal>
+                ))}
+              </div>
+            </section>
+          )
+        })}
+      </div>
+    )
+  }
 
   const topBlocks = (
     <>

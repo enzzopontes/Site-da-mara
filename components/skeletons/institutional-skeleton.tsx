@@ -1,20 +1,48 @@
 import { Skeleton } from "@/components/ui/skeleton"
+import { MeltDrips } from "@/components/melt-drips"
 
-export function LegalPageSkeleton({ title = "Carregando documento" }: { title?: string }) {
+export function LegalPageSkeleton({
+  title = "Carregando documento",
+  bHeader = false,
+}: {
+  title?: string
+  /** Redesign B (< 1024px): topo vermelho igual ao HelpHeaderB das páginas legais. */
+  bHeader?: boolean
+}) {
   return (
     <div
       role="status"
       aria-busy="true"
       aria-live="polite"
       aria-label={title}
-      className="min-h-screen bg-[#F7F4EF] flex flex-col justify-between py-8 px-4 sm:px-6 lg:px-8 select-none"
+      className={`min-h-screen bg-[#F7F4EF] flex flex-col justify-between py-8 px-4 sm:px-6 lg:px-8 select-none ${
+        bHeader ? "max-lg:p-0 max-lg:justify-start max-lg:bg-b-cream" : ""
+      }`}
     >
-      <div className="max-w-3xl w-full mx-auto mb-4">
+      {bHeader && (
+        <div className="lg:hidden">
+          <div
+            className="flex items-center gap-3 bg-b-red px-5 pb-3.5"
+            style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 10px)" }}
+          >
+            <div className="h-11 w-11 shrink-0 rounded-full bg-white/16" />
+            <div className="h-[30px] w-36 rounded-lg bg-white/20" />
+          </div>
+          <div className="bg-b-cream">
+            <MeltDrips band={8} variant="hero" />
+          </div>
+        </div>
+      )}
+      <div className={`max-w-3xl w-full mx-auto mb-4 ${bHeader ? "max-lg:hidden" : ""}`}>
         <Skeleton className="h-6 w-36 rounded-md" />
       </div>
 
-      <main className="w-full max-w-3xl mx-auto my-auto">
-        <div className="bg-white rounded-2xl shadow-sm border border-[#E8E2D9] p-6 sm:p-12 space-y-6">
+      <main className={`w-full max-w-3xl mx-auto my-auto ${bHeader ? "max-lg:px-5 max-lg:pt-1.5 max-lg:my-0" : ""}`}>
+        <div
+          className={`bg-white rounded-2xl shadow-sm border border-[#E8E2D9] p-6 sm:p-12 space-y-6 ${
+            bHeader ? "max-lg:rounded-[20px] max-lg:border-0 max-lg:shadow-b-card max-lg:p-5" : ""
+          }`}
+        >
           <div className="text-center pb-6 border-b border-[#E8E2D9] space-y-3">
             <Skeleton className="w-16 h-16 rounded-full mx-auto" />
             <Skeleton className="h-8 w-64 rounded-lg mx-auto" />

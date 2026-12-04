@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation"
 import { Bell, CheckCheck, ChevronLeft, Megaphone, RefreshCw } from "lucide-react"
 import { useAuth } from "@/lib/auth-context"
 import { getSupabaseBrowserClient } from "@/lib/supabase/client"
+import { BAccountHeader } from "@/components/b-account-header"
 
 interface NotificationReadRecord {
   read_at: string | null
@@ -148,13 +149,13 @@ function resolveNotificationLink(rawUrl?: string | null): ResolvedLink {
 
 function NotificationsListSkeleton() {
   return (
-    <div className="divide-y divide-[#F5F2ED]" aria-busy="true" aria-label="Carregando notificações">
+    <div className="divide-y max-lg:divide-y-0 max-lg:px-5 max-lg:pt-2 max-lg:space-y-3 divide-[#F5F2ED]" aria-busy="true" aria-label="Carregando notificações">
       {Array.from({ length: 5 }).map((_, index) => (
         <div
           key={index}
-          className="flex items-start gap-3 px-4 py-4 bg-white animate-pulse"
+          className="flex items-start gap-3 px-4 py-4 max-lg:px-3.5 max-lg:py-3.5 max-lg:rounded-[20px] max-lg:shadow-b-card bg-white animate-pulse motion-reduce:animate-none"
         >
-          <div className="w-11 h-11 rounded-full bg-[#ECE7E0] shrink-0" />
+          <div className="max-lg:w-10 max-lg:h-10 w-11 h-11 rounded-full max-lg:bg-[#FFE7A1] bg-[#ECE7E0] shrink-0" />
           <div className="flex-1 min-w-0 space-y-2 pt-0.5">
             <div className="flex items-center justify-between gap-3">
               <div className="h-3.5 w-3/5 rounded bg-[#ECE7E0]" />
@@ -338,22 +339,26 @@ export default function NotificacoesPage() {
   const showSkeleton = authLoading || (Boolean(user) && loading)
   const isGuest = !authLoading && !user
 
+  const handleBack = () => {
+    if (typeof window !== "undefined" && window.history.length > 1) {
+      router.back()
+    } else {
+      router.push("/perfil")
+    }
+  }
+
   return (
-    <div className="min-h-screen bg-white md:bg-[#F7F4EF] text-[#1F1B16] antialiased">
-      <div className="max-w-2xl mx-auto md:py-8 md:px-4">
-        <div className="bg-white md:rounded-2xl md:shadow-sm md:border md:border-[#ECE7E0] min-h-screen md:min-h-[calc(100vh-4rem)] flex flex-col overflow-hidden">
+    <div className="min-h-screen max-lg:bg-b-cream max-lg:font-b-body max-lg:text-b-ink lg:bg-[#F7F4EF] lg:text-[#1F1B16] antialiased">
+      <div className="max-w-2xl mx-auto lg:py-8 lg:px-4">
+        <div className="lg:bg-white lg:rounded-2xl lg:shadow-sm lg:border lg:border-[#ECE7E0] min-h-screen lg:min-h-[calc(100vh-4rem)] flex flex-col lg:overflow-hidden">
+          {/* Redesign B (< 1024px): topo vermelho com queijo (port de Batatop-app/app/notifications.js) */}
+          <BAccountHeader title="Notificações" onBack={handleBack} />
           {/* Header fiel ao App (app/notifications.js) */}
-          <header className="sticky top-0 z-20 bg-white border-b border-[#F5F2ED]">
-            <div className="flex items-center justify-between px-4 py-3">
+          <header className="lg:sticky lg:top-0 lg:z-20 lg:bg-white lg:border-b lg:border-[#F5F2ED]">
+            <div className="max-lg:hidden flex items-center justify-between px-4 py-3">
               <button
                 type="button"
-                onClick={() => {
-                  if (typeof window !== "undefined" && window.history.length > 1) {
-                    router.back()
-                  } else {
-                    router.push("/perfil")
-                  }
-                }}
+                onClick={handleBack}
                 aria-label="Voltar"
                 className="w-10 h-10 -ml-1.5 flex items-center justify-center rounded-full hover:bg-[#FAF8F5] active:scale-95 transition-all cursor-pointer"
               >
@@ -368,8 +373,8 @@ export default function NotificacoesPage() {
             </div>
 
             {!showSkeleton && !isGuest && unreadCount > 0 && (
-              <div className="flex items-center justify-between px-4 py-2 bg-[#FDFCFA] border-t border-[#F5F2ED]">
-                <span className="text-xs font-medium text-[#6B6157]">
+              <div className="flex items-center justify-between px-4 py-2 max-lg:mx-5 max-lg:mt-1 max-lg:mb-1 max-lg:min-h-11 max-lg:rounded-[14px] max-lg:bg-white max-lg:shadow-b-card lg:bg-[#FDFCFA] lg:border-t lg:border-[#F5F2ED]">
+                <span className="text-xs max-lg:font-bold max-lg:text-b-ink-secondary lg:font-medium lg:text-[#6B6157]">
                   {unreadCount === 1
                     ? "1 notificação não lida"
                     : `${unreadCount} notificações não lidas`}
@@ -378,7 +383,7 @@ export default function NotificacoesPage() {
                   type="button"
                   onClick={handleMarkAllAsRead}
                   disabled={markingAll}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E3A008] hover:text-[#B5860A] disabled:opacity-50 transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs max-lg:font-extrabold max-lg:text-b-red font-semibold lg:text-[#E3A008] lg:hover:text-[#B5860A] disabled:opacity-50 transition-colors cursor-pointer"
                 >
                   <CheckCheck className="w-3.5 h-3.5" />
                   Marcar todas como lidas
@@ -388,32 +393,32 @@ export default function NotificacoesPage() {
           </header>
 
           {/* Corpo principal */}
-          <main className="flex-1 flex flex-col pb-24 md:pb-8">
+          <main className="flex-1 flex flex-col pb-24 lg:pb-8">
             {showSkeleton ? (
               <NotificationsListSkeleton />
             ) : isGuest ? (
               <div className="flex-1 flex flex-col items-center justify-center px-6 py-20 text-center">
-                <div className="w-16 h-16 rounded-full bg-amber-50 flex items-center justify-center mb-4">
-                  <Bell className="w-8 h-8 text-[#E3A008]" />
+                <div className="w-16 h-16 rounded-full max-lg:bg-[#FFE7A1] lg:bg-amber-50 flex items-center justify-center mb-4">
+                  <Bell className="w-8 h-8 max-lg:text-b-red lg:text-[#E3A008]" />
                 </div>
-                <p className="text-sm font-medium text-[#6B6157] max-w-xs leading-relaxed">
+                <p className="text-sm max-lg:text-[14.5px] max-lg:font-bold max-lg:text-b-ink-secondary lg:font-medium lg:text-[#6B6157] max-w-xs leading-relaxed">
                   Entre na sua conta para ver suas notificações
                 </p>
                 <Link
                   href="/login?returnUrl=/notificacoes"
-                  className="mt-5 inline-flex items-center justify-center px-7 py-2.5 rounded-xl bg-[#E3A008] hover:bg-[#B5860A] active:scale-[0.98] text-[#1F1B16] text-sm font-bold shadow-xs transition-all"
+                  className="mt-5 inline-flex items-center justify-center px-7 py-2.5 max-lg:min-h-12 max-lg:px-6 max-lg:rounded-b-pill max-lg:bg-b-yellow max-lg:text-b-ink max-lg:text-[15px] max-lg:font-black lg:rounded-xl lg:bg-[#E3A008] lg:hover:bg-[#B5860A] active:scale-[0.98] lg:text-[#1F1B16] lg:text-sm lg:font-bold shadow-xs transition-all"
                 >
                   Entrar
                 </Link>
               </div>
             ) : error ? (
               <div className="flex-1 flex flex-col items-center justify-center px-6 py-20 text-center">
-                <Bell className="w-10 h-10 text-[#9C9188]" />
-                <p className="mt-3 text-sm text-[#6B6157]">{error}</p>
+                <Bell className="w-10 h-10 max-lg:text-b-red lg:text-[#9C9188]" />
+                <p className="mt-3 text-sm max-lg:text-[14.5px] max-lg:font-bold max-lg:text-b-ink-secondary lg:text-[#6B6157]">{error}</p>
                 <button
                   type="button"
                   onClick={() => void loadNotifications()}
-                  className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#E3A008] hover:bg-[#B5860A] active:scale-[0.98] text-[#1F1B16] text-sm font-semibold transition-all cursor-pointer"
+                  className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 max-lg:min-h-12 max-lg:px-6 max-lg:rounded-b-pill max-lg:bg-b-yellow max-lg:text-b-ink max-lg:text-[15px] max-lg:font-black lg:rounded-xl lg:bg-[#E3A008] lg:hover:bg-[#B5860A] active:scale-[0.98] lg:text-[#1F1B16] lg:text-sm lg:font-semibold transition-all cursor-pointer"
                 >
                   <RefreshCw className="w-4 h-4" />
                   Tentar novamente
@@ -421,13 +426,13 @@ export default function NotificacoesPage() {
               </div>
             ) : items.length === 0 ? (
               <div className="flex-1 flex flex-col items-center justify-center px-6 py-20 text-center">
-                <Bell className="w-10 h-10 text-[#9C9188]" />
-                <p className="mt-3 text-sm text-[#9C9188]">
+                <Bell className="w-10 h-10 max-lg:text-b-red lg:text-[#9C9188]" />
+                <p className="mt-3 text-sm max-lg:text-[14.5px] max-lg:font-bold max-lg:text-b-ink-secondary lg:text-[#9C9188]">
                   Você ainda não tem notificações
                 </p>
               </div>
             ) : (
-              <ul className="divide-y divide-[#ECE7E0]/70" role="list">
+              <ul className="divide-y max-lg:divide-y-0 max-lg:px-5 max-lg:pt-2 max-lg:space-y-3 lg:divide-[#ECE7E0]/70" role="list">
                 {items.map((item) => {
                   const isRead = isNotificationRead(item)
                   const showCustomIcon =
@@ -438,20 +443,20 @@ export default function NotificacoesPage() {
                       <button
                         type="button"
                         onClick={() => void handlePress(item)}
-                        className={`w-full flex items-start gap-3 px-4 py-4 text-left transition-colors active:opacity-90 cursor-pointer ${
+                        className={`w-full flex items-start gap-3 px-4 py-4 max-lg:px-3.5 max-lg:py-3.5 max-lg:rounded-[20px] max-lg:border text-left transition-colors active:opacity-90 cursor-pointer ${
                           isRead
-                            ? "bg-[#FAF8F5] hover:bg-[#F5F2ED]"
-                            : "bg-white hover:bg-[#FDFCFA]"
+                            ? "max-lg:bg-transparent max-lg:border-b-cream-dark lg:bg-[#FAF8F5] lg:hover:bg-[#F5F2ED]"
+                            : "bg-white max-lg:border-white max-lg:shadow-b-card lg:hover:bg-[#FDFCFA]"
                         }`}
                       >
                         {!isRead && (
                           <span
-                            className="w-2 h-2 rounded-full bg-[#E3A008] mt-1.5 shrink-0"
+                            className="w-2 h-2 max-lg:w-[9px] max-lg:h-[9px] rounded-full max-lg:bg-b-red lg:bg-[#E3A008] mt-1.5 shrink-0"
                             aria-label="Não lida"
                           />
                         )}
 
-                        <div className="w-11 h-11 rounded-full overflow-hidden shrink-0">
+                        <div className="max-lg:w-10 max-lg:h-10 lg:w-11 lg:h-11 rounded-full overflow-hidden shrink-0">
                           {showCustomIcon ? (
                             <img
                               src={item.icon_url!}
@@ -466,26 +471,26 @@ export default function NotificacoesPage() {
                               }
                             />
                           ) : (
-                            <div className="w-full h-full rounded-full bg-amber-50 flex items-center justify-center">
-                              <Megaphone className="w-5 h-5 text-[#E3A008]" />
+                            <div className="w-full h-full rounded-full max-lg:bg-[#FFE7A1] lg:bg-amber-50 flex items-center justify-center">
+                              <Megaphone className="w-5 h-5 max-lg:text-b-red lg:text-[#E3A008]" />
                             </div>
                           )}
                         </div>
 
                         <div className="flex-1 min-w-0">
                           <p
-                            className={`text-sm leading-snug ${
+                            className={`text-sm max-lg:text-[15px] leading-snug ${
                               isRead
-                                ? "font-medium text-[#6B6157]"
-                                : "font-bold text-[#1F1B16]"
+                                ? "max-lg:font-extrabold max-lg:text-b-ink-secondary lg:font-medium lg:text-[#6B6157]"
+                                : "max-lg:font-black max-lg:text-b-ink lg:font-bold lg:text-[#1F1B16]"
                             }`}
                           >
                             {item.title}
                           </p>
                           {item.body && (
                             <p
-                              className={`text-sm mt-1 leading-[19px] ${
-                                isRead ? "text-[#9C9188]" : "text-[#6B6157]"
+                              className={`text-sm max-lg:text-[13.5px] max-lg:font-semibold mt-1 leading-[19px] ${
+                                isRead ? "max-lg:text-b-ink-muted lg:text-[#9C9188]" : "max-lg:text-b-ink-secondary lg:text-[#6B6157]"
                               }`}
                             >
                               {item.body}
@@ -494,8 +499,8 @@ export default function NotificacoesPage() {
                         </div>
 
                         <span
-                          className={`text-[11px] shrink-0 pt-0.5 ${
-                            isRead ? "text-[#9C9188]/70" : "text-[#9C9188]"
+                          className={`text-[11px] max-lg:font-bold shrink-0 pt-0.5 ${
+                            isRead ? "max-lg:text-b-ink-muted/70 lg:text-[#9C9188]/70" : "max-lg:text-b-ink-muted lg:text-[#9C9188]"
                           }`}
                         >
                           {formatRelativeTime(item.created_at)}

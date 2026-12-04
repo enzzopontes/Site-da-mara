@@ -14,7 +14,7 @@ export function SelectorCircle({ selected, disabled, size = 28 }: SelectorCircle
   if (disabled) {
     return (
       <div
-        className="rounded-full bg-[#F5F2ED] border border-[#ECE7E0] transition-colors"
+        className="rounded-full bg-[#F5F2ED] border border-[#ECE7E0] transition-colors max-lg:bg-b-cream-dark max-lg:border-(--b-border)"
         style={{ width: size, height: size }}
       />
     )
@@ -23,7 +23,7 @@ export function SelectorCircle({ selected, disabled, size = 28 }: SelectorCircle
   if (selected) {
     return (
       <div
-        className="rounded-full bg-[#E3A008] flex items-center justify-center transition-colors shadow-xs"
+        className="rounded-full bg-[#E3A008] max-lg:bg-b-red flex items-center justify-center transition-colors shadow-xs"
         style={{ width: size, height: size }}
       >
         <div
@@ -36,7 +36,7 @@ export function SelectorCircle({ selected, disabled, size = 28 }: SelectorCircle
 
   return (
     <div
-      className="rounded-full bg-[#F7F4EF] border border-[#ECE7E0] transition-colors hover:border-[#E3A008]"
+      className="rounded-full bg-[#F7F4EF] border border-[#ECE7E0] transition-colors hover:border-[#E3A008] max-lg:bg-white max-lg:border-2 max-lg:border-[#C9BBA9] max-lg:hover:border-b-red"
       style={{ width: size, height: size }}
     />
   )

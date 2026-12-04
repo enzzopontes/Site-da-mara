@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, type ReactNode } from "react"
 import Link from "next/link"
 import {
   Star,
@@ -16,6 +16,14 @@ import {
   MessageSquare,
   Loader2,
 } from "lucide-react"
+import { storeStatusManager, type StoreStatus } from "@/lib/store-status-manager"
+import {
+  buildLoyaltySegments,
+  formatMoneyBR,
+  formatRating,
+  formatReviewsCount,
+  formatStoreHoursHint,
+} from "@/lib/b-home"
 import { useLoyalty } from "@/hooks/use-loyalty"
 import { useAuth } from "@/lib/auth-context"
 import { useCart } from "@/lib/cart-context"
@@ -39,6 +47,14 @@ interface RestaurantHeaderCardProps {
   deliveryFee?: number
   totalOrders?: number
   onOpenReviews?: () => void
+  /** "b" = redesign B (mobile < 1024px): números da loja + children + cartela. */
+  /** "responsive" = instância única: B (< 1024px) e card padrão (>= 1024px) alternados por CSS,
+   *  para não duplicar o fetch de avaliações nem o useLoyalty. */
+  variant?: "default" | "b" | "responsive"
+  /** store_status real, usado na dica de horário do redesign B. */
+  storeStatus?: StoreStatus | null
+  /** Conteúdo entre os números e a cartela (categorias, banners) no redesign B. */
+  children?: ReactNode
 }
 
 export function RestaurantHeaderCard({
@@ -49,6 +65,9 @@ export function RestaurantHeaderCard({
   deliveryFee = 0,
   totalOrders = 0,
   onOpenReviews,
+  variant = "default",
+  storeStatus = null,
+  children,
 }: RestaurantHeaderCardProps) {
   const { user, openAuthModal, loading: authLoading } = useAuth()
   const cart = useCart()
@@ -231,10 +250,164 @@ export function RestaurantHeaderCard({
 
   const progressPercent = Math.min(100, Math.max(0, (ordersCount / targetOrders) * 100))
 
+  // ── Redesign B ──
+  const ratingLabel = showRating ? formatRating(realRating) : null
+  const scheduledOpen = storeStatus ? storeStatusManager.shouldBeOpenBySchedule(storeStatus) : undefined
+  const hoursHint = formatStoreHoursHint(storeStatus, isOpen, scheduledOpen)
+  const deliveryValue = isDeliveryFeeEnabled && deliveryFee > 0 ? formatMoneyBR(deliveryFee) : "Grátis"
+  const loyaltySegments = buildLoyaltySegments(ordersCount, targetOrders)
+
+  const bMarkup = (
+    <div className="font-b-body">
+      {/* NÚMEROS DA LOJA: status, nota, tempo e entrega (tudo real) */}
+      <div className="flex items-start justify-between gap-2 px-5 pt-3.5">
+        <div
+          className="min-w-0 shrink"
+          aria-label={`Loja ${isOpen ? "aberta" : "fechada"}${hoursHint ? `, ${hoursHint}` : ""}`}
+          role="group"
+        >
+          <p
+            className={`font-b-display text-xl leading-6 tracking-[-0.2px] truncate ${
+              isOpen ? "text-b-green" : "text-b-red"
+            }`}
+          >
+            {isOpen ? "Aberto" : "Fechado"}
+          </p>
+          {hoursHint && (
+            <p className="mt-0.5 text-[11px] leading-[14px] font-semibold text-b-ink-muted truncate">{hoursHint}</p>
+          )}
+        </div>
+
+        {ratingLabel && (
+          <button
+            type="button"
+            onClick={handleOpenReviewsModal}
+            aria-label={`Nota ${ratingLabel}, ${formatReviewsCount(realReviewsCount)}. Ver avaliações`}
+            className="min-w-0 shrink text-left active:opacity-60 transition-opacity cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-b-red rounded"
+          >
+            <span className="flex items-center gap-[3px]">
+              <span className="font-b-display text-xl leading-6 tracking-[-0.2px] text-b-ink">{ratingLabel}</span>
+              <Star className="w-[15px] h-[15px] fill-b-ink text-b-ink" aria-hidden="true" />
+            </span>
+            <span className="mt-0.5 block text-[11px] leading-[14px] font-semibold text-b-ink-muted underline truncate">
+              {formatReviewsCount(realReviewsCount)}
+            </span>
+          </button>
+        )}
+
+        <div
+          className="min-w-0 shrink"
+          role="group"
+          aria-label={`Tempo de preparo de ${waitTimeMin} a ${waitTimeMax} minutos`}
+        >
+          <p className="font-b-display text-xl leading-6 tracking-[-0.2px] text-b-ink truncate">
+            {`${waitTimeMin}–${waitTimeMax}`}
+          </p>
+          <p className="mt-0.5 text-[11px] leading-[14px] font-semibold text-b-ink-muted truncate">minutos</p>
+        </div>
+
+        <div className="min-w-0 shrink" role="group" aria-label={`Entrega ${deliveryValue}`}>
+          <p className="font-b-display text-xl leading-6 tracking-[-0.2px] text-b-ink truncate">{deliveryValue}</p>
+          <p className="mt-0.5 text-[11px] leading-[14px] font-semibold text-b-ink-muted truncate">entrega</p>
+        </div>
+      </div>
+
+      {/* Conteúdo da Início entre os números e a cartela (categorias, banners) */}
+      {children}
+
+      {/* CARTELA DE FIDELIDADE */}
+      <div className="px-5 pt-6">
+        {authLoading ? (
+          <div className="h-[76px] rounded-[20px] skeleton-shimmer" aria-hidden="true" />
+        ) : (
+          <div
+            className={`flex items-center gap-3 rounded-[20px] p-3.5 shadow-b-card ${
+              user?.id && hasRewardAvailable ? "bg-[#FFF1C2] border border-b-yellow" : "bg-white"
+            }`}
+          >
+            <img
+              src="/assets/icones3d/icone batata.png"
+              alt=""
+              aria-hidden="true"
+              width={48}
+              height={48}
+              className="w-12 h-12 shrink-0 object-contain scale-[1.35]"
+            />
+            <div className="flex-1 min-w-0 flex flex-col gap-2">
+              {!user?.id ? (
+                /* VISITANTE: convite em vez de 0/10 */
+                <>
+                  <p className="text-xs leading-4 font-semibold text-b-ink-secondary">
+                    Ganhe <span className="font-extrabold text-b-red">1 Batata Grátis</span> a cada 10 pedidos.
+                  </p>
+                  <Link
+                    href="/login"
+                    className="b-press self-start inline-flex items-center min-h-9 px-3.5 rounded-full bg-b-red text-white text-[13px] leading-4 font-black"
+                  >
+                    Entrar e participar
+                  </Link>
+                </>
+              ) : hasRewardAvailable ? (
+                <>
+                  <p className="text-xs leading-4 font-bold text-b-ink-secondary">
+                    Parabéns! Você completou <strong className="font-black text-b-ink">10 pedidos</strong> e ganhou{" "}
+                    <strong className="font-black text-b-red">1 Batata Grátis!</strong>
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleOpenRewardModal}
+                    disabled={isRedeeming}
+                    className="b-press self-start inline-flex items-center gap-1.5 min-h-9 px-3.5 rounded-full bg-b-red text-white text-[13px] leading-4 font-black disabled:opacity-75 cursor-pointer"
+                  >
+                    {isRedeeming ? (
+                      <Loader2 className="w-[15px] h-[15px] animate-spin" aria-hidden="true" />
+                    ) : (
+                      <Gift className="w-[15px] h-[15px]" aria-hidden="true" />
+                    )}
+                    Resgatar Batata Grátis
+                  </button>
+                </>
+              ) : (
+                <>
+                  <div className="flex items-center gap-2.5">
+                    <div
+                      className="flex-1 flex gap-1"
+                      role="progressbar"
+                      aria-label={`${ordersCount} de ${targetOrders} pedidos`}
+                      aria-valuenow={ordersCount}
+                      aria-valuemin={0}
+                      aria-valuemax={targetOrders}
+                    >
+                      {loyaltySegments.map((on, i) => (
+                        <span key={i} className={`flex-1 h-2 rounded ${on ? "bg-b-yellow" : "bg-b-cream-dark"}`} />
+                      ))}
+                    </div>
+                    <span className="text-[13px] leading-4 font-black text-b-red tabular-nums">
+                      {ordersCount}/{targetOrders}
+                    </span>
+                  </div>
+                  <p className="text-xs leading-4 font-semibold text-b-ink-secondary">
+                    Faltam{" "}
+                    <span className="font-extrabold text-b-ink">
+                      {remainingOrders} {remainingOrders === 1 ? "pedido" : "pedidos"}
+                    </span>{" "}
+                    para você ganhar <span className="font-extrabold text-b-red">1 Batata Grátis!</span>
+                  </p>
+                </>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+
   return (
     <>
-      {/* CARD FLUTUANTE BRANCO ESTILO IFOOD */}
-      <div className="relative -mt-4 sm:-mt-12 md:-mt-16 bg-white rounded-2xl sm:rounded-3xl p-3 sm:p-5 md:p-6 shadow-md border border-[#ECE7E0] mb-3 sm:mb-6 z-10 w-full transition-all">
+      {variant === "responsive" && <div className="lg:hidden">{bMarkup}</div>}
+      {variant === "b" ? bMarkup : (
+      /* CARD FLUTUANTE BRANCO ESTILO IFOOD */
+      <div className={`${variant === "responsive" ? "max-lg:hidden " : ""}relative -mt-4 sm:-mt-12 md:-mt-16 bg-white rounded-2xl sm:rounded-3xl p-3 sm:p-5 md:p-6 shadow-md border border-[#ECE7E0] mb-3 sm:mb-6 z-10 w-full transition-all`}>
         
         {/* PARTE SUPERIOR */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-4">
@@ -283,7 +456,12 @@ export function RestaurantHeaderCard({
 
                   {/* Linha 2: Categorias */}
                   <p className="text-xs sm:text-sm text-[#717171] font-medium mt-0.5 line-clamp-3 text-balance leading-snug">
-                    Batatas • Massas • Omeletes • Saladas • Bebidas
+                    {/* Separadores via CSS: o texto contínuo fica só no topo B (< 1024px), sem duplicar no DOM. */}
+                    {["Batatas", "Massas", "Omeletes", "Saladas", "Bebidas"].map((categoria, i) => (
+                      <span key={categoria} className={i > 0 ? "before:content-['_•_']" : undefined}>
+                        {categoria}
+                      </span>
+                    ))}
                   </p>
                 </div>
 
@@ -426,6 +604,7 @@ export function RestaurantHeaderCard({
           )}
         </div>
       </div>
+      )}
 
       {/* MODAL DE RESGATE DA BATATA GRÁTIS */}
       {showRewardModal && (

@@ -3,6 +3,7 @@
 import * as React from "react"
 import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { X } from "lucide-react"
+import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { useIsMobile } from "@/components/ui/use-mobile"
 
@@ -79,6 +80,10 @@ export const ResponsiveModalContent = React.forwardRef<
     forwardedRef
   ) => {
     const { isMobile } = useResponsiveModal()
+    // Redesign B (loja < 1024px): folha igual à do app (raio 24, alça 38x4, fundo 50%).
+    // O admin segue no visual atual.
+    const pathname = usePathname()
+    const isStoreB = !(pathname ?? "").startsWith("/admin")
     const innerRef = React.useRef<HTMLDivElement>(null)
 
     // Unifica forwardedRef e innerRef
@@ -92,6 +97,7 @@ export const ResponsiveModalContent = React.forwardRef<
         <DialogPrimitive.Overlay
           className={cn(
             "fixed inset-0 z-[80] bg-black/60 backdrop-blur-xs",
+            isStoreB && "max-lg:bg-black/50",
             overlayClassName
           )}
         />
@@ -100,17 +106,26 @@ export const ResponsiveModalContent = React.forwardRef<
           className={cn(
             "fixed inset-x-0 bottom-0 top-auto left-0 right-0 z-[80] flex flex-col w-full bg-white rounded-t-[28px] max-h-[92dvh] p-6 shadow-2xl focus:outline-none overflow-y-auto",
             "sm:inset-auto sm:left-[50%] sm:top-[50%] sm:translate-x-[-50%] sm:translate-y-[-50%] sm:max-w-lg sm:rounded-3xl sm:max-h-[90vh]",
+            isStoreB && "max-sm:rounded-t-[24px] max-lg:font-b-body",
             className
           )}
           {...props}
         >
           {isMobile && showHandle && (
-            <div className="w-10 h-1.5 bg-[#D6CEC4] rounded-full mx-auto my-3 shrink-0" />
+            <div
+              className={cn(
+                "w-10 h-1.5 bg-[#D6CEC4] rounded-full mx-auto my-3 shrink-0",
+                isStoreB && "max-lg:w-[38px] max-lg:h-1 max-lg:bg-[#D4D4D8]"
+              )}
+            />
           )}
           {children}
           {showCloseButton && (
             <DialogPrimitive.Close
-              className="absolute right-4 top-4 rounded-full p-2 text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors focus:outline-none focus:ring-2 focus:ring-[#E3A008]"
+              className={cn(
+                "absolute right-4 top-4 rounded-full p-2 text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors focus:outline-none focus:ring-2 focus:ring-[#E3A008]",
+                isStoreB && "max-lg:text-b-ink-secondary max-lg:hover:text-b-ink max-lg:hover:bg-b-cream max-lg:focus:ring-b-red"
+              )}
               aria-label="Fechar"
             >
               <X className="h-5 w-5" />

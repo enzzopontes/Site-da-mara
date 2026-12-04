@@ -8,7 +8,7 @@ export function CuponsSkeleton({ count = 3 }: { count?: number }) {
       {Array.from({ length: count }).map((_, i) => (
         <div
           key={i}
-          className="border border-[#ECE7E0] rounded-2xl bg-white p-4 space-y-3 animate-pulse"
+          className="border border-[#ECE7E0] rounded-2xl bg-white p-4 space-y-3 animate-pulse max-lg:border-0 max-lg:rounded-[20px] max-lg:shadow-b-card max-lg:[&_.bg-gray-200]:bg-b-cream-dark"
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">

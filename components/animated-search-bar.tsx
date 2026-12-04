@@ -52,8 +52,9 @@ export const AnimatedSearchBar = memo(function AnimatedSearchBar({
   return (
     <div className="flex items-center w-full">
       {/* Campo de Busca */}
-      <div className="relative flex-1 flex items-center bg-[#F7F5F0] hover:bg-[#F3EFE6] border border-[#ECE7E0] focus-within:border-[#E3A008] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#E3A008]/20 rounded-xl h-11 px-3.5 transition-all shadow-xs">
-        <Search className="h-4 w-4 text-[#717171] shrink-0 pointer-events-none" />
+      {/* Redesign B (só < 1024px): pílula branca de 48px com sombra suave, igual ao app */}
+      <div className="relative flex-1 flex items-center bg-white rounded-b-pill h-12 px-[18px] shadow-b-card font-b-body focus-within:ring-2 focus-within:ring-b-red/25 transition-shadow">
+        <Search className="h-[18px] w-[18px] text-b-ink-muted shrink-0 pointer-events-none" />
 
         <input
           ref={inputRef}
@@ -62,12 +63,12 @@ export const AnimatedSearchBar = memo(function AnimatedSearchBar({
           onChange={(e) => onChange(e.target.value)}
           aria-label="Buscar produtos no cardápio"
           placeholder=""
-          className="w-full h-full bg-transparent pl-2.5 pr-7 text-sm font-medium text-[#1A1A1A] placeholder-transparent outline-none z-10"
+          className="w-full h-full bg-transparent pl-2.5 pr-7 text-sm font-semibold text-b-ink placeholder-transparent outline-none z-10"
         />
 
         {!value && (
           <span
-            className={`absolute left-9.5 text-sm font-medium text-[#717171] pointer-events-none select-none transition-all duration-300 transform truncate max-w-[calc(100%-4rem)] ${
+            className={`absolute left-[46px] text-sm font-semibold text-b-ink-muted pointer-events-none select-none transition-all duration-300 motion-reduce:transition-none transform truncate max-w-[calc(100%-4.5rem)] ${
               fade ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-1.5"
             }`}
           >
@@ -79,7 +80,7 @@ export const AnimatedSearchBar = memo(function AnimatedSearchBar({
           <button
             type="button"
             onClick={onClear}
-            className="absolute right-2.5 p-1 text-[#717171] hover:text-[#1A1A1A] active:scale-90 transition-transform z-20 cursor-pointer"
+            className="absolute right-3 p-1 text-b-ink-muted hover:text-b-ink active:scale-90 transition-transform z-20 cursor-pointer"
             aria-label="Limpar campo de busca"
           >
             <X className="h-4 w-4" />

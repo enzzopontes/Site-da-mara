@@ -310,11 +310,11 @@ export function AuthModal({ isOpen, onClose, initialEmail, returnUrl }: AuthModa
         role="status"
         aria-live="polite"
         aria-label="Abrindo tela de autenticação"
-        className="fixed inset-0 z-[100] w-screen h-dvh bg-white flex flex-col items-center justify-center select-none"
+        className="fixed inset-0 z-[100] w-screen h-dvh bg-white max-lg:bg-b-cream max-lg:font-b-body flex flex-col items-center justify-center select-none"
       >
         <div className="flex flex-col items-center gap-3">
-          <Loader2 className="h-7 w-7 animate-spin text-[#1F1B16]" />
-          <span className="text-xs font-semibold text-[#6B6157]">
+          <Loader2 className="h-7 w-7 animate-spin text-[#1F1B16] max-lg:text-b-red" />
+          <span className="text-xs font-semibold text-[#6B6157] max-lg:text-b-ink-secondary">
             Abrindo acesso seguro...
           </span>
         </div>
@@ -329,21 +329,21 @@ export function AuthModal({ isOpen, onClose, initialEmail, returnUrl }: AuthModa
       {/* ═══════════════════════════════════════════════════════════════ */}
       {isHelpOpen ? (
         <div className="flex flex-col animate-in fade-in duration-200">
-          <div className="flex items-center justify-between pb-3 mb-2 border-b border-[#ECE7E0]">
-            <h3 className="text-base font-extrabold text-[#1F1B16]">
+          <div className="flex items-center justify-between pb-3 mb-2 border-b border-[#ECE7E0] max-lg:border-(--b-border)">
+            <h3 className="text-base font-extrabold text-[#1F1B16] max-lg:font-b-display max-lg:font-black max-lg:text-xl max-lg:leading-[26px] max-lg:text-b-ink">
               Central de Ajuda
             </h3>
             <button
               type="button"
               onClick={() => setIsHelpOpen(false)}
-              className="text-xs font-bold text-[#1F1B16] hover:text-[#6B6157] transition-colors cursor-pointer"
+              className="text-xs font-bold text-[#1F1B16] hover:text-[#6B6157] transition-colors cursor-pointer max-lg:min-h-11 max-lg:text-[13px] max-lg:font-extrabold max-lg:text-b-red"
             >
               Voltar ao início
             </button>
           </div>
 
           {/* Banner WhatsApp */}
-          <div className="bg-[#FEF8EC] border border-[#FCE8C3] rounded-2xl p-4 flex flex-col items-center text-center mb-4">
+          <div className="bg-[#FEF8EC] border border-[#FCE8C3] rounded-2xl p-4 flex flex-col items-center text-center mb-4 max-lg:bg-white max-lg:border-(--b-border) max-lg:rounded-[20px] max-lg:shadow-b-card">
             <div className="relative w-14 h-14 mb-2">
               <Image
                 src="/images/imageajuda.png"
@@ -353,17 +353,17 @@ export function AuthModal({ isOpen, onClose, initialEmail, returnUrl }: AuthModa
                 className="object-contain"
               />
             </div>
-            <h4 className="font-extrabold text-sm text-[#1F1B16] mb-1">
+            <h4 className="font-extrabold text-sm text-[#1F1B16] mb-1 max-lg:font-b-display max-lg:font-black max-lg:text-base max-lg:text-b-ink">
               Precisa de suporte agora?
             </h4>
-            <p className="text-xs text-[#6B6157] mb-3 leading-relaxed">
+            <p className="text-xs text-[#6B6157] mb-3 leading-relaxed max-lg:text-[13px] max-lg:font-semibold max-lg:text-b-ink-secondary">
               Nossa equipe atende rapidamente pelo WhatsApp oficial para tirar dúvidas e ajudar com seu acesso.
             </p>
             <a
               href="https://wa.me/5514997361015?text=Ol%C3%A1%2C%20preciso%20de%20ajuda%20com%20meu%20login%20no%20Batata%20Top"
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full h-11 bg-[#25D366] hover:bg-[#1EBE5D] active:scale-[0.98] text-white font-bold text-xs rounded-xl shadow-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+              className="w-full h-11 bg-[#25D366] hover:bg-[#1EBE5D] active:scale-[0.98] text-white font-bold text-xs rounded-xl shadow-xs flex items-center justify-center gap-2 transition-all cursor-pointer max-lg:h-12 max-lg:rounded-full max-lg:text-sm max-lg:font-extrabold max-lg:active:scale-[0.96]"
             >
               <MessageCircle className="w-4 h-4" />
               <span>Falar no WhatsApp oficial</span>
@@ -372,7 +372,7 @@ export function AuthModal({ isOpen, onClose, initialEmail, returnUrl }: AuthModa
 
           {/* FAQ Items */}
           <div className="space-y-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#9C9188] px-1">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#9C9188] px-1 max-lg:font-black max-lg:text-b-ink-muted">
               Dúvidas frequentes
             </span>
             {FAQ_ITEMS.map((item) => {
@@ -380,24 +380,24 @@ export function AuthModal({ isOpen, onClose, initialEmail, returnUrl }: AuthModa
               return (
                 <div
                   key={item.id}
-                  className="border border-[#ECE7E0] rounded-xl overflow-hidden bg-white"
+                  className="border border-[#ECE7E0] rounded-xl overflow-hidden bg-white max-lg:border-(--b-border) max-lg:rounded-[14px]"
                 >
                   <button
                     type="button"
                     onClick={() => setExpandedFaq(isExpanded ? null : item.id)}
-                    className="w-full p-3 text-left flex items-center justify-between gap-2 hover:bg-[#FAF8F5] transition-colors cursor-pointer"
+                    className="w-full p-3 text-left flex items-center justify-between gap-2 hover:bg-[#FAF8F5] transition-colors cursor-pointer max-lg:min-h-12 max-lg:px-3.5 max-lg:hover:bg-white"
                   >
-                    <span className="text-xs font-bold text-[#1F1B16]">
+                    <span className="text-xs font-bold text-[#1F1B16] max-lg:text-[13.5px] max-lg:font-extrabold max-lg:text-b-ink">
                       {item.question}
                     </span>
                     <ChevronDown
                       className={`h-4 w-4 text-[#9C9188] shrink-0 transition-transform duration-200 ${
-                        isExpanded ? "rotate-180 text-[#E3A008]" : ""
+                        isExpanded ? "rotate-180 text-[#E3A008] max-lg:text-b-red" : ""
                       }`}
                     />
                   </button>
                   {isExpanded && (
-                    <div className="px-3 pb-3 pt-1 text-xs text-[#6B6157] leading-relaxed border-t border-[#ECE7E0]/50 bg-[#FFFDF7]">
+                    <div className="px-3 pb-3 pt-1 text-xs text-[#6B6157] leading-relaxed border-t border-[#ECE7E0]/50 bg-[#FFFDF7] max-lg:px-3.5 max-lg:pt-2 max-lg:text-[13px] max-lg:font-semibold max-lg:text-b-ink-secondary max-lg:border-(--b-border) max-lg:bg-white">
                       {item.answer}
                     </div>
                   )}
@@ -413,13 +413,21 @@ export function AuthModal({ isOpen, onClose, initialEmail, returnUrl }: AuthModa
           {/* ═══════════════════════════════════════════════════════════════ */}
           {view === "saved_account" && savedEmail ? (
             <div className="flex flex-col my-auto animate-in fade-in">
-              <h2 className="text-base font-bold text-[#1F1B16] text-center mb-4">
+              {/* Redesign B (< 1024px): logo grande, sem fundo nem anel (port de Batatop-app AuthBottomSheet) */}
+              <Image
+                src="/brand/logo.png"
+                alt="Batata Top"
+                width={96}
+                height={96}
+                className="lg:hidden mx-auto mb-3 h-24 w-24 object-contain pointer-events-none"
+              />
+              <h2 className="text-base font-bold text-[#1F1B16] text-center mb-4 max-lg:font-b-display max-lg:font-black max-lg:text-2xl max-lg:leading-[30px] max-lg:text-b-ink">
                 Que bom te ver novamente
               </h2>
 
               {/* Card com a conta salva */}
-              <div className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-white border border-[#ECE7E0] shadow-2xs mb-5">
-                <div className="relative w-11 h-11 shrink-0 rounded-xl bg-[#F7F4EF] flex items-center justify-center overflow-hidden">
+              <div className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-white border border-[#ECE7E0] shadow-2xs mb-5 max-lg:gap-3 max-lg:px-3.5 max-lg:py-3 max-lg:mb-4 max-lg:rounded-[20px] max-lg:border-0 max-lg:shadow-b-card">
+                <div className="relative w-11 h-11 shrink-0 rounded-xl bg-[#F7F4EF] flex items-center justify-center overflow-hidden max-lg:rounded-full max-lg:bg-[#FFE7A1]">
                   <Image
                     src="/assets/batatanacaixa.png"
                     alt="Avatar Batata Top"
@@ -429,10 +437,10 @@ export function AuthModal({ isOpen, onClose, initialEmail, returnUrl }: AuthModa
                   />
                 </div>
                 <div className="flex flex-col min-w-0">
-                  <span className="text-[11px] text-[#9C9188] font-normal leading-tight">
+                  <span className="text-[11px] text-[#9C9188] font-normal leading-tight max-lg:text-[13px] max-lg:font-semibold max-lg:text-b-ink-secondary max-lg:mb-0.5">
                     Encontramos seu último login
                   </span>
-                  <span className="text-xs sm:text-sm font-semibold text-[#1F1B16] truncate">
+                  <span className="text-xs sm:text-sm font-semibold text-[#1F1B16] truncate max-lg:text-[15.5px] max-lg:font-extrabold max-lg:text-b-ink">
                     {savedEmail}
                   </span>
                 </div>
@@ -443,7 +451,7 @@ export function AuthModal({ isOpen, onClose, initialEmail, returnUrl }: AuthModa
                 type="button"
                 disabled={continueLoading || isNavigatingToAuth}
                 onClick={handleContinueSavedAccount}
-                className="w-full h-13 bg-[#E3A008] hover:bg-[#C1440E] active:scale-[0.99] disabled:opacity-70 disabled:cursor-not-allowed text-white font-bold text-sm sm:text-base rounded-full shadow-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+                className="w-full h-13 bg-[#E3A008] hover:bg-[#C1440E] active:scale-[0.99] disabled:opacity-70 disabled:cursor-not-allowed text-white font-bold text-sm sm:text-base rounded-full shadow-xs flex items-center justify-center gap-2 transition-all cursor-pointer max-lg:h-[54px] max-lg:bg-b-red max-lg:hover:bg-b-red-dark max-lg:text-base max-lg:font-extrabold max-lg:shadow-none max-lg:active:scale-[0.96]"
               >
                 {continueLoading ? (
                   <>
@@ -456,12 +464,12 @@ export function AuthModal({ isOpen, onClose, initialEmail, returnUrl }: AuthModa
               </button>
 
               {/* Divisor "ou" */}
-              <div className="relative my-4">
+              <div className="relative my-4 max-lg:my-3">
                 <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-[#ECE7E0]" />
+                  <div className="w-full border-t border-[#ECE7E0] max-lg:border-(--b-border)" />
                 </div>
-                <div className="relative flex justify-center text-[11px] text-[#9C9188]">
-                  <span className="bg-white px-2">ou</span>
+                <div className="relative flex justify-center text-[11px] text-[#9C9188] max-lg:text-[13px] max-lg:font-bold max-lg:text-b-ink-muted">
+                  <span className="bg-white px-2 max-lg:bg-b-cream max-lg:px-3">ou</span>
                 </div>
               </div>
 
@@ -470,7 +478,7 @@ export function AuthModal({ isOpen, onClose, initialEmail, returnUrl }: AuthModa
                 type="button"
                 disabled={continueLoading}
                 onClick={() => setView("welcome")}
-                className="w-full text-center text-xs sm:text-sm font-bold text-[#E3A008] hover:text-[#C1440E] transition-colors py-1 cursor-pointer disabled:opacity-50"
+                className="w-full text-center text-xs sm:text-sm font-bold text-[#E3A008] hover:text-[#C1440E] transition-colors py-1 cursor-pointer disabled:opacity-50 max-lg:min-h-11 max-lg:text-[15px] max-lg:font-extrabold max-lg:text-b-red max-lg:hover:text-b-red-dark"
               >
                 Acessar de outra forma
               </button>
@@ -484,7 +492,7 @@ export function AuthModal({ isOpen, onClose, initialEmail, returnUrl }: AuthModa
               <button
                 type="button"
                 onClick={() => handleGoToLogin()}
-                className="w-full h-13 bg-[#E3A008] hover:bg-[#C1440E] active:scale-[0.99] text-white font-bold text-sm sm:text-base rounded-full shadow-xs flex items-center justify-center transition-all cursor-pointer"
+                className="w-full h-13 bg-[#E3A008] hover:bg-[#C1440E] active:scale-[0.99] text-white font-bold text-sm sm:text-base rounded-full shadow-xs flex items-center justify-center transition-all cursor-pointer max-lg:h-[54px] max-lg:bg-b-red max-lg:hover:bg-b-red-dark max-lg:text-base max-lg:font-extrabold max-lg:shadow-none max-lg:active:scale-[0.96]"
               >
                 Já tenho uma conta
               </button>
@@ -493,14 +501,14 @@ export function AuthModal({ isOpen, onClose, initialEmail, returnUrl }: AuthModa
               <button
                 type="button"
                 onClick={handleGoToRegister}
-                className="w-full h-13 bg-white hover:bg-[#FFFDF7] border-2 border-[#E3A008] active:scale-[0.99] text-[#E3A008] hover:text-[#C1440E] font-bold text-sm sm:text-base rounded-full flex items-center justify-center transition-all cursor-pointer"
+                className="w-full h-13 bg-white hover:bg-[#FFFDF7] border-2 border-[#E3A008] active:scale-[0.99] text-[#E3A008] hover:text-[#C1440E] font-bold text-sm sm:text-base rounded-full flex items-center justify-center transition-all cursor-pointer max-lg:h-[54px] max-lg:border-[1.5px] max-lg:border-b-red max-lg:text-b-red max-lg:hover:bg-white max-lg:hover:text-b-red-dark max-lg:text-base max-lg:font-extrabold max-lg:active:scale-[0.96]"
               >
                 Criar nova conta
               </button>
 
               {/* Texto Central: "Acessar com" */}
-              <div className="pt-2 pb-1 text-center">
-                <span className="text-xs text-[#6B6157] font-medium">Acessar com</span>
+              <div className="pt-2 pb-1 text-center max-lg:pt-5 max-lg:pb-0">
+                <span className="text-xs text-[#6B6157] font-medium max-lg:text-[13.5px] max-lg:font-bold max-lg:text-b-ink-secondary">Acessar com</span>
               </div>
 
               {/* Botão Redondo com Ícone do Google */}
@@ -510,7 +518,7 @@ export function AuthModal({ isOpen, onClose, initialEmail, returnUrl }: AuthModa
                   onClick={handleGoogleSignIn}
                   disabled={googleLoading}
                   aria-label="Acessar com Google"
-                  className="w-12 h-12 rounded-full border border-[#ECE7E0] hover:bg-[#F7F4EF] flex items-center justify-center active:scale-95 shadow-2xs transition-all cursor-pointer"
+                  className="w-12 h-12 rounded-full border border-[#ECE7E0] hover:bg-[#F7F4EF] flex items-center justify-center active:scale-95 shadow-2xs transition-all cursor-pointer max-lg:w-[54px] max-lg:h-[54px] max-lg:bg-white max-lg:border-[1.5px] max-lg:border-(--b-border) max-lg:hover:bg-white max-lg:shadow-b-card"
                 >
                   <svg className="h-5 w-5" viewBox="0 0 24 24">
                     <path
@@ -544,19 +552,19 @@ export function AuthModal({ isOpen, onClose, initialEmail, returnUrl }: AuthModa
       role="dialog"
       aria-modal="true"
       aria-label="Autenticação Batata Top"
-      className="fixed inset-0 z-[100] w-screen h-dvh overflow-hidden select-none animate-in fade-in duration-200 flex flex-col justify-between md:flex-row md:items-center md:justify-center md:p-6"
+      className="fixed inset-0 z-[100] w-screen h-dvh overflow-hidden select-none animate-in fade-in duration-200 flex flex-col justify-between lg:flex-row lg:items-center lg:justify-center lg:p-6"
     >
-      {/* ── DESKTOP: BACKDROP COM BLUR (>= md) ── */}
+      {/* ── DESKTOP: BACKDROP COM BLUR (>= lg) ── */}
       <div
-        className="hidden md:block fixed inset-0 z-0 bg-black/60 backdrop-blur-sm"
+        className="hidden lg:block fixed inset-0 z-0 bg-black/60 backdrop-blur-sm"
         aria-hidden="true"
         onClick={() => {
           if (!continueLoading && !isNavigatingToAuth) effectiveOnClose()
         }}
       />
 
-      {/* ── MOBILE: FOTO FULLSCREEN AO FUNDO (< md) ── */}
-      <div className="md:hidden absolute inset-0 w-full h-full overflow-hidden bg-black">
+      {/* ── MOBILE: FOTO FULLSCREEN AO FUNDO (< lg) ── */}
+      <div className="lg:hidden absolute inset-0 w-full h-full overflow-hidden bg-black max-lg:bg-b-ink">
         <Image
           src="/images/loginfoto.jpeg"
           alt="Batata Top Delivery"
@@ -568,8 +576,8 @@ export function AuthModal({ isOpen, onClose, initialEmail, returnUrl }: AuthModa
         <div className="absolute top-0 inset-x-0 h-28 bg-gradient-to-b from-black/60 via-black/20 to-transparent pointer-events-none" />
       </div>
 
-      {/* ── MOBILE: ÁREA SUPERIOR COM BOTÃO VOLTAR E AJUDA (< md) ── */}
-      <div className="md:hidden relative z-30 w-full flex items-center justify-between px-4 sm:px-8 pt-4 sm:pt-6">
+      {/* ── MOBILE: ÁREA SUPERIOR COM BOTÃO VOLTAR E AJUDA (< lg) ── */}
+      <div className="lg:hidden relative z-30 w-full flex items-center justify-between px-4 sm:px-8 pt-[calc(env(safe-area-inset-top,0px)+8px)] sm:pt-6">
         <button
           type="button"
           onClick={() => {
@@ -578,7 +586,7 @@ export function AuthModal({ isOpen, onClose, initialEmail, returnUrl }: AuthModa
             else effectiveOnClose()
           }}
           aria-label="Voltar"
-          className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-black/40 hover:bg-black/60 text-white backdrop-blur-md flex items-center justify-center shadow-md transition-all active:scale-95 cursor-pointer"
+          className="w-11 h-11 rounded-full bg-[rgb(36_18_10/0.55)] hover:bg-[rgb(36_18_10/0.7)] text-white backdrop-blur-md flex items-center justify-center shadow-md transition-all b-press cursor-pointer"
         >
           <ChevronLeft className="h-6 w-6 stroke-[2.5]" />
         </button>
@@ -587,33 +595,33 @@ export function AuthModal({ isOpen, onClose, initialEmail, returnUrl }: AuthModa
           type="button"
           onClick={() => setIsHelpOpen((prev) => !prev)}
           aria-label="Ajuda e suporte"
-          className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-black/40 hover:bg-black/60 text-white backdrop-blur-md flex items-center justify-center shadow-md transition-all active:scale-95 cursor-pointer"
+          className="w-11 h-11 rounded-full bg-[rgb(36_18_10/0.55)] hover:bg-[rgb(36_18_10/0.7)] text-white backdrop-blur-md flex items-center justify-center shadow-md transition-all b-press cursor-pointer"
         >
           <HelpCircle className="h-5 w-5 sm:h-6 sm:w-6 stroke-[2.5]" />
         </button>
       </div>
 
-      {/* ── MOBILE: ÁREA CLICÁVEL TRANSPARENTE ACIMA DO BOTTOM SHEET (< md) ── */}
+      {/* ── MOBILE: ÁREA CLICÁVEL TRANSPARENTE ACIMA DO BOTTOM SHEET (< lg) ── */}
       <div
-        className="md:hidden flex-1 w-full relative z-20 cursor-pointer"
+        className="lg:hidden flex-1 w-full relative z-20 cursor-pointer"
         onClick={() => {
           if (!continueLoading && !isNavigatingToAuth) effectiveOnClose()
         }}
       />
 
-      {/* ── MOBILE: BOTTOM SHEET (< md) ── */}
-      <div className="md:hidden relative z-30 w-full animate-in slide-in-from-bottom duration-300">
-        <div className="bg-white rounded-t-[28px] sm:rounded-t-[36px] rounded-b-none border-t border-[#ECE7E0] shadow-[0_-12px_40px_rgba(0,0,0,0.35)] px-4 sm:px-8 pt-3 pb-[max(1.75rem,env(safe-area-inset-bottom))] flex flex-col max-h-[85vh] overflow-y-auto">
+      {/* ── MOBILE: BOTTOM SHEET (< lg) ── */}
+      <div className="lg:hidden relative z-30 w-full animate-in slide-in-from-bottom duration-300">
+        <div className="bg-b-cream font-b-body text-b-ink rounded-t-[28px] rounded-b-none shadow-[0_-12px_40px_rgb(36_18_10/0.35)] px-5 sm:px-8 pt-2.5 pb-[max(2rem,calc(env(safe-area-inset-bottom)+16px))] flex flex-col max-h-[85vh] overflow-y-auto">
           <div className="w-full max-w-md sm:max-w-lg mx-auto flex flex-col">
             {/* HANDLE SUPERIOR CINZA */}
-            <div className="w-11 h-1 bg-[#D6CEC4] rounded-full mx-auto mb-3 shrink-0 md:hidden" />
+            <div className="w-10 h-[5px] bg-[rgb(36_18_10/0.16)] rounded-full mx-auto mb-5 shrink-0 lg:hidden" />
             {renderModalContent()}
           </div>
         </div>
       </div>
 
-      {/* ── DESKTOP: SPLIT CARD CENTRALIZADO (>= md) ── */}
-      <div className="hidden md:grid relative z-10 max-w-[780px] w-full rounded-3xl overflow-hidden bg-white shadow-2xl md:grid-cols-2 min-h-[480px] max-h-[88vh] animate-in zoom-in-95 duration-200">
+      {/* ── DESKTOP: SPLIT CARD CENTRALIZADO (>= lg) ── */}
+      <div className="hidden lg:grid relative z-10 max-w-[780px] w-full rounded-3xl overflow-hidden bg-white shadow-2xl lg:grid-cols-2 min-h-[480px] max-h-[88vh] animate-in zoom-in-95 duration-200">
         {/* Coluna Esquerda: Foto */}
         <div className="relative w-full h-full min-h-[480px] bg-black">
           <Image

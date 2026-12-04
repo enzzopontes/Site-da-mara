@@ -49,6 +49,21 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+
+  /* Identidade Visual B · Gratinado Derretido (redesign mobile < 1024px).
+     Tokens aditivos, espelho de Batatop-app/constants/theme.js (B_COLORS). */
+  --b-red: #d7161b;
+  --b-red-dark: #b11015;
+  --b-yellow: #ffc914;
+  --b-cardboard: #e8892b;
+  --b-ink: #24120a;
+  --b-ink-secondary: #6b584c;
+  --b-ink-muted: #9a8679;
+  --b-cream: #fff4dc;
+  --b-cream-dark: #f6e6c4;
+  --b-white: #ffffff;
+  --b-green: #1f7a3c;
+  --b-border: #efe2c6;
 }
 
 .dark {
@@ -125,6 +140,30 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Redesign B (aditivo): classes bg-b-red, text-b-ink, font-b-display, shadow-b-card... */
+  --color-b-red: var(--b-red);
+  --color-b-red-dark: var(--b-red-dark);
+  --color-b-yellow: var(--b-yellow);
+  --color-b-cardboard: var(--b-cardboard);
+  --color-b-ink: var(--b-ink);
+  --color-b-ink-secondary: var(--b-ink-secondary);
+  --color-b-ink-muted: var(--b-ink-muted);
+  --color-b-cream: var(--b-cream);
+  --color-b-cream-dark: var(--b-cream-dark);
+  --color-b-white: var(--b-white);
+  --color-b-green: var(--b-green);
+  --color-b-border: var(--b-border);
+  --font-b-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-b-body: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+  --radius-b-sm: 8px;
+  --radius-b-md: 14px;
+  --radius-b-lg: 20px;
+  --radius-b-pill: 24px;
+  --radius-b-bar: 32px;
+  --shadow-b-card: 0 4px 10px rgb(36 18 10 / 0.08);
+  --shadow-b-navbar: 0 8px 18px rgb(36 18 10 / 0.14);
+  --shadow-b-tag: 0 6px 12px rgb(36 18 10 / 0.22);
 }
 
 @layer base {
@@ -307,6 +346,38 @@
 
   .themed-alert-exit {
     animation: themed-alert-fade-out 120ms ease-in both;
+  }
+}
+
+/* Redesign B: press com escala (app B_MOTION.pressScale = 0.96) */
+.b-press {
+  transition: transform 110ms cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+.b-press:active {
+  transform: scale(0.96);
+}
+
+/* Redesign B: entrada da etiqueta da sacola (spring curto) */
+@keyframes b-tag-in {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.b-tag-enter {
+  animation: b-tag-in 420ms cubic-bezier(0.34, 1.36, 0.64, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .b-press:active {
+    transform: none;
+  }
+  .b-tag-enter {
+    animation: themed-alert-fade-in 120ms ease-out both;
   }
 }
 

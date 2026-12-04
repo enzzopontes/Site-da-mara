@@ -394,7 +394,8 @@ export function CardapioContent({
       },
       {
         // Linha de disparo logo abaixo do header sticky (80px no desktop slim / 110px no mobile)
-        rootMargin: isDesktop ? "-80px 0px -65% 0px" : "-110px 0px -65% 0px",
+        // Redesign B: no mobile o topo vermelho + busca + abas somam ~225px, por isso -232px.
+        rootMargin: isDesktop ? "-80px 0px -65% 0px" : "-232px 0px -65% 0px",
         threshold: [0, 0.15],
       }
     )
@@ -472,30 +473,30 @@ export function CardapioContent({
     }
 
     return (
-      <ScrollReveal className="mb-4">
+      <ScrollReveal className="mb-3 lg:mb-4">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div className={category.badge_text ? "flex items-center gap-2 min-w-0" : "min-w-0"}>
             <h2
               id={`heading-${category.slug}`}
-              className="min-w-0 text-xl sm:text-2xl font-black text-[#1A1A1A] leading-tight"
+              className="min-w-0 max-lg:font-b-display max-lg:text-2xl max-lg:leading-[29px] max-lg:tracking-[-0.3px] max-lg:text-b-ink lg:text-2xl font-black lg:text-[#1A1A1A] lg:leading-tight"
             >
               {category.name}
             </h2>
             {category.badge_text && (
               <span
                 style={{ backgroundColor: badgeColor }}
-                className="shrink-0 inline-flex items-center text-[10px] sm:text-[11px] font-black uppercase tracking-wide text-white px-2.5 py-0.5 rounded-full shadow-2xs"
+                className="shrink-0 inline-flex items-center max-lg:font-b-body max-lg:text-[9px] max-lg:tracking-[0.3px] max-lg:px-1.5 lg:text-[11px] font-black uppercase lg:tracking-wide text-white lg:px-2.5 py-0.5 rounded-full lg:shadow-2xs"
               >
                 {category.badge_text}
               </span>
             )}
           </div>
-          <span className="shrink-0 text-xs font-bold text-[#717171] bg-white border border-[#ECE7E0] px-2.5 py-1 rounded-full">
+          <span className="shrink-0 text-xs font-bold max-lg:font-b-body max-lg:text-b-ink-muted lg:text-[#717171] lg:bg-white lg:border lg:border-[#ECE7E0] lg:px-2.5 lg:py-1 rounded-full">
             {countLabel}
           </span>
         </div>
         {category.description && (
-          <p className="text-xs sm:text-sm text-[#717171] mt-1.5 leading-relaxed">
+          <p className="text-xs lg:text-sm max-lg:font-b-body max-lg:font-semibold max-lg:text-b-ink-secondary max-lg:leading-4 max-lg:mt-px lg:text-[#717171] lg:mt-1.5 lg:leading-relaxed">
             {category.description}
           </p>
         )}
@@ -510,10 +511,10 @@ export function CardapioContent({
     <div
       role="status"
       aria-live="polite"
-      className="bg-[#FEF8EC] border-b border-[#FCE8C3] text-[#8A6100] px-4 py-2.5"
+      className="max-lg:mx-5 max-lg:mt-2 max-lg:rounded-[14px] max-lg:border max-lg:border-(--b-border) max-lg:bg-white max-lg:text-b-ink-secondary max-lg:font-b-body max-lg:px-3 max-lg:py-2 lg:bg-[#FEF8EC] lg:border-b lg:border-[#FCE8C3] lg:text-[#8A6100] lg:px-4 lg:py-2.5"
     >
-      <div className="max-w-6xl mx-auto flex items-center justify-center gap-2 text-xs sm:text-sm font-semibold text-center">
-        <WifiOff className="w-4 h-4 shrink-0 text-[#C1440E]" />
+      <div className="max-w-6xl mx-auto flex items-center max-lg:justify-start lg:justify-center gap-2 text-xs lg:text-sm font-semibold max-lg:leading-4 max-lg:text-left lg:text-center">
+        <WifiOff className="w-4 h-4 shrink-0 max-lg:text-b-red lg:text-[#C1440E]" />
         <span>
           Você está offline. Alguns itens e preços podem estar desatualizados até a conexão retornar.
         </span>
@@ -524,26 +525,26 @@ export function CardapioContent({
   // Estado Error (falha ao carregar o cardápio sem fallback disponível)
   if (loadError && sections.length === 0) {
     return (
-      <main className="flex-1 bg-gray-50 pb-24 min-h-screen">
+      <main className="flex-1 bg-gray-50 max-lg:bg-b-cream pb-24 min-h-screen">
         {offlineBanner}
-        <div className="max-w-lg mx-auto px-4 py-16 sm:py-24">
+        <div className="max-w-lg mx-auto px-4 py-12 lg:py-24">
           <div
             role="alert"
-            className="flex flex-col items-center justify-center text-center py-12 px-6 bg-white rounded-2xl border border-[#ECE7E0] shadow-xs animate-in fade-in-50 duration-200"
+            className="flex flex-col items-center justify-center text-center py-12 px-6 max-lg:font-b-body lg:bg-white lg:rounded-2xl lg:border lg:border-[#ECE7E0] lg:shadow-xs animate-in fade-in-50 duration-200"
           >
-            <div className="w-14 h-14 rounded-full bg-[#FEF2F2] flex items-center justify-center text-[#C1440E] mb-4">
-              <AlertTriangle className="h-7 w-7" />
+            <div className="w-14 h-14 rounded-full lg:bg-[#FEF2F2] flex items-center justify-center max-lg:text-b-red lg:text-[#C1440E] mb-2 lg:mb-4">
+              <AlertTriangle className="h-7 w-7 max-lg:h-11 max-lg:w-11" />
             </div>
-            <h1 className="text-lg font-black text-[#1F1B16] mb-1.5">
+            <h1 className="text-lg font-black max-lg:font-b-display max-lg:leading-[23px] max-lg:text-b-ink lg:text-[#1F1B16] mb-1.5">
               Não foi possível carregar o cardápio
             </h1>
-            <p className="text-xs sm:text-sm text-[#6B6157] max-w-sm mb-5 leading-relaxed">
+            <p className="text-[13px] lg:text-sm max-lg:font-semibold max-lg:leading-[18px] max-lg:text-b-ink-secondary lg:text-[#6B6157] max-w-sm mb-5 lg:leading-relaxed">
               {loadError}
             </p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="inline-flex items-center gap-2 h-10 px-5 rounded-full bg-[#E3A008] hover:bg-[#C1440E] text-[#1F1B16] hover:text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer shadow-xs"
+              className="inline-flex items-center gap-2 h-10 px-5 rounded-full max-lg:bg-b-red max-lg:text-white max-lg:text-[13px] max-lg:font-extrabold lg:bg-[#E3A008] lg:hover:bg-[#C1440E] lg:text-[#1F1B16] lg:hover:text-white lg:text-sm lg:font-bold transition-colors cursor-pointer lg:shadow-xs b-press"
             >
               <RefreshCw className="w-4 h-4" />
               <span>Tentar novamente</span>
@@ -557,7 +558,7 @@ export function CardapioContent({
   const isSearchActive = searchQuery.trim().length > 0
 
   return (
-    <main className="flex-1 bg-gray-50 pb-24 min-h-screen">
+    <main className="flex-1 bg-gray-50 max-lg:bg-b-cream pb-6 lg:pb-24 min-h-screen">
       {/* Aviso Offline */}
       {offlineBanner}
 
@@ -576,35 +577,35 @@ export function CardapioContent({
 
       {/* Estado Empty (busca sem resultados ou cardápio sem itens) */}
       {filteredSections.length === 0 ? (
-        <div className="max-w-5xl mx-auto px-4 py-5 sm:py-7">
+        <div className="max-w-5xl mx-auto px-4 py-5 lg:py-7">
           {isSearchActive ? (
-            <div className="flex flex-col items-center justify-center text-center py-16 px-4 bg-white rounded-2xl border border-dashed border-[#ECE7E0] shadow-xs my-4 animate-in fade-in-50 duration-200">
-              <div className="w-14 h-14 rounded-full bg-[#FEF8EC] flex items-center justify-center text-[#E3A008] mb-3">
-                <SearchX className="h-7 w-7" />
+            <div className="flex flex-col items-center justify-center text-center py-12 lg:py-16 px-4 max-lg:font-b-body lg:bg-white lg:rounded-2xl lg:border lg:border-dashed lg:border-[#ECE7E0] lg:shadow-xs my-4 animate-in fade-in-50 duration-200">
+              <div className="w-14 h-14 rounded-full lg:bg-[#FEF8EC] flex items-center justify-center max-lg:text-b-ink-muted lg:text-[#E3A008] mb-1 lg:mb-3">
+                <SearchX className="h-7 w-7 max-lg:h-11 max-lg:w-11" />
               </div>
-              <h2 className="text-base font-bold text-[#1A1A1A] mb-1">
+              <h2 className="text-base font-bold max-lg:font-b-display max-lg:font-black max-lg:text-lg max-lg:leading-[23px] max-lg:text-b-ink lg:text-[#1A1A1A] mb-1">
                 Nenhum item encontrado para &ldquo;{searchQuery}&rdquo;
               </h2>
-              <p className="text-xs sm:text-sm text-[#717171] max-w-sm mb-4">
+              <p className="text-[13px] lg:text-sm max-lg:font-semibold max-lg:leading-[18px] max-lg:text-b-ink-secondary lg:text-[#717171] max-w-sm mb-4">
                 Tente buscar por outro sabor, ingrediente ou limpe a busca para ver o cardápio completo.
               </p>
               <button
                 type="button"
                 onClick={handleClearSearch}
-                className="h-10 px-5 rounded-full bg-[#E3A008] hover:bg-[#C1440E] text-[#1F1B16] hover:text-white text-xs font-bold transition-colors cursor-pointer"
+                className="h-10 px-5 rounded-full max-lg:bg-b-red max-lg:text-white max-lg:text-[13px] max-lg:font-extrabold lg:bg-[#E3A008] lg:hover:bg-[#C1440E] lg:text-[#1F1B16] lg:hover:text-white lg:text-xs lg:font-bold transition-colors cursor-pointer b-press"
               >
                 Limpar busca
               </button>
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center text-center py-16 px-4 bg-white rounded-2xl border border-dashed border-[#ECE7E0] shadow-xs my-4 animate-in fade-in-50 duration-200">
-              <div className="w-14 h-14 rounded-full bg-[#FEF8EC] flex items-center justify-center text-[#E3A008] mb-3">
-                <UtensilsCrossed className="h-7 w-7" />
+            <div className="flex flex-col items-center justify-center text-center py-12 lg:py-16 px-4 max-lg:font-b-body lg:bg-white lg:rounded-2xl lg:border lg:border-dashed lg:border-[#ECE7E0] lg:shadow-xs my-4 animate-in fade-in-50 duration-200">
+              <div className="w-14 h-14 rounded-full lg:bg-[#FEF8EC] flex items-center justify-center max-lg:text-b-ink-muted lg:text-[#E3A008] mb-1 lg:mb-3">
+                <UtensilsCrossed className="h-7 w-7 max-lg:h-11 max-lg:w-11" />
               </div>
-              <h2 className="text-base font-bold text-[#1A1A1A] mb-1">
+              <h2 className="text-base font-bold max-lg:font-b-display max-lg:font-black max-lg:text-lg max-lg:leading-[23px] max-lg:text-b-ink lg:text-[#1A1A1A] mb-1">
                 Cardápio temporariamente sem itens disponíveis
               </h2>
-              <p className="text-xs sm:text-sm text-[#717171] max-w-sm">
+              <p className="text-[13px] lg:text-sm max-lg:font-semibold max-lg:leading-[18px] max-lg:text-b-ink-secondary lg:text-[#717171] max-w-sm">
                 Estamos atualizando nossos produtos. Volte em instantes para conferir as novidades.
               </p>
             </div>
@@ -684,22 +685,22 @@ export function CardapioContent({
         </div>
       ) : (
         /* Layout Unificado (Mobile < 1024px ou quando apenas uma zona existe) */
-        <div className="max-w-5xl mx-auto px-4 py-5 sm:py-7 space-y-10">
+        <div className="max-w-5xl mx-auto px-5 lg:px-4 lg:py-7 lg:space-y-10">
           {filteredSections.map((sec) => (
             <section
               key={sec.category.id}
               id={sec.category.slug}
-              className="w-full px-0.5 scroll-mt-28 sm:scroll-mt-32 lg:scroll-mt-24"
+              className="w-full max-lg:pt-5 lg:px-0.5 scroll-mt-[228px] lg:scroll-mt-24"
               aria-labelledby={`heading-${sec.category.slug}`}
             >
               {renderSectionHeader(sec.category, sec.products.length, false)}
 
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+              <div className="grid grid-cols-1 lg:grid-cols-4 gap-3 lg:gap-4">
                 {sec.products.map((product, idx) => (
                   <ScrollReveal key={product.id} className="grid">
                     <ProductCard
                       product={product}
-                      layout="vertical"
+                      layout={isDesktop ? "vertical" : "b-menu"}
                       rank={
                         sec.category.show_ranking && idx < 3
                           ? ((idx + 1) as 1 | 2 | 3)

@@ -266,23 +266,23 @@ export function CardWizardModal({
   const { typed, placeholder } = getCardNumberParts(cardNumber)
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/65 backdrop-blur-xs animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/65 backdrop-blur-xs animate-in fade-in duration-200 max-lg:bg-[rgba(36,18,10,0.55)] max-lg:font-b-body">
       <div
-        className="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-neutral-100 overflow-hidden flex flex-col max-h-[94vh]"
+        className="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-neutral-100 overflow-hidden flex flex-col max-h-[94vh] max-lg:border-(--b-border)"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header com Voltar, Título e Fechar */}
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-neutral-100 bg-neutral-50/50">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-neutral-100 bg-neutral-50/50 max-lg:border-(--b-border)">
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={handleBack}
               aria-label="Voltar"
-              className="w-8 h-8 rounded-full flex items-center justify-center text-neutral-600 hover:text-neutral-900 hover:bg-neutral-200/60 active:scale-95 transition-all"
+              className="w-8 h-8 rounded-full flex items-center justify-center text-neutral-600 hover:text-neutral-900 hover:bg-neutral-200/60 active:scale-95 transition-all max-lg:text-b-ink-secondary max-lg:hover:text-b-ink"
             >
               <ChevronLeft size={20} />
             </button>
-            <span className="text-xs font-bold uppercase tracking-wider text-neutral-500">
+            <span className="text-xs font-bold uppercase tracking-wider text-neutral-500 max-lg:text-b-ink-secondary">
               {typeLabel}
             </span>
           </div>
@@ -294,9 +294,9 @@ export function CardWizardModal({
                 key={s}
                 className={`h-1.5 rounded-full transition-all duration-300 ${
                   s === step
-                    ? 'w-6 bg-[#E3A008]'
+                    ? 'w-6 bg-[#E3A008] max-lg:bg-b-red max-lg:text-white'
                     : s < step
-                    ? 'w-2 bg-[#E3A008]/50'
+                    ? 'w-2 bg-[#E3A008]/50 max-lg:bg-b-red/40'
                     : 'w-2 bg-neutral-200'
                 }`}
               />
@@ -307,7 +307,7 @@ export function CardWizardModal({
             type="button"
             onClick={handleClose}
             aria-label="Fechar"
-            className="w-8 h-8 rounded-full flex items-center justify-center text-neutral-400 hover:text-neutral-700 hover:bg-neutral-200/60 active:scale-95 transition-all"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-neutral-400 hover:text-neutral-700 hover:bg-neutral-200/60 active:scale-95 transition-all max-lg:text-b-ink-muted max-lg:hover:text-b-ink"
           >
             <X size={18} />
           </button>
@@ -326,7 +326,7 @@ export function CardWizardModal({
             >
               {/* Frente do Cartão */}
               <div
-                className="absolute inset-0 bg-[#F4F4F5] border border-[#E4E4E7] rounded-[20px] p-5 text-[#18181B] flex flex-col justify-between overflow-hidden"
+                className="absolute inset-0 bg-[#F4F4F5] border border-[#E4E4E7] rounded-[20px] p-5 text-[#18181B] flex flex-col justify-between overflow-hidden max-lg:bg-b-cream max-lg:border-(--b-border) max-lg:text-b-ink"
                 style={{
                   backfaceVisibility: 'hidden',
                   WebkitBackfaceVisibility: 'hidden',
@@ -343,27 +343,27 @@ export function CardWizardModal({
                       className="w-7 h-7 object-contain"
                     />
                   )}
-                  <span className="text-[13px] font-semibold text-[#52525B]">
+                  <span className="text-[13px] font-semibold text-[#52525B] max-lg:text-b-ink-secondary">
                     {cardType === 'cartão de débito' ? 'Débito' : 'Crédito'}
                   </span>
                 </div>
 
                 {/* Número do Cartão */}
                 <div className="z-10 my-1">
-                  <p className="font-mono text-lg sm:text-xl tracking-wider font-semibold text-[#18181B] flex items-center">
-                    {typed && <span className="text-[#18181B]">{typed}</span>}
+                  <p className="font-mono text-lg sm:text-xl tracking-wider font-semibold text-[#18181B] flex items-center max-lg:text-b-ink">
+                    {typed && <span className="text-[#18181B] max-lg:text-b-ink">{typed}</span>}
                     {placeholder && (
-                      <span className="text-[#A1A1AA] font-mono">{placeholder}</span>
+                      <span className="text-[#A1A1AA] font-mono max-lg:text-b-ink-muted">{placeholder}</span>
                     )}
                   </p>
                 </div>
 
                 {/* Rodapé do cartão: Nome e Validade */}
                 <div className="flex items-end justify-between z-10">
-                  <p className="text-sm text-[#52525B] truncate flex-1 mr-2">
+                  <p className="text-sm text-[#52525B] truncate flex-1 mr-2 max-lg:text-b-ink-secondary">
                     {cardholderName.toUpperCase() || 'NOME DO TITULAR'}
                   </p>
-                  <p className="text-sm text-[#52525B]">
+                  <p className="text-sm text-[#52525B] max-lg:text-b-ink-secondary">
                     {expiry || 'MM/AA'}
                   </p>
                 </div>
@@ -371,7 +371,7 @@ export function CardWizardModal({
 
               {/* Verso do Cartão (Flip 180deg) */}
               <div
-                className="absolute inset-0 bg-[#F4F4F5] border border-[#E4E4E7] rounded-[20px] text-[#18181B] flex flex-col justify-start overflow-hidden"
+                className="absolute inset-0 bg-[#F4F4F5] border border-[#E4E4E7] rounded-[20px] text-[#18181B] flex flex-col justify-start overflow-hidden max-lg:bg-b-cream max-lg:border-(--b-border) max-lg:text-b-ink"
                 style={{
                   backfaceVisibility: 'hidden',
                   WebkitBackfaceVisibility: 'hidden',
@@ -384,7 +384,7 @@ export function CardWizardModal({
                 {/* Faixa branca de assinatura e CVV */}
                 <div className="px-4 mt-4">
                   <div className="flex items-center justify-end bg-white rounded-md h-[34px] px-3">
-                    <span className="font-mono text-sm text-[#18181B] font-semibold">
+                    <span className="font-mono text-sm text-[#18181B] font-semibold max-lg:text-b-ink">
                       {cvv || '000'}
                     </span>
                   </div>
@@ -405,7 +405,7 @@ export function CardWizardModal({
           <div className="space-y-4 pt-1">
             {step === 1 && (
               <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-neutral-700">
+                <label className="block text-xs font-bold text-neutral-700 max-lg:text-b-ink-secondary">
                   Número do cartão
                 </label>
                 <div className="relative">
@@ -418,7 +418,7 @@ export function CardWizardModal({
                     onKeyDown={(e) => e.key === 'Enter' && handleNext()}
                     placeholder="0000 0000 0000 0000"
                     maxLength={19}
-                    className="w-full h-12 px-4 rounded-xl border border-neutral-300 focus:border-[#E3A008] focus:ring-2 focus:ring-[#E3A008]/20 outline-none font-mono text-base tracking-wider text-neutral-900 transition-all placeholder:text-neutral-400 placeholder:font-sans"
+                    className="w-full h-12 px-4 rounded-xl border border-neutral-300 focus:border-[#E3A008] focus:ring-2 focus:ring-[#E3A008]/20 outline-none font-mono text-base tracking-wider text-neutral-900 transition-all placeholder:text-neutral-400 placeholder:font-sans max-lg:border-(--b-border) max-lg:focus:border-b-red max-lg:focus:ring-b-red/20 max-lg:text-b-ink max-lg:placeholder:text-b-ink-muted"
                   />
                   {detectedBrand && (
                     <div className="absolute right-3 top-1/2 -translate-y-1/2">
@@ -426,7 +426,7 @@ export function CardWizardModal({
                     </div>
                   )}
                 </div>
-                <p className="text-[11px] text-neutral-500">
+                <p className="text-[11px] text-neutral-500 max-lg:text-b-ink-secondary">
                   Aceitamos Visa, Mastercard, Elo, Amex e Hipercard.
                 </p>
               </div>
@@ -434,7 +434,7 @@ export function CardWizardModal({
 
             {step === 2 && (
               <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-neutral-700">
+                <label className="block text-xs font-bold text-neutral-700 max-lg:text-b-ink-secondary">
                   Nome igual a do cartão
                 </label>
                 <input
@@ -444,9 +444,9 @@ export function CardWizardModal({
                   onChange={(e) => setCardholderName(e.target.value.toUpperCase())}
                   onKeyDown={(e) => e.key === 'Enter' && handleNext()}
                   placeholder="Nome igual a do cartão"
-                  className="w-full h-12 px-4 rounded-xl border border-neutral-300 focus:border-[#E3A008] focus:ring-2 focus:ring-[#E3A008]/20 outline-none text-base uppercase text-neutral-900 transition-all placeholder:text-neutral-400 placeholder:normal-case"
+                  className="w-full h-12 px-4 rounded-xl border border-neutral-300 focus:border-[#E3A008] focus:ring-2 focus:ring-[#E3A008]/20 outline-none text-base uppercase text-neutral-900 transition-all placeholder:text-neutral-400 placeholder:normal-case max-lg:border-(--b-border) max-lg:focus:border-b-red max-lg:focus:ring-b-red/20 max-lg:text-b-ink max-lg:placeholder:text-b-ink-muted"
                 />
-                <p className="text-[11px] text-neutral-500">
+                <p className="text-[11px] text-neutral-500 max-lg:text-b-ink-secondary">
                   Digite exatamente como está gravado no plástico do cartão.
                 </p>
               </div>
@@ -454,7 +454,7 @@ export function CardWizardModal({
 
             {step === 3 && cvvPhase === 'expiry' && (
               <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-neutral-700">
+                <label className="block text-xs font-bold text-neutral-700 max-lg:text-b-ink-secondary">
                   Data de validade
                 </label>
                 <input
@@ -466,9 +466,9 @@ export function CardWizardModal({
                   onKeyDown={(e) => e.key === 'Enter' && handleNext()}
                   placeholder="MM/AA"
                   maxLength={5}
-                  className="w-full h-12 px-4 rounded-xl border border-neutral-300 focus:border-[#E3A008] focus:ring-2 focus:ring-[#E3A008]/20 outline-none font-mono text-base tracking-widest text-neutral-900 transition-all placeholder:text-neutral-400 placeholder:font-sans"
+                  className="w-full h-12 px-4 rounded-xl border border-neutral-300 focus:border-[#E3A008] focus:ring-2 focus:ring-[#E3A008]/20 outline-none font-mono text-base tracking-widest text-neutral-900 transition-all placeholder:text-neutral-400 placeholder:font-sans max-lg:border-(--b-border) max-lg:focus:border-b-red max-lg:focus:ring-b-red/20 max-lg:text-b-ink max-lg:placeholder:text-b-ink-muted"
                 />
-                <p className="text-[11px] text-neutral-500">
+                <p className="text-[11px] text-neutral-500 max-lg:text-b-ink-secondary">
                   Mês e ano de vencimento (2 dígitos cada).
                 </p>
               </div>
@@ -477,13 +477,13 @@ export function CardWizardModal({
             {step === 3 && cvvPhase === 'cvv' && (
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <label className="block text-xs font-bold text-neutral-700">
+                  <label className="block text-xs font-bold text-neutral-700 max-lg:text-b-ink-secondary">
                     Código de segurança (CVV)
                   </label>
                   <button
                     type="button"
                     onClick={() => setShowCvvHelp(!showCvvHelp)}
-                    className="flex items-center gap-1 text-[11px] text-[#E3A008] font-semibold hover:underline"
+                    className="flex items-center gap-1 text-[11px] text-[#E3A008] font-semibold hover:underline max-lg:text-b-red"
                   >
                     <HelpCircle size={13} />
                     O que é isso?
@@ -491,7 +491,7 @@ export function CardWizardModal({
                 </div>
 
                 {showCvvHelp && (
-                  <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-neutral-700 text-xs leading-relaxed animate-in fade-in duration-150">
+                  <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-neutral-700 text-xs leading-relaxed animate-in fade-in duration-150 max-lg:bg-[#FFF0C2] max-lg:text-b-ink-secondary">
                     O CVV são os 3 ou 4 dígitos localizados no verso do cartão, ao lado da faixa magnética.
                   </div>
                 )}
@@ -505,9 +505,9 @@ export function CardWizardModal({
                   onKeyDown={(e) => e.key === 'Enter' && handleNext()}
                   placeholder="•••"
                   maxLength={4}
-                  className="w-full h-12 px-4 rounded-xl border border-neutral-300 focus:border-[#E3A008] focus:ring-2 focus:ring-[#E3A008]/20 outline-none font-mono text-base tracking-widest text-neutral-900 transition-all placeholder:text-neutral-400"
+                  className="w-full h-12 px-4 rounded-xl border border-neutral-300 focus:border-[#E3A008] focus:ring-2 focus:ring-[#E3A008]/20 outline-none font-mono text-base tracking-widest text-neutral-900 transition-all placeholder:text-neutral-400 max-lg:border-(--b-border) max-lg:focus:border-b-red max-lg:focus:ring-b-red/20 max-lg:text-b-ink max-lg:placeholder:text-b-ink-muted"
                 />
-                <p className="text-[11px] text-neutral-500">
+                <p className="text-[11px] text-neutral-500 max-lg:text-b-ink-secondary">
                   Código de 3 dígitos (ou 4 para Amex).
                 </p>
               </div>
@@ -515,7 +515,7 @@ export function CardWizardModal({
 
             {step === 4 && (
               <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-neutral-700">
+                <label className="block text-xs font-bold text-neutral-700 max-lg:text-b-ink-secondary">
                   CPF/CNPJ do titular do cartão
                 </label>
                 <input
@@ -527,9 +527,9 @@ export function CardWizardModal({
                   onKeyDown={(e) => e.key === 'Enter' && handleNext()}
                   placeholder="000.000.000-00"
                   maxLength={18}
-                  className="w-full h-12 px-4 rounded-xl border border-neutral-300 focus:border-[#E3A008] focus:ring-2 focus:ring-[#E3A008]/20 outline-none font-mono text-base tracking-wider text-neutral-900 transition-all placeholder:text-neutral-400 placeholder:font-sans"
+                  className="w-full h-12 px-4 rounded-xl border border-neutral-300 focus:border-[#E3A008] focus:ring-2 focus:ring-[#E3A008]/20 outline-none font-mono text-base tracking-wider text-neutral-900 transition-all placeholder:text-neutral-400 placeholder:font-sans max-lg:border-(--b-border) max-lg:focus:border-b-red max-lg:focus:ring-b-red/20 max-lg:text-b-ink max-lg:placeholder:text-b-ink-muted"
                 />
-                <p className="text-[11px] text-neutral-500">
+                <p className="text-[11px] text-neutral-500 max-lg:text-b-ink-secondary">
                   Necessário para autenticação antifraude da operadora do cartão.
                 </p>
               </div>
@@ -537,7 +537,7 @@ export function CardWizardModal({
 
             {step === 5 && (
               <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-neutral-700">
+                <label className="block text-xs font-bold text-neutral-700 max-lg:text-b-ink-secondary">
                   Apelido do cartão (opcional)
                 </label>
                 <input
@@ -548,7 +548,7 @@ export function CardWizardModal({
                   onKeyDown={(e) => e.key === 'Enter' && handleSave()}
                   placeholder="Ex: Cartão do trabalho"
                   maxLength={30}
-                  className="w-full h-12 px-4 rounded-xl border border-neutral-300 focus:border-[#E3A008] focus:ring-2 focus:ring-[#E3A008]/20 outline-none text-sm text-neutral-900 transition-all placeholder:text-neutral-400"
+                  className="w-full h-12 px-4 rounded-xl border border-neutral-300 focus:border-[#E3A008] focus:ring-2 focus:ring-[#E3A008]/20 outline-none text-sm text-neutral-900 transition-all placeholder:text-neutral-400 max-lg:border-(--b-border) max-lg:focus:border-b-red max-lg:focus:ring-b-red/20 max-lg:text-b-ink max-lg:placeholder:text-b-ink-muted"
                 />
               </div>
             )}
@@ -556,13 +556,13 @@ export function CardWizardModal({
         </div>
 
         {/* Rodapé com Botões de Ação */}
-        <div className="p-4 sm:p-5 border-t border-neutral-100 bg-neutral-50/50 flex items-center gap-3">
+        <div className="p-4 sm:p-5 border-t border-neutral-100 bg-neutral-50/50 flex items-center gap-3 max-lg:border-(--b-border)">
           {step > 1 && (
             <button
               type="button"
               onClick={handleBack}
               disabled={savingCard || validatingCard}
-              className="px-4 py-3 rounded-xl border border-neutral-300 text-neutral-700 text-sm font-semibold hover:bg-neutral-100 active:scale-95 transition-all disabled:opacity-50"
+              className="px-4 py-3 rounded-xl border border-neutral-300 text-neutral-700 text-sm font-semibold hover:bg-neutral-100 active:scale-95 transition-all disabled:opacity-50 max-lg:border-(--b-border) max-lg:text-b-ink-secondary max-lg:hover:bg-b-cream"
             >
               Anterior
             </button>
@@ -572,7 +572,7 @@ export function CardWizardModal({
             type="button"
             onClick={isLastStep ? handleSave : handleNext}
             disabled={savingCard || validatingCard}
-            className="flex-1 py-3 px-5 rounded-xl bg-[#E3A008] hover:bg-[#c98d07] active:bg-[#b07b06] text-[#1F1B16] text-sm font-bold shadow-md shadow-[#E3A008]/20 flex items-center justify-center gap-2 active:scale-[0.99] transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+            className="flex-1 py-3 px-5 rounded-xl bg-[#E3A008] hover:bg-[#c98d07] active:bg-[#b07b06] text-[#1F1B16] text-sm font-bold shadow-md shadow-[#E3A008]/20 flex items-center justify-center gap-2 active:scale-[0.99] transition-all disabled:opacity-60 disabled:cursor-not-allowed max-lg:hover:bg-b-red-dark max-lg:active:bg-b-red-dark max-lg:shadow-b-card max-lg:bg-b-red max-lg:text-white max-lg:rounded-full max-lg:font-extrabold"
           >
             {savingCard || validatingCard ? (
               <>

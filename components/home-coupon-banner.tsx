@@ -16,10 +16,13 @@ interface HomeCouponBannerProps {
   discountValue?: number
   discountType?: "percentage" | "fixed"
   minOrderValue?: number | null
+  /** "b" = redesign B (mobile < 1024px). */
+  variant?: "default" | "b"
 }
 
 export function HomeCouponBanner({
   coupons = [],
+  variant = "default",
 }: HomeCouponBannerProps) {
   const { getTotalPrice, subtotal, setCoupon } = useCart()
   const { user } = useAuth()
@@ -96,6 +99,7 @@ export function HomeCouponBanner({
   const [isHovered, setIsHovered] = useState(false)
   const [isMobile, setIsMobile] = useState(false)
 
+  const bScrollerRef = useRef<HTMLDivElement>(null)
   const touchStartX = useRef<number>(0)
   const touchEndX = useRef<number>(0)
   const touchStartY = useRef<number>(0)
@@ -188,6 +192,31 @@ export function HomeCouponBanner({
       else handlePrev()
     }
   }
+
+  // Redesign B: rolagem com snap + autoplay de 5s (igual ao HomeCouponCarousel do app).
+  useEffect(() => {
+    if (variant !== "b" || totalItems <= 1 || isHovered) return
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    const timer = setInterval(() => {
+      const scroller = bScrollerRef.current
+      if (!scroller) return
+      const cards = scroller.querySelectorAll<HTMLElement>("[data-b-coupon]")
+      if (cards.length === 0) return
+      // Índice atual = card mais próximo do início visível (respeita rolagem manual).
+      let current = 0
+      let best = Infinity
+      cards.forEach((card, idx) => {
+        const dist = Math.abs(card.offsetLeft - scroller.offsetLeft - 20 - scroller.scrollLeft)
+        if (dist < best) {
+          best = dist
+          current = idx
+        }
+      })
+      const next = (current + 1) % cards.length
+      scroller.scrollTo({ left: cards[next].offsetLeft - scroller.offsetLeft - 20, behavior: "smooth" })
+    }, 5000)
+    return () => clearInterval(timer)
+  }, [variant, totalItems, isHovered])
 
   const handleCopyCode = async (c: (typeof displayCoupons)[number]) => {
     if (c.isExhausted) {
@@ -291,6 +320,117 @@ export function HomeCouponBanner({
         ]
 
   const currentTotal = typeof getTotalPrice === "function" ? getTotalPrice() : subtotal
+
+  // ── Redesign B (port de Batatop-app/components/HomeCouponCard.jsx) ──
+  if (variant === "b") {
+    const cardWidth = totalItems === 1 ? "max(240px, calc(100vw - 40px))" : "min(300px, 66vw)"
+    return (
+      <section id="cupons" className="flex flex-col gap-3.5 pt-7 font-b-body">
+        <div className="flex flex-col gap-0.5 px-5">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="min-w-0 shrink font-b-display text-[22px] leading-[27px] tracking-[-0.3px] text-b-ink line-clamp-2">
+              Cupons disponíveis
+            </h2>
+            <Link
+              href="/cupons"
+              className="flex min-h-8 shrink-0 items-center text-[13px] leading-[17px] font-extrabold text-b-red"
+            >
+              Ver todos ({totalItems})
+            </Link>
+          </div>
+        </div>
+
+        <div
+          ref={bScrollerRef}
+          className="flex items-stretch gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-px-5 px-5 py-1"
+          onTouchStart={() => setIsHovered(true)}
+          onTouchEnd={() => setIsHovered(false)}
+          onPointerDown={() => setIsHovered(true)}
+          onPointerUp={() => setIsHovered(false)}
+        >
+          {displayCoupons.map((c) => {
+            const isCopied = copiedCode === c.code
+            const missingAmount = c.minOrderVal > 0 ? Math.max(0, c.minOrderVal - currentTotal) : 0
+            const unavailable = !c.isExhausted && c.minOrderVal > 0 && missingAmount > 0
+            const progress = c.minOrderVal > 0 ? Math.max(0, Math.min(currentTotal / c.minOrderVal, 1)) : 1
+            const meta = [
+              c.minOrderVal > 0
+                ? `Pedido mínimo de R$ ${c.minOrderVal.toFixed(2).replace(".", ",")}`
+                : "Válido para todo o cardápio",
+              c.expiryLabel,
+            ]
+              .filter(Boolean)
+              .join(" · ")
+
+            return (
+              <article
+                key={c.id}
+                data-b-coupon
+                className={`relative my-0.5 flex shrink-0 snap-start flex-col justify-center rounded-[20px] bg-white px-3.5 py-3 shadow-b-card ${
+                  c.isExhausted ? "opacity-60" : ""
+                }`}
+                style={{ width: cardWidth }}
+              >
+                <Link
+                  href="/cupons"
+                  aria-label={`${c.discountLabel}. ${c.description}`}
+                  className="absolute inset-0 z-0 rounded-[20px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-b-red"
+                />
+                <div className="pointer-events-none relative flex items-center gap-3">
+                  <img
+                    src="/assets/icones3d/icone cupom.png"
+                    alt=""
+                    aria-hidden="true"
+                    width={44}
+                    height={44}
+                    className={`h-11 w-11 shrink-0 object-contain ${c.isExhausted ? "grayscale" : ""}`}
+                  />
+                  <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <h3 className="truncate font-b-display text-xl leading-6 text-b-red">{c.discountLabel}</h3>
+                    <p className="truncate text-[11px] leading-[15px] font-semibold text-b-ink-secondary">{meta}</p>
+                    <button
+                      type="button"
+                      disabled={c.isExhausted}
+                      onClick={() => handleCopyCode(c)}
+                      aria-label={isCopied ? "Cupom copiado" : `Copiar cupom ${c.code}`}
+                      className="pointer-events-auto relative z-10 mt-[3px] flex min-h-[22px] items-center gap-1 self-start cursor-pointer disabled:cursor-not-allowed"
+                    >
+                      <span
+                        className={`truncate text-xs leading-4 font-black ${
+                          c.isExhausted ? "text-b-ink-muted" : isCopied ? "text-[#27AE60]" : "text-b-red"
+                        }`}
+                      >
+                        {c.isExhausted ? "CUPOM ESGOTADO" : isCopied ? "CUPOM COPIADO!" : `Copiar ${c.code}`}
+                      </span>
+                      {isCopied ? (
+                        <Check className="h-[13px] w-[13px] shrink-0 text-[#27AE60]" aria-hidden="true" />
+                      ) : (
+                        <Copy className="h-[13px] w-[13px] shrink-0 text-b-red" aria-hidden="true" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                {unavailable && (
+                  <div className="pointer-events-none relative mt-2.5 flex flex-col gap-[5px]">
+                    <div className="flex items-center gap-1">
+                      <Lock className="h-[11px] w-[11px] shrink-0 text-b-ink-muted" aria-hidden="true" />
+                      <span className="truncate text-[11px] leading-[14px] font-bold text-b-ink-muted">
+                        Faltam R$ {missingAmount.toFixed(2).replace(".", ",")} para usar
+                      </span>
+                    </div>
+                    <div className="h-1 overflow-hidden rounded-sm bg-b-cream-dark">
+                      <div className="h-full rounded-sm bg-b-yellow" style={{ width: `${progress * 100}%` }} />
+                    </div>
+                  </div>
+                )}
+              </article>
+            )
+          })}
+        </div>
+      </section>
+    )
+  }
 
   return (
     <section

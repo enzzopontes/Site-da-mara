@@ -96,7 +96,7 @@ export default async function CardapioPage() {
   const todosCategory = categories.find((c) => normalizeLegacyCategorySlug(c.slug) === "todos") ?? null
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col max-lg:bg-b-cream max-lg:pb-[calc(162px+env(safe-area-inset-bottom))]">
       <HeaderWrapper />
       <CardapioContentWrapper
         sections={sections}

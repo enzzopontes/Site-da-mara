@@ -11,6 +11,7 @@ import { CouponCard } from "@/components/coupons/coupon-card"
 import { FreeCouponCard } from "@/components/coupons/free-coupon-card"
 import { SelectorCircle } from "@/components/coupons/selector-circle"
 import { CuponsSkeleton } from "@/components/coupons/cupons-skeleton"
+import { MeltDrips } from "@/components/melt-drips"
 
 function CuponsContent() {
   const router = useRouter()
@@ -114,30 +115,32 @@ function CuponsContent() {
   }
 
   return (
-    <div className="min-h-screen bg-white text-[#1F1B16] flex flex-col">
+    <div className="min-h-screen bg-white text-[#1F1B16] flex flex-col max-lg:bg-b-cream max-lg:text-b-ink max-lg:font-b-body [--cupons-page-bg:#ffffff] max-lg:[--cupons-page-bg:var(--b-cream)]">
       {/* Header Fiel ao App */}
-      <header className="relative flex items-center justify-between px-4 py-3.5 border-b border-[#ECE7E0] max-w-xl w-full mx-auto bg-white">
+      <header className="relative flex items-center justify-between px-4 py-3.5 border-b border-[#ECE7E0] max-w-xl w-full mx-auto bg-white max-lg:max-w-none max-lg:justify-start max-lg:gap-3 max-lg:px-5 max-lg:pt-3 max-lg:pb-3.5 max-lg:border-b-0 max-lg:bg-b-red">
         <button
           type="button"
           onClick={handleReturn}
-          className="p-1 -ml-1 text-[#E3A008] hover:opacity-80 active:scale-95 transition-all z-10 cursor-pointer"
+          className="p-1 -ml-1 text-[#E3A008] hover:opacity-80 active:scale-95 transition-all z-10 cursor-pointer max-lg:ml-0 max-lg:w-11 max-lg:h-11 max-lg:p-0 max-lg:inline-flex max-lg:items-center max-lg:justify-center max-lg:rounded-full max-lg:bg-white/16 max-lg:text-white max-lg:hover:opacity-100 max-lg:hover:bg-white/25 max-lg:focus-visible:outline-none max-lg:focus-visible:ring-2 max-lg:focus-visible:ring-white/70"
           aria-label="Voltar"
         >
-          <ChevronLeft className="w-6 h-6 stroke-[2.5]" />
+          <ChevronLeft className="w-6 h-6 stroke-[2.5] max-lg:w-[22px] max-lg:h-[22px]" />
         </button>
 
-        <h1 className="absolute inset-0 flex items-center justify-center text-sm font-black tracking-widest text-[#1F1B16] uppercase pointer-events-none">
+        <h1 className="absolute inset-0 flex items-center justify-center text-sm font-black tracking-widest text-[#1F1B16] uppercase pointer-events-none max-lg:static max-lg:flex-1 max-lg:justify-start max-lg:font-b-display max-lg:text-[26px] max-lg:leading-8 max-lg:tracking-[0.2px] max-lg:text-white">
           CUPONS
         </h1>
 
-        <div className="w-6" />
+        <div className="w-6 max-lg:hidden" />
       </header>
+      {/* Redesign B: queijo escorrendo abaixo do topo vermelho */}
+      <MeltDrips band={8} variant="hero" className="lg:hidden" />
 
       {/* Conteúdo Principal */}
-      <main className="flex-1 max-w-xl w-full mx-auto px-4 py-4 pb-12">
+      <main className="flex-1 max-w-xl w-full mx-auto px-4 py-4 pb-12 max-lg:px-5 max-lg:pt-2">
         {/* Campo de Código com ticketsolo.png */}
-        <div className="flex items-center gap-2 mb-4">
-          <div className="flex-1 flex items-center gap-2 border border-[#ECE7E0] rounded-2xl px-3 py-1 bg-white focus-within:border-[#E3A008] transition-colors">
+        <div className="flex items-center gap-2 mb-4 max-lg:min-h-[58px] max-lg:pl-2 max-lg:pr-1.5 max-lg:py-1.5 max-lg:bg-white max-lg:border-[1.5px] max-lg:border-(--b-border) max-lg:rounded-[20px] max-lg:shadow-b-card max-lg:focus-within:border-b-red">
+          <div className="flex-1 flex items-center gap-2 border border-[#ECE7E0] rounded-2xl px-3 py-1 bg-white focus-within:border-[#E3A008] transition-colors max-lg:border-0 max-lg:rounded-none max-lg:p-0 max-lg:gap-1.5">
             <div className="w-10 h-10 flex items-center justify-center flex-shrink-0">
               <Image
                 src="/assets/ticketsolo.png"
@@ -156,14 +159,14 @@ function CuponsContent() {
               onKeyDown={(e) => {
                 if (e.key === "Enter") handleApply()
               }}
-              className="flex-1 text-sm text-[#1F1B16] placeholder-[#9C9188] bg-transparent outline-none uppercase font-medium"
+              className="flex-1 text-sm text-[#1F1B16] placeholder-[#9C9188] bg-transparent outline-none uppercase font-medium max-lg:min-h-11 max-lg:min-w-0 max-lg:text-[15px] max-lg:font-bold max-lg:text-b-ink max-lg:placeholder:normal-case max-lg:placeholder:text-b-ink-muted"
             />
 
             {code.length > 0 && (
               <button
                 type="button"
                 onClick={() => setCode("")}
-                className="p-1 text-[#9C9188] hover:text-[#1F1B16]"
+                className="p-1 text-[#9C9188] hover:text-[#1F1B16] max-lg:text-b-ink-muted max-lg:hover:text-b-ink"
                 aria-label="Limpar código"
               >
                 <XCircle className="w-4 h-4" />
@@ -175,10 +178,10 @@ function CuponsContent() {
             type="button"
             onClick={handleApply}
             disabled={!code.trim() || applying}
-            className={`text-sm font-black px-2 py-2 transition-colors ${
+            className={`text-sm font-black px-2 py-2 transition-colors max-lg:min-h-11 max-lg:px-[18px] max-lg:rounded-[14px] ${
               code.trim() && !applying
-                ? "text-[#E3A008] hover:opacity-80 cursor-pointer"
-                : "text-[#9C9188] cursor-not-allowed"
+                ? "text-[#E3A008] hover:opacity-80 cursor-pointer max-lg:bg-b-red max-lg:text-white max-lg:hover:opacity-100 max-lg:hover:bg-b-red-dark"
+                : "text-[#9C9188] cursor-not-allowed max-lg:bg-b-cream-dark max-lg:text-b-ink-muted"
             }`}
           >
             {applying ? "..." : "Aplicar"}
@@ -196,7 +199,7 @@ function CuponsContent() {
         {/* Linha "Não quero cupom" */}
         <div
           onClick={handleToggleReject}
-          className="flex items-center justify-between border border-[#ECE7E0] rounded-xl px-3 py-2 mb-4 bg-white cursor-pointer active:scale-[0.99] transition-transform select-none"
+          className="flex items-center justify-between border border-[#ECE7E0] rounded-xl px-3 py-2 mb-4 bg-white cursor-pointer active:scale-[0.99] transition-transform select-none max-lg:min-h-14 max-lg:mb-5 max-lg:border-[1.5px] max-lg:border-(--b-border) max-lg:rounded-[20px]"
         >
           <div className="flex items-center gap-2">
             <div className="w-11 h-9 flex items-center justify-center flex-shrink-0">
@@ -208,7 +211,7 @@ function CuponsContent() {
                 className="object-contain"
               />
             </div>
-            <span className="text-sm font-medium text-[#6B6157]">Não quero cupom</span>
+            <span className="text-sm font-medium text-[#6B6157] max-lg:text-[15px] max-lg:font-extrabold max-lg:text-b-red">Não quero cupom</span>
           </div>
 
           <div className="p-1">
@@ -221,17 +224,17 @@ function CuponsContent() {
           <CuponsSkeleton count={3} />
         ) : error ? (
           <div role="alert" className="text-center py-12 px-4 space-y-3">
-            <p className="text-sm font-bold text-[#1F1B16]">
+            <p className="text-sm font-bold text-[#1F1B16] max-lg:font-b-display max-lg:font-black max-lg:text-xl max-lg:leading-[26px] max-lg:text-b-ink">
               Não foi possível carregar os cupons.
             </p>
-            <p className="text-xs text-[#9C9188]">
+            <p className="text-xs text-[#9C9188] max-lg:text-sm max-lg:leading-5 max-lg:font-semibold max-lg:text-b-ink-secondary">
               Verifique sua conexão e tente novamente.
             </p>
             <div className="pt-2">
               <button
                 type="button"
                 onClick={reload}
-                className="bg-[#E3A008] hover:opacity-90 active:scale-95 text-[#1F1B16] text-sm font-black px-6 py-2.5 rounded-xl transition-all cursor-pointer"
+                className="bg-[#E3A008] hover:opacity-90 active:scale-95 text-[#1F1B16] text-sm font-black px-6 py-2.5 rounded-xl transition-all cursor-pointer max-lg:min-h-12 max-lg:rounded-full max-lg:bg-b-red max-lg:hover:opacity-100 max-lg:hover:bg-b-red-dark max-lg:text-white max-lg:text-[15px] max-lg:font-extrabold"
               >
                 Tentar novamente
               </button>
@@ -239,17 +242,17 @@ function CuponsContent() {
           </div>
         ) : coupons.length === 0 ? (
           <div className="text-center py-12 px-4 space-y-2">
-            <p className="text-sm font-bold text-[#6B6157]">
+            <p className="text-sm font-bold text-[#6B6157] max-lg:font-b-display max-lg:font-black max-lg:text-xl max-lg:leading-[26px] max-lg:text-b-ink">
               Nenhum cupom disponível no momento.
             </p>
-            <p className="text-xs text-[#9C9188]">
+            <p className="text-xs text-[#9C9188] max-lg:text-sm max-lg:leading-5 max-lg:font-semibold max-lg:text-b-ink-secondary">
               Fique atento às nossas promoções e notificações!
             </p>
             <div className="pt-3">
               <button
                 type="button"
                 onClick={() => router.push("/cardapio")}
-                className="bg-[#E3A008] hover:opacity-90 active:scale-95 text-[#1F1B16] text-sm font-black px-6 py-2.5 rounded-xl transition-all cursor-pointer"
+                className="bg-[#E3A008] hover:opacity-90 active:scale-95 text-[#1F1B16] text-sm font-black px-6 py-2.5 rounded-xl transition-all cursor-pointer max-lg:min-h-12 max-lg:rounded-full max-lg:bg-b-red max-lg:hover:opacity-100 max-lg:hover:bg-b-red-dark max-lg:text-white max-lg:text-[15px] max-lg:font-extrabold"
               >
                 Explorar cardápio
               </button>
@@ -271,7 +274,7 @@ function CuponsContent() {
                 <React.Fragment key={coupon.id}>
                   {showUnavailableDivider && (
                     <div className="pt-2 pb-0.5">
-                      <p className="text-[11px] font-black uppercase tracking-wider text-[#8C827A]">
+                      <p className="text-[11px] font-black uppercase tracking-wider text-[#8C827A] max-lg:text-b-ink-muted">
                         Indisponíveis para este pedido
                       </p>
                     </div>
@@ -282,6 +285,8 @@ function CuponsContent() {
                     missingAmount={missing}
                     isSelected={!rejectCoupon && selectedCoupon?.id === coupon.id}
                     onSelect={handleSelect}
+                    // Redesign B: mordidas do ticket na cor do fundo da página (creme < 1024px)
+                    pageBackgroundColor="var(--cupons-page-bg)"
                   />
                 </React.Fragment>
               )

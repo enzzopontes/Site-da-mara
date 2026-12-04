@@ -30,6 +30,7 @@ import { useRouter } from "next/navigation";
 import { OutOfAreaDialog } from "@/components/address-selection/out-of-area-dialog";
 import { ManualAddressForm } from "@/components/address-selection/manual-address-form";
 import { MapErrorBoundary } from "@/components/address-selection/map-error-boundary";
+import { MeltDrips } from "@/components/melt-drips";
 import {
   buildManualAddressPayload,
   type ManualAddressValues,
@@ -49,8 +50,8 @@ const LeafletAddressMap = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-full w-full items-center justify-center bg-[#EFE9DD]" aria-busy="true">
-        <Loader2 className="h-6 w-6 animate-spin text-[#E59500]" aria-label="Carregando mapa" />
+      <div className="flex h-full w-full items-center justify-center bg-[#EFE9DD] max-lg:bg-b-cream-dark" aria-busy="true">
+        <Loader2 className="h-6 w-6 animate-spin text-[#E59500] max-lg:text-b-red" aria-label="Carregando mapa" />
       </div>
     ),
   }
@@ -200,19 +201,19 @@ const MapSelectorView: React.FC<MapSelectorViewProps> = ({
   );
 
   return (
-    <div className="relative flex flex-col flex-1 h-full w-full bg-[#EFE9DD] overflow-hidden">
+    <div className="relative flex flex-col flex-1 h-full w-full bg-[#EFE9DD] overflow-hidden max-lg:bg-b-cream-dark">
       {/* Header do Mapa com cantos inferiores arredondados */}
       <div className="z-30 flex items-center justify-between px-4 py-3.5 bg-white rounded-b-2xl shadow-sm shrink-0">
         <button
           type="button"
           onClick={onBack}
-          className="flex h-11 w-11 -ml-2 items-center justify-center text-[#E59500] hover:opacity-80 active:scale-95 transition-all cursor-pointer"
+          className="flex h-11 w-11 -ml-2 items-center justify-center text-[#E59500] hover:opacity-80 active:scale-95 transition-all cursor-pointer max-lg:text-b-red"
           title="Voltar"
           aria-label="Voltar"
         >
           <ChevronLeft className="w-6 h-6 stroke-[2.5]" />
         </button>
-        <h1 className="text-[13px] font-extrabold tracking-wider text-slate-800 uppercase">
+        <h1 className="text-[13px] font-extrabold tracking-wider text-slate-800 uppercase max-lg:text-b-ink max-lg:font-b-display max-lg:font-black max-lg:text-base max-lg:tracking-[0.4px]">
           Endereço de entrega
         </h1>
         <div className="w-9" />
@@ -221,18 +222,18 @@ const MapSelectorView: React.FC<MapSelectorViewProps> = ({
       {/* Mapa */}
       <div className="relative flex-1 w-full h-full">
         {mapFailed ? (
-          <div className="flex h-full w-full flex-col items-center justify-center bg-[#FAF8F5] px-6 pb-24 text-center">
-            <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#E59500]/15 text-[#E59500]">
+          <div className="flex h-full w-full flex-col items-center justify-center bg-[#FAF8F5] px-6 pb-24 text-center max-lg:bg-b-cream">
+            <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#E59500]/15 text-[#E59500] max-lg:bg-[#FFE7A1] max-lg:text-b-red">
               <MapPin className="h-7 w-7" />
             </div>
-            <p className="text-sm font-extrabold text-slate-800">Mapa indisponível no momento</p>
-            <p className="mt-1.5 max-w-xs text-xs text-slate-500 leading-relaxed">
+            <p className="text-sm font-extrabold text-slate-800 max-lg:text-b-ink">Mapa indisponível no momento</p>
+            <p className="mt-1.5 max-w-xs text-xs text-slate-500 leading-relaxed max-lg:text-b-ink-secondary">
               Não conseguimos carregar o mapa. Digite seu endereço manualmente, é rápido.
             </p>
             <button
               type="button"
               onClick={onManual}
-              className="mt-4 min-h-11 rounded-2xl bg-[#E59500] px-5 text-sm font-bold text-white shadow-md hover:bg-[#D48600] active:scale-[0.99] cursor-pointer"
+              className="mt-4 min-h-11 rounded-2xl bg-[#E59500] px-5 text-sm font-bold text-white shadow-md hover:bg-[#D48600] active:scale-[0.99] cursor-pointer max-lg:hover:bg-b-red-dark max-lg:bg-b-red max-lg:text-white max-lg:rounded-full max-lg:font-extrabold"
             >
               Digitar endereço manualmente
             </button>
@@ -255,7 +256,7 @@ const MapSelectorView: React.FC<MapSelectorViewProps> = ({
             <button
               type="button"
               onClick={onManual}
-              className="absolute left-3 top-3 z-30 min-h-11 rounded-full bg-white/95 px-4 text-xs font-bold text-slate-700 shadow-md hover:bg-white active:scale-95 transition-all cursor-pointer"
+              className="absolute left-3 top-3 z-30 min-h-11 rounded-full bg-white/95 px-4 text-xs font-bold text-slate-700 shadow-md hover:bg-white active:scale-95 transition-all cursor-pointer max-lg:text-b-ink-secondary"
             >
               Digitar endereço manualmente
             </button>
@@ -267,15 +268,15 @@ const MapSelectorView: React.FC<MapSelectorViewProps> = ({
             role="status"
             className="pointer-events-none absolute top-16 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 rounded-full bg-white/95 px-3.5 py-1.5 shadow-md backdrop-blur-xs"
           >
-            <Loader2 className="w-3.5 h-3.5 animate-spin text-[#E59500]" />
-            <span className="text-xs font-semibold text-slate-700">Identificando rua...</span>
+            <Loader2 className="w-3.5 h-3.5 animate-spin text-[#E59500] max-lg:text-b-red" />
+            <span className="text-xs font-semibold text-slate-700 max-lg:text-b-ink-secondary">Identificando rua...</span>
           </div>
         )}
 
         {outOfArea && !isResolving && !mapFailed && (
           <div
             role="alert"
-            className="absolute top-16 left-1/2 z-30 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-2xl bg-[#C1440E] px-4 py-2.5 text-center text-xs font-bold text-white shadow-lg"
+            className="absolute top-16 left-1/2 z-30 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-2xl bg-[#C1440E] px-4 py-2.5 text-center text-xs font-bold text-white shadow-lg max-lg:bg-b-red max-lg:text-white max-lg:rounded-full max-lg:font-extrabold"
           >
             {OUT_OF_AREA_MESSAGE}. Mova o pino para dentro da cidade.
           </div>
@@ -287,14 +288,14 @@ const MapSelectorView: React.FC<MapSelectorViewProps> = ({
             type="button"
             onClick={onLocateMe}
             disabled={isLocatingGps}
-            className="absolute bottom-24 right-4 z-30 w-12 h-12 bg-white text-slate-800 hover:text-[#E59500] active:scale-95 rounded-full shadow-xl border border-slate-200/80 transition-all flex items-center justify-center cursor-pointer group disabled:opacity-75"
+            className="absolute bottom-24 right-4 z-30 w-12 h-12 bg-white text-slate-800 hover:text-[#E59500] active:scale-95 rounded-full shadow-xl border border-slate-200/80 transition-all flex items-center justify-center cursor-pointer group disabled:opacity-75 max-lg:text-b-ink max-lg:hover:text-b-red max-lg:border-(--b-border)"
             title="Minha localização atual"
             aria-label="Minha localização atual"
           >
             {isLocatingGps ? (
-              <Loader2 className="w-6 h-6 text-[#E59500] animate-spin" />
+              <Loader2 className="w-6 h-6 text-[#E59500] animate-spin max-lg:text-b-red" />
             ) : (
-              <Crosshair className="w-6 h-6 text-slate-700 group-hover:text-[#E59500] transition-colors stroke-[2.2]" />
+              <Crosshair className="w-6 h-6 text-slate-700 group-hover:text-[#E59500] transition-colors stroke-[2.2] max-lg:text-b-ink-secondary max-lg:group-hover:text-b-red" />
             )}
           </button>
         )}
@@ -307,7 +308,7 @@ const MapSelectorView: React.FC<MapSelectorViewProps> = ({
             type="button"
             onClick={onConfirm}
             disabled={isResolving || isMoving || isCameraPending || outOfArea}
-            className="w-full py-3.5 px-4 bg-[#E59500] hover:bg-[#D48600] active:scale-[0.99] text-white font-bold text-sm rounded-2xl shadow-lg transition-all flex items-center justify-center cursor-pointer disabled:opacity-60"
+            className="w-full py-3.5 px-4 bg-[#E59500] hover:bg-[#D48600] active:scale-[0.99] text-white font-bold text-sm rounded-2xl shadow-lg transition-all flex items-center justify-center cursor-pointer disabled:opacity-60 max-lg:hover:bg-b-red-dark max-lg:bg-b-red max-lg:text-white max-lg:rounded-full max-lg:font-extrabold"
           >
             {isResolving ? (
               <div className="flex items-center gap-2">
@@ -1082,7 +1083,7 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
     (semComplemento || complemento.trim().length > 0);
 
   const flowBody = (
-      <div className={`relative w-full h-full flex flex-col bg-[#FAF8F5] text-slate-800 ${isModal ? "max-h-[92vh] rounded-3xl overflow-hidden shadow-2xl" : step === "map" ? "h-dvh overflow-hidden" : "min-h-screen"}`}>
+      <div className={`max-lg:bg-b-cream max-lg:text-b-ink max-lg:font-b-body relative w-full h-full flex flex-col bg-[#FAF8F5] text-slate-800 ${isModal ? "max-h-[92vh] rounded-3xl overflow-hidden shadow-2xl" : step === "map" ? "h-dvh overflow-hidden" : "min-h-screen"}`}>
 
         {/* ======================================================== */}
         {/* ESTADO 1: LISTA DE ENDEREÇOS E GPS                       */}
@@ -1090,20 +1091,22 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
         {step === "initial" && (
           <div className="flex flex-col h-full flex-1">
             {/* Header */}
-            <div className="flex items-center justify-between px-5 py-4 bg-white border-b border-slate-100 shrink-0">
+            <div className="flex items-center justify-between px-5 py-4 bg-white border-b border-slate-100 shrink-0 max-lg:justify-start max-lg:gap-3 max-lg:py-3 max-lg:border-b-0 max-lg:bg-b-red">
               <button
                 type="button"
                 onClick={onClose || (() => router.back())}
-                className="p-1 text-[#E59500] hover:opacity-80 active:scale-95 transition-all cursor-pointer"
+                className="p-1 text-[#E59500] hover:opacity-80 active:scale-95 transition-all cursor-pointer max-lg:w-11 max-lg:h-11 max-lg:p-0 max-lg:inline-flex max-lg:items-center max-lg:justify-center max-lg:rounded-full max-lg:bg-white/16 max-lg:text-white max-lg:hover:opacity-100 max-lg:hover:bg-white/25"
                 title="Voltar"
               >
-                <ChevronLeft className="w-6 h-6 stroke-[2.5]" />
+                <ChevronLeft className="w-6 h-6 stroke-[2.5] max-lg:w-[22px] max-lg:h-[22px]" />
               </button>
-              <h1 className="text-[13px] font-extrabold tracking-wider text-slate-800 uppercase">
+              <h1 className="text-[13px] font-extrabold tracking-wider text-slate-800 uppercase max-lg:flex-1 max-lg:min-w-0 max-lg:truncate max-lg:font-b-display max-lg:font-black max-lg:text-xl max-lg:leading-[26px] max-lg:tracking-[0.2px] max-lg:text-white">
                 Endereço de entrega
               </h1>
-              <div className="w-6" />
+              <div className="w-6 max-lg:hidden" />
             </div>
+            {/* Redesign B: queijo escorrendo abaixo do topo vermelho */}
+            <MeltDrips band={8} variant="hero" className="lg:hidden shrink-0" />
 
             <div className="p-4 space-y-4 flex-1 overflow-y-auto">
               {/* Campo de Busca */}
@@ -1113,10 +1116,10 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
                   clearSearch();
                   setStep("search");
                 }}
-                className="w-full flex items-center gap-2.5 px-3.5 py-3 bg-[#F0ECE4]/70 rounded-2xl cursor-pointer hover:bg-[#EAE4DC] transition-colors text-left"
+                className="w-full flex items-center gap-2.5 px-3.5 py-3 bg-[#F0ECE4]/70 rounded-2xl cursor-pointer hover:bg-[#EAE4DC] transition-colors text-left max-lg:bg-white max-lg:hover:bg-b-cream-dark"
               >
-                <Search className="w-4 h-4 text-[#E59500] shrink-0" />
-                <span className="text-xs text-slate-500 font-medium">
+                <Search className="w-4 h-4 text-[#E59500] shrink-0 max-lg:text-b-red" />
+                <span className="text-xs text-slate-500 font-medium max-lg:text-b-ink-secondary">
                   Buscar endereço e número
                 </span>
               </button>
@@ -1126,17 +1129,17 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
                 onClick={handleUseCurrentLocation}
                 className="flex items-start gap-3 p-2.5 rounded-2xl hover:bg-white/80 active:scale-[0.99] transition-all cursor-pointer group"
               >
-                <div className="mt-0.5 p-1 rounded-full text-slate-700 group-hover:text-[#E59500] transition-colors">
+                <div className="mt-0.5 p-1 rounded-full text-slate-700 group-hover:text-[#E59500] transition-colors max-lg:text-b-ink-secondary max-lg:group-hover:text-b-red">
                   <Crosshair className="w-5 h-5 stroke-[2]" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-bold text-slate-800 leading-snug">
+                  <p className="text-sm font-bold text-slate-800 leading-snug max-lg:text-b-ink">
                     Usar localização atual
                   </p>
-                  <p className="text-xs text-slate-500 leading-relaxed truncate mt-0.5">
+                  <p className="text-xs text-slate-500 leading-relaxed truncate mt-0.5 max-lg:text-b-ink-secondary">
                     {isDetectingGps ? (
-                      <span className="flex items-center gap-1.5 text-slate-400">
-                        <Loader2 className="w-3 h-3 animate-spin text-[#E59500]" />
+                      <span className="flex items-center gap-1.5 text-slate-400 max-lg:text-b-ink-muted">
+                        <Loader2 className="w-3 h-3 animate-spin text-[#E59500] max-lg:text-b-red" />
                         Obtendo sua localização atual...
                       </span>
                     ) : (
@@ -1146,7 +1149,7 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
                 </div>
               </div>
 
-              <div className="pt-2 border-t border-slate-200/60" />
+              <div className="pt-2 border-t border-slate-200/60 max-lg:border-(--b-border)" />
 
               {/* Cards de Endereços Salvos (Borda Dourada e Check apenas quando is_default === true) */}
               {savedAddresses.length > 0 && (
@@ -1164,23 +1167,23 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
                         onClick={() => handleSelectSavedAddress(addr)}
                         className={`relative flex items-center justify-between p-4 bg-white rounded-2xl shadow-xs cursor-pointer active:scale-[0.99] transition-all ${
                           isDefault
-                            ? "border-2 border-[#E59500]"
-                            : "border border-slate-200 hover:border-slate-300"
+                            ? "border-2 border-[#E59500] max-lg:border-b-red"
+                            : "border border-slate-200 hover:border-slate-300 max-lg:border-(--b-border)"
                         }`}
                       >
                         <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                          <div className="p-2 text-slate-700 shrink-0">
+                          <div className="p-2 text-slate-700 shrink-0 max-lg:text-b-ink-secondary">
                             {renderAddressIcon(addr.label)}
                           </div>
                           <div className="min-w-0 flex-1">
-                            <p className="text-sm font-bold text-slate-900 leading-tight truncate">
+                            <p className="text-sm font-bold text-slate-900 leading-tight truncate max-lg:text-b-ink">
                               {labelText}
                             </p>
-                            <p className="text-xs text-slate-500 truncate mt-1">
+                            <p className="text-xs text-slate-500 truncate mt-1 max-lg:text-b-ink-secondary">
                               {addr.street}, {addr.number} - {addr.neighborhood}, {addr.city} - {addr.state}
                             </p>
                             {extraLine && (
-                              <p className="text-[11px] text-slate-400 truncate mt-0.5">
+                              <p className="text-[11px] text-slate-400 truncate mt-0.5 max-lg:text-b-ink-muted">
                                 {extraLine}
                               </p>
                             )}
@@ -1189,7 +1192,7 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
 
                         <div className="flex items-center gap-2 pl-3 shrink-0">
                           {isDefault && (
-                            <div className="flex items-center justify-center w-5 h-5 rounded-full bg-[#E59500] text-white">
+                            <div className="flex items-center justify-center w-5 h-5 rounded-full bg-[#E59500] text-white max-lg:bg-b-red max-lg:text-white">
                               <Check className="w-3.5 h-3.5 stroke-[3]" />
                             </div>
                           )}
@@ -1200,7 +1203,7 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
                               e.stopPropagation(); // NÃO seleciona o endereço!
                               setMenuAddress(addr);
                             }}
-                            className="p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+                            className="p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer max-lg:text-b-ink-muted max-lg:hover:text-b-ink max-lg:hover:bg-b-cream"
                             title="Opções do endereço"
                           >
                             <MoreVertical className="w-4 h-4" />
@@ -1220,7 +1223,7 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
               <div
                 data-nested-dialog="true"
                 onClick={() => setMenuAddress(null)}
-                className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-xs transition-opacity"
+                className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-xs transition-opacity max-lg:bg-[rgba(36,18,10,0.5)]"
               >
                 <div
                   onClick={(e) => e.stopPropagation()}
@@ -1230,7 +1233,7 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
                   <div className="w-12 h-1 bg-slate-300 rounded-full mx-auto mb-4" />
 
                   {/* Nome do endereço */}
-                  <h3 className="text-base font-extrabold text-center text-slate-900 mb-5">
+                  <h3 className="text-base font-extrabold text-center text-slate-900 mb-5 max-lg:text-b-ink">
                     {getAddressLabelText(menuAddress.label)}
                   </h3>
 
@@ -1239,7 +1242,7 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
                     <button
                       type="button"
                       onClick={handleRequestDelete}
-                      className="flex items-center justify-center gap-2 py-3 px-4 border border-slate-200 rounded-2xl hover:bg-red-50 hover:border-red-200 hover:text-red-600 active:scale-[0.98] transition-all cursor-pointer text-slate-800 font-semibold text-sm"
+                      className="flex items-center justify-center gap-2 py-3 px-4 border border-slate-200 rounded-2xl hover:bg-red-50 hover:border-red-200 hover:text-red-600 active:scale-[0.98] transition-all cursor-pointer text-slate-800 font-semibold text-sm max-lg:border-(--b-border) max-lg:text-b-ink"
                     >
                       <Trash2 className="w-4 h-4" />
                       <span>Excluir</span>
@@ -1248,7 +1251,7 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
                     <button
                       type="button"
                       onClick={handleMenuEdit}
-                      className="flex items-center justify-center gap-2 py-3 px-4 border border-slate-200 rounded-2xl hover:bg-slate-50 active:scale-[0.98] transition-all cursor-pointer text-slate-800 font-semibold text-sm"
+                      className="flex items-center justify-center gap-2 py-3 px-4 border border-slate-200 rounded-2xl hover:bg-slate-50 active:scale-[0.98] transition-all cursor-pointer text-slate-800 font-semibold text-sm max-lg:border-(--b-border) max-lg:hover:bg-b-cream max-lg:text-b-ink"
                     >
                       <Pencil className="w-4 h-4" />
                       <span>Editar</span>
@@ -1259,7 +1262,7 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
                   <button
                     type="button"
                     onClick={() => setMenuAddress(null)}
-                    className="w-full py-2.5 text-center text-[#E59500] font-bold text-sm hover:opacity-80 active:scale-95 transition-all cursor-pointer"
+                    className="w-full py-2.5 text-center text-[#E59500] font-bold text-sm hover:opacity-80 active:scale-95 transition-all cursor-pointer max-lg:text-b-red"
                   >
                     Cancelar
                   </button>
@@ -1277,7 +1280,7 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
                 data-nested-dialog="true"
                 aria-labelledby="confirm-delete-address-title"
                 onClick={() => !isDeleting && setConfirmDeleteAddress(null)}
-                className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4"
+                className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 max-lg:bg-[rgba(36,18,10,0.5)]"
               >
                 <div
                   onClick={(e) => e.stopPropagation()}
@@ -1288,13 +1291,13 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
                   </div>
                   <h3
                     id="confirm-delete-address-title"
-                    className="text-base font-extrabold text-slate-900"
+                    className="text-base font-extrabold text-slate-900 max-lg:text-b-ink"
                   >
                     Excluir endereço?
                   </h3>
-                  <p className="mt-2 text-xs text-slate-500 leading-relaxed">
+                  <p className="mt-2 text-xs text-slate-500 leading-relaxed max-lg:text-b-ink-secondary">
                     Tem certeza que deseja remover{" "}
-                    <span className="font-semibold text-slate-700">
+                    <span className="font-semibold text-slate-700 max-lg:text-b-ink-secondary">
                       {confirmDeleteAddress.street}, {confirmDeleteAddress.number}
                     </span>
                     ? Essa ação não pode ser desfeita.
@@ -1305,7 +1308,7 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
                       type="button"
                       disabled={isDeleting}
                       onClick={() => setConfirmDeleteAddress(null)}
-                      className="py-2.5 px-4 rounded-xl border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition-colors cursor-pointer disabled:opacity-60"
+                      className="py-2.5 px-4 rounded-xl border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition-colors cursor-pointer disabled:opacity-60 max-lg:border-(--b-border) max-lg:text-b-ink-secondary max-lg:hover:bg-b-cream"
                     >
                       Cancelar
                     </button>
@@ -1333,15 +1336,15 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
         {/* ======================================================== */}
         {step === "search" && (
           <div className="flex flex-col h-full flex-1 bg-white">
-            <div className="px-4 pt-4 pb-2 border-b border-slate-100 shrink-0">
-              <div className="flex items-center gap-2 px-3 py-2.5 bg-[#F0ECE4]/80 rounded-2xl border border-transparent focus-within:border-[#E59500] transition-colors">
+            <div className="px-4 pt-4 pb-2 border-b border-slate-100 shrink-0 max-lg:border-(--b-border)">
+              <div className="flex items-center gap-2 px-3 py-2.5 bg-[#F0ECE4]/80 rounded-2xl border border-transparent focus-within:border-[#E59500] transition-colors max-lg:bg-b-cream-dark max-lg:focus-within:border-b-red">
                 <button
                   type="button"
                   onClick={() => {
                     clearSearch();
                     setStep("initial");
                   }}
-                  className="flex h-11 w-11 -ml-2 items-center justify-center text-[#E59500] hover:opacity-80 active:scale-95 transition-all cursor-pointer shrink-0"
+                  className="flex h-11 w-11 -ml-2 items-center justify-center text-[#E59500] hover:opacity-80 active:scale-95 transition-all cursor-pointer shrink-0 max-lg:text-b-red"
                   title="Voltar"
                   aria-label="Voltar"
                 >
@@ -1378,34 +1381,34 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
                     }
                   }}
                   placeholder="Buscar endereço e número"
-                  className="flex-1 min-h-11 bg-transparent text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
+                  className="flex-1 min-h-11 bg-transparent text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none max-lg:text-b-ink max-lg:placeholder:text-b-ink-muted"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={clearSearch}
-                    className="flex h-11 w-11 -mr-2 items-center justify-center text-slate-400 hover:text-slate-600 cursor-pointer shrink-0"
+                    className="flex h-11 w-11 -mr-2 items-center justify-center text-slate-400 hover:text-slate-600 cursor-pointer shrink-0 max-lg:text-b-ink-muted max-lg:hover:text-b-ink"
                     aria-label="Limpar busca"
                   >
                     <X className="w-4 h-4" />
                   </button>
                 )}
               </div>
-              <p className="text-[10px] text-slate-400 text-right mt-1.5 pr-1">
+              <p className="text-[10px] text-slate-400 text-right mt-1.5 pr-1 max-lg:text-b-ink-muted">
                 Dados © OpenStreetMap contributors • Iacanga - SP
               </p>
             </div>
 
             <div className="flex-1 overflow-y-auto p-4" aria-live="polite">
               {isSearching && (
-                <div className="flex items-center justify-center py-8 gap-2 text-slate-500">
-                  <Loader2 className="w-5 h-5 animate-spin text-[#E59500]" />
+                <div className="flex items-center justify-center py-8 gap-2 text-slate-500 max-lg:text-b-ink-secondary">
+                  <Loader2 className="w-5 h-5 animate-spin text-[#E59500] max-lg:text-b-red" />
                   <span className="text-xs font-medium">Buscando endereços em Iacanga...</span>
                 </div>
               )}
 
               {!isSearching && searchSuggestions.length > 0 && (
-                <div className="divide-y divide-slate-100">
+                <div className="divide-y divide-slate-100 max-lg:divide-b-border">
                   <ul id="address-search-listbox" role="listbox" aria-label="Endereços encontrados">
                     {searchSuggestions.map((item, idx) => (
                       <li
@@ -1418,20 +1421,20 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
                           type="button"
                           tabIndex={-1}
                           onClick={() => handleSelectSearchSuggestion(item)}
-                          className={`w-full min-h-11 flex items-center gap-3 py-3 px-2 hover:bg-[#FAF8F5] rounded-xl text-left transition-colors cursor-pointer ${
-                            idx === searchActiveIndex ? "bg-[#FAF8F5] ring-2 ring-[#E59500]/40" : ""
+                          className={`max-lg:hover:bg-b-cream w-full min-h-11 flex items-center gap-3 py-3 px-2 hover:bg-[#FAF8F5] rounded-xl text-left transition-colors cursor-pointer ${
+                            idx === searchActiveIndex ? "bg-[#FAF8F5] ring-2 ring-[#E59500]/40 max-lg:bg-b-cream max-lg:ring-b-red/40" : ""
                           }`}
                         >
-                          <MapPin className="w-4 h-4 text-[#E59500] shrink-0" />
+                          <MapPin className="w-4 h-4 text-[#E59500] shrink-0 max-lg:text-b-red" />
                           <div className="flex-1 min-w-0">
-                            <p className="text-sm font-semibold text-slate-800 truncate">
+                            <p className="text-sm font-semibold text-slate-800 truncate max-lg:text-b-ink">
                               {item.address?.road || item.display_name.split(",")[0]}
                             </p>
-                            <p className="text-xs text-slate-500 truncate mt-0.5">
+                            <p className="text-xs text-slate-500 truncate mt-0.5 max-lg:text-b-ink-secondary">
                               {item.display_name}
                             </p>
                           </div>
-                          <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+                          <ChevronRight className="w-4 h-4 text-slate-400 shrink-0 max-lg:text-b-ink-muted" />
                         </button>
                       </li>
                     ))}
@@ -1440,7 +1443,7 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
                     <button
                       type="button"
                       onClick={handleOpenMapFromSearch}
-                      className="min-h-11 text-sm font-bold text-[#E59500] hover:underline cursor-pointer"
+                      className="min-h-11 text-sm font-bold text-[#E59500] hover:underline cursor-pointer max-lg:text-b-red"
                     >
                       Buscar pelo mapa
                     </button>
@@ -1450,23 +1453,23 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
 
               {!isSearching && searchError && (
                 <div role="alert" className="py-10 px-4 text-center space-y-2">
-                  <p className="text-sm font-bold text-slate-800">
+                  <p className="text-sm font-bold text-slate-800 max-lg:text-b-ink">
                     Não conseguimos buscar agora
                   </p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 max-lg:text-b-ink-secondary">
                     Verifique sua conexão e tente de novo, ou escolha o ponto pelo mapa.
                   </p>
                   <button
                     type="button"
                     onClick={() => handleSearchChange(searchQuery)}
-                    className="mt-2 mr-4 min-h-11 text-sm font-bold text-[#E59500] hover:underline cursor-pointer"
+                    className="mt-2 mr-4 min-h-11 text-sm font-bold text-[#E59500] hover:underline cursor-pointer max-lg:text-b-red"
                   >
                     Tentar novamente
                   </button>
                   <button
                     type="button"
                     onClick={handleOpenMapFromSearch}
-                    className="mt-2 min-h-11 text-sm font-bold text-[#E59500] hover:underline cursor-pointer"
+                    className="mt-2 min-h-11 text-sm font-bold text-[#E59500] hover:underline cursor-pointer max-lg:text-b-red"
                   >
                     Buscar pelo mapa
                   </button>
@@ -1475,16 +1478,16 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
 
               {!isSearching && !searchError && searchNotFound && (
                 <div className="py-10 px-4 text-center space-y-2">
-                  <p className="text-sm font-bold text-slate-800">
+                  <p className="text-sm font-bold text-slate-800 max-lg:text-b-ink">
                     Não encontramos esse endereço
                   </p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 max-lg:text-b-ink-secondary">
                     Verifique o que você digitou e tente de novo. Ou busque pelo mapa.
                   </p>
                   <button
                     type="button"
                     onClick={handleOpenMapFromSearch}
-                    className="mt-2 inline-flex items-center gap-1.5 min-h-11 text-sm font-bold text-[#E59500] hover:underline cursor-pointer"
+                    className="mt-2 inline-flex items-center gap-1.5 min-h-11 text-sm font-bold text-[#E59500] hover:underline cursor-pointer max-lg:text-b-red"
                   >
                     Buscar pelo mapa
                   </button>
@@ -1493,13 +1496,13 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
 
               {!isSearching && !searchError && !searchNotFound && searchSuggestions.length === 0 && (
                 <div className="py-10 px-4 text-center space-y-2">
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-slate-400 max-lg:text-b-ink-muted">
                     Digite pelo menos {MIN_SEARCH_CHARS} caracteres para buscar em Iacanga - SP.
                   </p>
                   <button
                     type="button"
                     onClick={handleOpenMapFromSearch}
-                    className="mt-2 inline-flex items-center gap-1.5 min-h-11 text-sm font-bold text-[#E59500] hover:underline cursor-pointer"
+                    className="mt-2 inline-flex items-center gap-1.5 min-h-11 text-sm font-bold text-[#E59500] hover:underline cursor-pointer max-lg:text-b-red"
                   >
                     Buscar pelo mapa
                   </button>
@@ -1513,7 +1516,7 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
                     clearSearch();
                     setStep("manual");
                   }}
-                  className="min-h-11 text-xs font-semibold text-slate-500 hover:text-slate-700 underline cursor-pointer"
+                  className="min-h-11 text-xs font-semibold text-slate-500 hover:text-slate-700 underline cursor-pointer max-lg:text-b-ink-secondary max-lg:hover:text-b-ink"
                 >
                   Digitar endereço manualmente
                 </button>
@@ -1564,16 +1567,16 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
         {step === "details" && (
           <div className="flex flex-col h-full flex-1 bg-white">
             {/* Header */}
-            <div className="flex items-center justify-between px-5 py-3.5 bg-white border-b border-slate-100 shrink-0">
+            <div className="flex items-center justify-between px-5 py-3.5 bg-white border-b border-slate-100 shrink-0 max-lg:border-(--b-border)">
               <button
                 type="button"
                 onClick={() => setStep("map")}
-                className="p-1 text-[#E59500] hover:opacity-80 active:scale-95 transition-all cursor-pointer"
+                className="p-1 text-[#E59500] hover:opacity-80 active:scale-95 transition-all cursor-pointer max-lg:text-b-red"
                 title="Voltar ao mapa"
               >
                 <ChevronLeft className="w-6 h-6 stroke-[2.5]" />
               </button>
-              <h1 className="text-[13px] font-extrabold tracking-wider text-slate-800 uppercase">
+              <h1 className="text-[13px] font-extrabold tracking-wider text-slate-800 uppercase max-lg:text-b-ink max-lg:font-b-display max-lg:font-black max-lg:text-base max-lg:tracking-[0.4px]">
                 Endereço de entrega
               </h1>
               <div className="w-6" />
@@ -1581,7 +1584,7 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
 
             <div className="flex-1 overflow-y-auto pb-6">
               {/* Miniatura do Mapa com Ajustar Marcador */}
-              <div className="relative h-44 w-full bg-[#E5F2E9] overflow-hidden border-b border-slate-100">
+              <div className="relative h-44 w-full bg-[#E5F2E9] overflow-hidden border-b border-slate-100 max-lg:border-(--b-border)">
                 {!mapFailed && (
                   <MapErrorBoundary onError={() => {}} fallback={null}>
                     <LeafletAddressMap center={mapCoords} interactive={false} />
@@ -1603,19 +1606,19 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
                 <button
                   type="button"
                   onClick={() => setStep("map")}
-                  className="absolute bottom-3 left-1/2 -translate-x-1/2 px-4 py-1.5 bg-white text-slate-700 text-xs font-semibold rounded-full shadow-md hover:bg-slate-50 transition-all cursor-pointer"
+                  className="absolute bottom-3 left-1/2 -translate-x-1/2 px-4 py-1.5 bg-white text-slate-700 text-xs font-semibold rounded-full shadow-md hover:bg-slate-50 transition-all cursor-pointer max-lg:text-b-ink-secondary max-lg:hover:bg-b-cream"
                 >
                   Ajustar marcador
                 </button>
               </div>
 
               {/* Rua e Bairro */}
-              <div className="flex items-start justify-between px-5 py-4 border-b border-slate-100">
+              <div className="flex items-start justify-between px-5 py-4 border-b border-slate-100 max-lg:border-(--b-border)">
                 <div className="min-w-0 flex-1">
-                  <h2 className="text-sm font-extrabold text-slate-900 leading-snug">
+                  <h2 className="text-sm font-extrabold text-slate-900 leading-snug max-lg:text-b-ink">
                     {selectedStreet || "Localização selecionada"}
                   </h2>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-xs text-slate-500 mt-0.5 max-lg:text-b-ink-secondary">
                     {(needsNeighborhoodInput ? bairroInput.trim() : selectedNeighborhood)
                       ? `${needsNeighborhoodInput ? bairroInput.trim() : selectedNeighborhood} - `
                       : ""}
@@ -1625,7 +1628,7 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
                 <button
                   type="button"
                   onClick={() => setStep("map")}
-                  className="p-1 text-slate-400 hover:text-slate-600 cursor-pointer"
+                  className="p-1 text-slate-400 hover:text-slate-600 cursor-pointer max-lg:text-b-ink-muted max-lg:hover:text-b-ink"
                   title="Editar localização"
                 >
                   <Pencil className="w-4 h-4 stroke-[2]" />
@@ -1646,17 +1649,17 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
                         if (bairroError) setBairroError("");
                       }}
                       placeholder="Bairro *"
-                      className={`w-full px-3.5 py-3 text-sm text-slate-800 rounded-xl border bg-white transition-colors focus:outline-none ${
+                      className={`max-lg:text-b-ink w-full px-3.5 py-3 text-sm text-slate-800 rounded-xl border bg-white transition-colors focus:outline-none ${
                         bairroError
                           ? "border-red-500 focus:border-red-500"
-                          : "border-slate-200 focus:border-[#E59500]"
+                          : "border-slate-200 focus:border-[#E59500] max-lg:border-(--b-border) max-lg:focus:border-b-red"
                       }`}
                     />
                     <div className="flex items-center justify-between mt-1 px-1">
                       <span className="text-xs text-red-500">
                         {bairroError}
                       </span>
-                      <span className="text-[11px] text-slate-400">
+                      <span className="text-[11px] text-slate-400 max-lg:text-b-ink-muted">
                         {bairroInput.length}/60
                       </span>
                     </div>
@@ -1672,10 +1675,10 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
                     maxLength={60}
                     onChange={(e) => setNumero(e.target.value)}
                     placeholder="Número *"
-                    className={`w-full px-3.5 py-3 text-sm text-slate-800 rounded-xl border transition-colors focus:outline-none ${
+                    className={`max-lg:text-b-ink w-full px-3.5 py-3 text-sm text-slate-800 rounded-xl border transition-colors focus:outline-none ${
                       semNumero
-                        ? "bg-slate-100 border-slate-200 text-slate-400"
-                        : "bg-white border-slate-200 focus:border-[#E59500]"
+                        ? "bg-slate-100 border-slate-200 text-slate-400 max-lg:bg-b-cream max-lg:border-(--b-border) max-lg:text-b-ink-muted"
+                        : "bg-white border-slate-200 focus:border-[#E59500] max-lg:border-(--b-border) max-lg:focus:border-b-red"
                     }`}
                   />
                   <div className="flex items-center justify-between mt-1 px-1">
@@ -1687,13 +1690,13 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
                           setSemNumero(e.target.checked);
                           if (e.target.checked) setNumero("");
                         }}
-                        className="w-4 h-4 rounded text-[#E59500] border-slate-300 focus:ring-[#E59500]"
+                        className="w-4 h-4 rounded text-[#E59500] border-slate-300 focus:ring-[#E59500] max-lg:text-b-red max-lg:border-(--b-border) max-lg:focus:ring-b-red"
                       />
-                      <span className="text-xs text-slate-600">
+                      <span className="text-xs text-slate-600 max-lg:text-b-ink-secondary">
                         Endereço sem número
                       </span>
                     </label>
-                    <span className="text-[11px] text-slate-400">
+                    <span className="text-[11px] text-slate-400 max-lg:text-b-ink-muted">
                       {numero.length}/60
                     </span>
                   </div>
@@ -1708,10 +1711,10 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
                     maxLength={60}
                     onChange={(e) => setComplemento(e.target.value)}
                     placeholder="Complemento *"
-                    className={`w-full px-3.5 py-3 text-sm text-slate-800 rounded-xl border transition-colors focus:outline-none ${
+                    className={`max-lg:text-b-ink w-full px-3.5 py-3 text-sm text-slate-800 rounded-xl border transition-colors focus:outline-none ${
                       semComplemento
-                        ? "bg-slate-100 border-slate-200 text-slate-400"
-                        : "bg-white border-slate-200 focus:border-[#E59500]"
+                        ? "bg-slate-100 border-slate-200 text-slate-400 max-lg:bg-b-cream max-lg:border-(--b-border) max-lg:text-b-ink-muted"
+                        : "bg-white border-slate-200 focus:border-[#E59500] max-lg:border-(--b-border) max-lg:focus:border-b-red"
                     }`}
                   />
                   <div className="flex items-center justify-between mt-1 px-1">
@@ -1723,13 +1726,13 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
                           setSemComplemento(e.target.checked);
                           if (e.target.checked) setComplemento("");
                         }}
-                        className="w-4 h-4 rounded text-[#E59500] border-slate-300 focus:ring-[#E59500]"
+                        className="w-4 h-4 rounded text-[#E59500] border-slate-300 focus:ring-[#E59500] max-lg:text-b-red max-lg:border-(--b-border) max-lg:focus:ring-b-red"
                       />
-                      <span className="text-xs text-slate-600">
+                      <span className="text-xs text-slate-600 max-lg:text-b-ink-secondary">
                         Endereço sem complemento
                       </span>
                     </label>
-                    <span className="text-[11px] text-slate-400">
+                    <span className="text-[11px] text-slate-400 max-lg:text-b-ink-muted">
                       {complemento.length}/60
                     </span>
                   </div>
@@ -1743,10 +1746,10 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
                     maxLength={280}
                     onChange={(e) => setPontoReferencia(e.target.value)}
                     placeholder="Ponto de referência (opcional)"
-                    className="w-full px-3.5 py-3 text-sm text-slate-800 rounded-xl border border-slate-200 bg-white transition-colors focus:border-[#E59500] focus:outline-none"
+                    className="w-full px-3.5 py-3 text-sm text-slate-800 rounded-xl border border-slate-200 bg-white transition-colors focus:border-[#E59500] focus:outline-none max-lg:text-b-ink max-lg:border-(--b-border) max-lg:focus:border-b-red"
                   />
                   <div className="flex justify-end mt-1 px-1">
-                    <span className="text-[11px] text-slate-400">
+                    <span className="text-[11px] text-slate-400 max-lg:text-b-ink-muted">
                       {pontoReferencia.length}/280
                     </span>
                   </div>
@@ -1754,7 +1757,7 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
 
                 {/* Favoritar */}
                 <div className="pt-2">
-                  <p className="text-xs font-bold text-slate-800 mb-2.5">
+                  <p className="text-xs font-bold text-slate-800 mb-2.5 max-lg:text-b-ink">
                     Favoritar endereço
                   </p>
                   <div className="flex items-center gap-2.5">
@@ -1765,8 +1768,8 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
                       }
                       className={`flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
                         labelFavorito === "Casa"
-                          ? "bg-[#E59500] text-white shadow-xs"
-                          : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                          ? "bg-[#E59500] text-white shadow-xs max-lg:bg-b-red max-lg:text-white"
+                          : "bg-slate-100 text-slate-700 hover:bg-slate-200 max-lg:bg-b-cream max-lg:text-b-ink-secondary max-lg:hover:bg-b-cream-dark"
                       }`}
                     >
                       <Home className="w-3.5 h-3.5 stroke-[2.2]" />
@@ -1782,8 +1785,8 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
                       }
                       className={`flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
                         labelFavorito === "Trabalho"
-                          ? "bg-[#E59500] text-white shadow-xs"
-                          : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                          ? "bg-[#E59500] text-white shadow-xs max-lg:bg-b-red max-lg:text-white"
+                          : "bg-slate-100 text-slate-700 hover:bg-slate-200 max-lg:bg-b-cream max-lg:text-b-ink-secondary max-lg:hover:bg-b-cream-dark"
                       }`}
                     >
                       <Briefcase className="w-3.5 h-3.5 stroke-[2.2]" />
@@ -1795,15 +1798,15 @@ export const AddressFlow: React.FC<AddressFlowProps> = ({
             </div>
 
             {/* Botão Ver batatas */}
-            <div className="sticky bottom-0 inset-x-0 p-4 bg-white border-t border-slate-100 shadow-md shrink-0">
+            <div className="sticky bottom-0 inset-x-0 p-4 bg-white border-t border-slate-100 shadow-md shrink-0 max-lg:border-(--b-border)">
               <button
                 type="button"
                 disabled={!isDetailsValid || isSaving}
                 onClick={handleSaveFinalAddress}
                 className={`w-full py-3.5 px-4 rounded-2xl font-bold text-sm transition-all shadow-sm flex items-center justify-center cursor-pointer ${
                   isDetailsValid && !isSaving
-                    ? "bg-[#E59500] text-white hover:bg-[#D48600] active:scale-[0.99]"
-                    : "bg-[#F3EFE8] text-[#B0AAA2] cursor-not-allowed shadow-none"
+                    ? "bg-[#E59500] text-white hover:bg-[#D48600] active:scale-[0.99] max-lg:hover:bg-b-red-dark max-lg:bg-b-red max-lg:text-white"
+                    : "bg-[#F3EFE8] text-[#B0AAA2] cursor-not-allowed shadow-none max-lg:bg-b-cream max-lg:text-b-ink-muted"
                 }`}
               >
                 {isSaving ? (

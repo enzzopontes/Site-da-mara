@@ -1,7 +1,7 @@
 import type React from "react"
 import type { Metadata, Viewport } from "next"
 import { headers } from "next/headers"
-import { Geist } from "next/font/google"
+import { Geist, Fraunces, Nunito } from "next/font/google"
 import { ThemedAlertHost } from "@/components/notifications/themed-alert-host"
 import { Toaster } from "sonner"
 import { CartProvider } from "@/lib/cart-context"
@@ -16,6 +16,20 @@ import { MetaPixel } from "@/components/meta-pixel"
 import "./globals.css"
 
 const geist = Geist({ subsets: ["latin"] })
+
+// Redesign B (mobile < 1024px): só expõe variáveis CSS; o desktop segue em Geist.
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  weight: ["900"],
+  variable: "--font-fraunces",
+  display: "swap",
+})
+const nunito = Nunito({
+  subsets: ["latin"],
+  weight: ["600", "700", "800", "900"],
+  variable: "--font-nunito",
+  display: "swap",
+})
 
 // viewportFit cover: libera env(safe-area-inset-*) no iOS (barra inferior do admin)
 export const viewport: Viewport = {
@@ -50,7 +64,7 @@ export default async function RootLayout({
   const nonce = (await headers()).get("x-nonce") ?? undefined
 
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" className={`${fraunces.variable} ${nunito.variable}`}>
       <body className={`${geist.className} font-sans antialiased`}>
         <MetaPixel nonce={nonce} />
         <AuthProvider>

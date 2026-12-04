@@ -12,6 +12,8 @@ import {
   type HomeGridLayout,
 } from "@/lib/home-grid-layout"
 import { CategoryIcon } from "@/components/category-icon"
+import { normalizeLegacyCategorySlug } from "@/lib/category-icons"
+import { computeCircleRowLayout } from "@/lib/b-home"
 
 const DEFAULT_HOME_BAR_ITEMS = DEFAULT_CATEGORIES.filter(
   (c) => c.is_active && (c.show_on_home_bar_mobile || c.show_on_home_bar_desktop),
@@ -303,6 +305,174 @@ export function CategoryBar({
               )
             })}
           </div>
+        </div>
+      </nav>
+    </>
+  )
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// Redesign B (< 1024px): círculos soltos + faixa creme de chips fixa ao rolar.
+// Port de Batatop-app/components/home/HomeCategories.js.
+// ═════════════════════════════════════════════════════════════════════════════
+const B_CIRCLE = 58
+const B_HEADER_HEIGHT = 68
+const B_STRIP_HEIGHT = 18 + 38 + 10
+
+function getBadgeText(cat: Category): string | null {
+  return typeof cat.badge_text === "string" && cat.badge_text.trim().length > 0 ? cat.badge_text.trim() : null
+}
+
+export function CategoryBarB({ items = DEFAULT_HOME_BAR_ITEMS }: { items?: Category[] }) {
+  const sectionRef = useRef<HTMLDivElement>(null)
+  const [width, setWidth] = useState(375)
+  const [showChips, setShowChips] = useState(false)
+  const [activeSlug, setActiveSlug] = useState<string | null>(null)
+
+  const list = useMemo(
+    () =>
+      items
+        .filter((c) => c.show_on_home_bar_mobile)
+        .sort((a, b) => a.home_bar_order - b.home_bar_order || a.name.localeCompare(b.name)),
+    [items],
+  )
+
+  // Largura real para decidir: distribui sem rolar ou vira fileira rolável.
+  useEffect(() => {
+    const el = sectionRef.current
+    if (!el) return
+    const update = () => {
+      const w = Math.round(el.getBoundingClientRect().width)
+      if (w > 0) setWidth((prev) => (prev === w ? prev : w))
+    }
+    update()
+    if (typeof ResizeObserver === "undefined") return
+    const ro = new ResizeObserver(update)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
+  // Faixa de chips: aparece quando os círculos passam por baixo do header + faixa.
+  // Chip ativo = seção por categoria sob a faixa (data-b-section-slug na Início).
+  useEffect(() => {
+    if (list.length === 0) return
+    let rafId: number | null = null
+    const update = () => {
+      rafId = null
+      const el = sectionRef.current
+      if (!el) return
+      const rect = el.getBoundingClientRect()
+      const visible = rect.height > 0
+      setShowChips(visible && rect.bottom < B_HEADER_HEIGHT + B_STRIP_HEIGHT)
+      const line = B_HEADER_HEIGHT + B_STRIP_HEIGHT + 12
+      let current: string | null = null
+      document.querySelectorAll<HTMLElement>("[data-b-section-slug]").forEach((sec) => {
+        if (sec.getBoundingClientRect().top <= line) current = sec.dataset.bSectionSlug ?? null
+      })
+      setActiveSlug(current)
+    }
+    const onScroll = () => {
+      if (rafId === null) rafId = window.requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    window.addEventListener("resize", onScroll, { passive: true })
+    return () => {
+      window.removeEventListener("scroll", onScroll)
+      window.removeEventListener("resize", onScroll)
+      if (rafId !== null) window.cancelAnimationFrame(rafId)
+    }
+  }, [list.length])
+
+  if (list.length === 0) return null
+
+  const layout = computeCircleRowLayout(width, list.length, { slot: B_CIRCLE })
+
+  return (
+    <>
+      <div ref={sectionRef} className="pt-[22px] font-b-body">
+        <nav
+          aria-label="Categorias"
+          className={`flex px-5 py-1 ${layout.scrollable ? "overflow-x-auto no-scrollbar" : "justify-center"}`}
+          style={{ gap: layout.gap }}
+        >
+          {list.map((cat) => {
+            const badgeText = getBadgeText(cat)
+            return (
+              <Link
+                key={cat.id}
+                href={getCategoryHref(cat)}
+                aria-label={cat.name}
+                className="b-press flex shrink-0 flex-col items-center focus-visible:outline-none group"
+                style={{ width: layout.slot }}
+              >
+                <span className="relative flex h-[58px] w-[58px] items-center justify-center rounded-full bg-white shadow-b-card group-focus-visible:ring-2 group-focus-visible:ring-b-red">
+                  <CategoryIcon
+                    iconUrl={cat.icon_url}
+                    iconType={cat.icon_type}
+                    iconScale={cat.icon_scale}
+                    fallbackIcon={cat.fallback_icon}
+                    accentColor={cat.accent_color}
+                    alt=""
+                    sizeClassName="w-[38px] h-[38px]"
+                    iconClassName="w-[60%] h-[60%]"
+                  />
+                  {badgeText && (
+                    <span
+                      className="absolute -top-1 -right-2 max-w-[66px] truncate rounded-full px-[5px] py-[1.5px] text-[8.5px] font-black uppercase tracking-[0.3px] text-white"
+                      style={{ backgroundColor: cat.badge_color || "var(--b-red)" }}
+                    >
+                      {badgeText}
+                    </span>
+                  )}
+                </span>
+                <span className="mt-2 w-[78px] truncate text-center text-xs leading-4 font-bold text-b-ink">
+                  {cat.name}
+                </span>
+              </Link>
+            )
+          })}
+        </nav>
+      </div>
+
+      {/* Faixa creme com chips fixa logo abaixo do header vermelho */}
+      <nav
+        aria-label="Categorias fixas no topo"
+        aria-hidden={!showChips}
+        inert={!showChips}
+        className={`lg:hidden fixed left-0 right-0 z-30 bg-b-cream pt-[18px] pb-2.5 font-b-body transition-[opacity,transform] duration-200 motion-reduce:transition-none ${
+          showChips ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-2.5 pointer-events-none motion-reduce:translate-y-0"
+        }`}
+        style={{ top: B_HEADER_HEIGHT }}
+      >
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar px-5">
+          {list.map((cat) => {
+            const active = Boolean(
+              activeSlug && normalizeLegacyCategorySlug(cat.slug) === normalizeLegacyCategorySlug(activeSlug),
+            )
+            return (
+              <Link
+                key={cat.id}
+                href={getCategoryHref(cat)}
+                aria-current={active ? "true" : undefined}
+                className={`b-press flex h-[38px] shrink-0 items-center gap-1.5 rounded-[19px] pl-1.5 pr-3.5 shadow-b-card ${
+                  active ? "bg-b-ink text-white" : "bg-white text-b-ink"
+                }`}
+              >
+                <CategoryIcon
+                  iconUrl={cat.icon_url}
+                  iconType={cat.icon_type}
+                  iconScale={cat.icon_scale}
+                  fallbackIcon={cat.fallback_icon}
+                  accentColor={cat.accent_color}
+                  alt=""
+                  sizeClassName="w-7 h-7"
+                  iconClassName="w-4 h-4"
+                />
+                <span className="truncate text-[13px] leading-[17px] font-extrabold">{cat.name}</span>
+              </Link>
+            )
+          })}
         </div>
       </nav>
     </>

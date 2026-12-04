@@ -1,12 +1,13 @@
 import { HeaderWrapper } from "@/components/header-wrapper"
 import { Hero } from "@/components/hero"
 import { CampaignBanner } from "@/components/campaign-banner"
-import { CategoryBar } from "@/components/category-bar"
+import { CategoryBar, CategoryBarB } from "@/components/category-bar"
 import { HomeCouponBanner } from "@/components/home-coupon-banner"
 import { FeaturedProducts, type FeaturedCategorySection } from "@/components/featured-products"
 import { Footer } from "@/components/footer"
 import { ScrollReveal } from "@/components/ui/scroll-reveal"
 import { OrderSummary } from "@/components/order-summary"
+import { ResponsiveBranch } from "@/components/responsive-branch"
 import { productsManager, type Product } from "@/lib/products-db"
 import { couponsManager } from "@/lib/cupons-manager"
 import { getCachedActiveCategories, getCachedHomeGridLayout } from "@/lib/categories-server"
@@ -129,47 +130,86 @@ export default async function Home() {
 
   const mostRequested = mostRequestedData.product
 
+  const mobileHomeBarItems = homeBarItems.filter((c) => c.show_on_home_bar_mobile)
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F5F0] text-[#1A1A1A] antialiased">
+    <div className="min-h-screen flex flex-col bg-[#F7F5F0] max-lg:bg-b-cream max-lg:pb-[calc(162px+env(safe-area-inset-bottom))] text-[#1A1A1A] antialiased">
       <HeaderWrapper />
 
       <main className="flex-1 flex flex-col">
-        {/* Hero com dados reais, status da loja e chamada de alta conversão */}
+        {/* Hero com dados reais, status da loja e chamada de alta conversão.
+            < 1024px: topo vermelho do redesign B com categorias e banners dentro do card da loja. */}
         <Hero
           mostRequestedProduct={mostRequested ?? availableProducts[0]}
           totalOrders={mostRequestedData.totalOrders}
           customerPhotos={mostRequestedData.customerPhotos}
           totalCustomers={totalCustomers}
+          mobileSlot={
+            <>
+              {mobileHomeBarItems.length > 0 && <CategoryBarB items={mobileHomeBarItems} />}
+              <ScrollReveal>
+                <CampaignBanner variant="b" media="mobile" />
+              </ScrollReveal>
+            </>
+          }
         />
 
-        {/* Banner de Campanhas Promocionais Sincronizado com App */}
-        <ScrollReveal>
-          <CampaignBanner />
-        </ScrollReveal>
+        {/* Banner de Campanhas Promocionais Sincronizado com App (desktop) */}
+        <div className="max-lg:hidden">
+          <ScrollReveal>
+            <CampaignBanner media="desktop" />
+          </ScrollReveal>
+        </div>
 
         {/* Barra de Categorias Rápidas (Chips estilo iFood com espaço reservado CLS = 0) */}
         {(hasMobileHomeBar || hasDesktopHomeBar) && (
           <div
-            className={`w-full min-h-[60px] bg-white ${homeBarWrapperVisibility}`.trim()}
+            className={`w-full min-h-[60px] bg-white max-lg:hidden ${homeBarWrapperVisibility}`.trim()}
           >
             <CategoryBar items={homeBarItems} layout={homeGridLayout} />
           </div>
         )}
 
-        {/* Blocos de Produtos em Destaque divididos por categoria */}
-        <FeaturedProducts
-          products={homeShowcaseProducts}
-          featuredSections={featuredSections}
-          categoryRulesBySlug={categoryRulesBySlug}
-          mostRequestedProductId={mostRequested?.id}
-          loadError={productsLoadError}
-          afterFeaturedSlot={
-            activeCoupons.length > 0 ? (
-              /* Carrossel Rotativo de Cupons da Home (Estilo Mobile iFood) */
-              <ScrollReveal>
-                <HomeCouponBanner coupons={activeCoupons} />
-              </ScrollReveal>
-            ) : undefined
+        {/* Só o ramo do breakpoint atual fica montado após a hidratação (sem #cupons duplicado). */}
+        <ResponsiveBranch
+          desktop={
+            /* Blocos de Produtos em Destaque divididos por categoria (desktop) */
+            <div className="max-lg:hidden">
+              <FeaturedProducts
+                products={homeShowcaseProducts}
+                featuredSections={featuredSections}
+                categoryRulesBySlug={categoryRulesBySlug}
+                mostRequestedProductId={mostRequested?.id}
+                loadError={productsLoadError}
+                afterFeaturedSlot={
+                  activeCoupons.length > 0 ? (
+                    /* Carrossel Rotativo de Cupons da Home (Estilo Mobile iFood) */
+                    <ScrollReveal>
+                      <HomeCouponBanner coupons={activeCoupons} />
+                    </ScrollReveal>
+                  ) : undefined
+                }
+              />
+            </div>
+          }
+          mobile={
+            /* Redesign B (< 1024px): Destaques, cupons e listas por categoria */
+            <FeaturedProducts
+              variant="b"
+              className="lg:hidden"
+              products={homeShowcaseProducts}
+              featuredSections={featuredSections}
+              categoryRulesBySlug={categoryRulesBySlug}
+              mostRequestedProductId={mostRequested?.id}
+              loadError={productsLoadError}
+              afterFeaturedSlot={
+                activeCoupons.length > 0 ? (
+                  <ScrollReveal>
+                    <HomeCouponBanner variant="b" coupons={activeCoupons} />
+                  </ScrollReveal>
+                ) : undefined
+              }
+            />
           }
         />
       </main>

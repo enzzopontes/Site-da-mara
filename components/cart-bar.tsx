@@ -1,12 +1,118 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo, useRef } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { usePathname } from "next/navigation"
 import { useCart } from "@/lib/cart-context"
 import { useAuth } from "@/lib/auth-context"
 import { storeStatusManager, type StoreStatus } from "@/lib/store-status-manager"
+import { buildCartTagPath, CART_TAG_ROTATION_DEG, formatCartTagText } from "@/lib/b-home"
+
+const DEFAULT_TAG_SIZE = { width: 212, height: 48 }
+
+function BagIcon() {
+  return (
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+      <path
+        d="M5 7H19L20 19.5C20.08 20.33 19.43 21 18.6 21H5.4C4.57 21 3.92 20.33 4 19.5L5 7Z"
+        stroke="var(--b-cream)"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M9 7V6C9 4.34 10.34 3 12 3C13.66 3 15 4.34 15 6V7"
+        stroke="var(--b-cream)"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+interface CartTagBProps {
+  text: string
+  bottom: string
+  busy: boolean
+  onClick: (e: React.MouseEvent) => void
+}
+
+/** Etiqueta inclinada da sacola do redesign B (port de Batatop-app/components/CartBar.js). */
+function CartTagB({ text, bottom, busy, onClick }: CartTagBProps) {
+  const linkRef = useRef<HTMLAnchorElement>(null)
+  const [size, setSize] = useState(DEFAULT_TAG_SIZE)
+
+  useEffect(() => {
+    const el = linkRef.current
+    if (!el) return
+    const update = () => {
+      const width = el.offsetWidth
+      const height = el.offsetHeight
+      if (width <= 0 || height <= 0) return
+      setSize((prev) =>
+        Math.abs(prev.width - width) < 0.5 && Math.abs(prev.height - height) < 0.5 ? prev : { width, height },
+      )
+    }
+    update()
+    if (typeof ResizeObserver === "undefined") return
+    const ro = new ResizeObserver(update)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
+  const path = useMemo(
+    () => buildCartTagPath(size.width, size.height, { tipWidth: 22, rightRadius: 12, tipRadius: 4 }),
+    [size.width, size.height],
+  )
+  const label = busy ? "Verificando..." : text
+
+  return (
+    <div className="lg:hidden fixed right-[22px] z-[51] font-b-body" style={{ bottom }}>
+      <div style={{ transform: `rotate(${CART_TAG_ROTATION_DEG}deg)` }}>
+        <div className="b-tag-enter">
+          <Link
+            ref={linkRef}
+            href="/checkout"
+            onClick={onClick}
+            aria-busy={busy}
+            aria-label={`Ver sacola: ${text}`}
+            className="b-press relative block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-b-ink focus-visible:ring-offset-2 rounded-xl"
+            style={{ maxWidth: "calc(100vw - 44px)" }}
+          >
+            {path && (
+              <svg
+                aria-hidden="true"
+                focusable="false"
+                className="absolute left-0 top-0 overflow-visible"
+                width={size.width}
+                height={size.height + 6}
+                viewBox={`0 0 ${size.width} ${size.height + 6}`}
+              >
+                <g transform="translate(0 3)">
+                  <path d={path} fill="rgba(36, 18, 10, 0.18)" />
+                </g>
+                <path d={path} fill="var(--b-red)" />
+                <circle cx={21} cy={size.height / 2} r={4.75} fill="var(--b-cream)" />
+              </svg>
+            )}
+            <span className="relative flex min-h-12 min-w-[212px] items-center justify-center gap-2 py-3 pl-[38px] pr-[22px]">
+              {busy ? (
+                <span className="h-4 w-4 shrink-0 rounded-full border-2 border-white/40 border-t-white animate-spin" aria-hidden="true" />
+              ) : (
+                <BagIcon />
+              )}
+              {/* Texto "Ver sacola" só para leitores/testes e2e: o rótulo visível segue o do app */}
+              <span className="sr-only">Ver sacola</span>
+              <span className="truncate text-sm leading-[18px] font-black text-white">{label}</span>
+            </span>
+          </Link>
+        </div>
+      </div>
+    </div>
+  )
+}
 
 const hasLocalAuthToken = (): boolean => {
   if (typeof window === "undefined") return false
@@ -148,10 +254,21 @@ export function CartBar() {
 
   const isCheckingAuth = authLoading && !user && !hasLocalAuthToken()
 
+  // Redesign B (< 1024px): vértice da etiqueta 14px sobre a navbar flutuante, igual ao app.
+  const safeBottom = "max(env(safe-area-inset-bottom), 10px)"
+  const tagBottom = isMainTab ? `calc(70px + ${safeBottom})` : `calc(${safeBottom} + 8px)`
+
   return (
+    <>
+    <CartTagB
+      text={formatCartTagText(totalItems, totalPrice)}
+      bottom={tagBottom}
+      busy={isCheckingAuth}
+      onClick={handleCheckoutClick}
+    />
     <aside
       aria-label="Resumo da sacola flutuante"
-      className={`fixed ${bottomPositionClass} left-0 right-0 z-50 bg-white border-t border-[#ECE7E0] shadow-[0_-4px_12px_-1px_rgba(0,0,0,0.06)] rounded-none transition-all duration-300 ease-out animate-in slide-in-from-bottom-4`}
+      className={`max-lg:hidden fixed ${bottomPositionClass} left-0 right-0 z-50 bg-white border-t border-[#ECE7E0] shadow-[0_-4px_12px_-1px_rgba(0,0,0,0.06)] rounded-none transition-all duration-300 ease-out animate-in slide-in-from-bottom-4`}
     >
       <div className="w-full max-w-lg mx-auto px-4 py-3 flex items-center justify-between">
         {/* Logo + Preço */}
@@ -213,5 +330,6 @@ export function CartBar() {
         </Link>
       </div>
     </aside>
+    </>
   )
 }

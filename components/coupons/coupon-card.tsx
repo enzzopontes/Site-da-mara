@@ -100,7 +100,7 @@ export function CouponCard({
       >
         {/* Parte Superior do Ticket */}
         <div
-          className="bg-white rounded-t-2xl px-4 pt-3.5 pb-1 relative"
+          className="bg-white rounded-t-2xl max-lg:rounded-t-b-lg px-4 pt-3.5 pb-1 relative"
           style={{
             borderLeft: `1.5px solid ${borderColor}`,
             borderRight: `1.5px solid ${borderColor}`,
@@ -126,22 +126,22 @@ export function CouponCard({
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className={`text-xl font-bold leading-none ${isExhausted ? "text-[#9C9188]" : "text-[#1F1B16]"}`}>
+                <h3 className={`text-xl font-bold leading-none max-lg:font-b-display max-lg:font-black max-lg:text-[22px] max-lg:leading-[26px] ${isExhausted ? "text-[#9C9188] max-lg:text-b-ink-muted" : "text-[#1F1B16] max-lg:text-b-ink"}`}>
                   {discountLabel}
                 </h3>
                 {coupon?.code && (
                   <span
                     className={`text-xs font-bold px-2 py-0.5 rounded-md ${
                       isExhausted
-                        ? "bg-[#F3F4F6] text-[#9C9188] border border-[#E5E7EB]"
-                        : "bg-[#FEF8EC] text-[#A16207] border border-[#E3A008]/40"
+                        ? "bg-[#F3F4F6] text-[#9C9188] border border-[#E5E7EB] max-lg:bg-b-cream-dark max-lg:text-b-ink-muted max-lg:border-0"
+                        : "bg-[#FEF8EC] text-[#A16207] border border-[#E3A008]/40 max-lg:bg-b-yellow max-lg:text-b-ink max-lg:border-0 max-lg:rounded-full max-lg:font-black max-lg:tracking-[0.4px]"
                     }`}
                   >
                     {coupon.code}
                   </span>
                 )}
                 {isExhausted && (
-                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#F3F4F6] text-[#6B7280] border border-[#D1D5DB]">
+                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#F3F4F6] text-[#6B7280] border border-[#D1D5DB] max-lg:rounded-full max-lg:bg-b-cream-dark max-lg:text-b-ink-secondary max-lg:border-0">
                     Limite de usos atingido
                   </span>
                 )}
@@ -150,18 +150,18 @@ export function CouponCard({
           </div>
 
           {/* Descrição */}
-          <p className="text-[13px] text-[#3E3E3E] mt-1.5 leading-snug">
+          <p className="text-[13px] text-[#3E3E3E] mt-1.5 leading-snug max-lg:font-semibold max-lg:text-b-ink-secondary">
             {coupon?.description || (coupon?.code ? `Cupom ${coupon.code} para seus pedidos.` : `${discountLabel} para pedidos selecionados.`)}
           </p>
 
           {/* Meta Info */}
-          <div className="flex items-center justify-between mt-1 text-[11px] text-[#717171]">
+          <div className="flex items-center justify-between mt-1 text-[11px] text-[#717171] max-lg:text-xs max-lg:font-semibold max-lg:text-b-ink-muted">
             {minOrder > 0 ? (
               <span className="truncate pr-2">
                 Válido para pedidos acima de {formatMoney(minOrder)}.
               </span>
             ) : (
-              <span className="truncate pr-2 text-emerald-600 font-medium">Sem valor mínimo</span>
+              <span className="truncate pr-2 text-emerald-600 font-medium max-lg:text-b-green max-lg:font-extrabold">Sem valor mínimo</span>
             )}
             {timeLeft && <span className="flex-shrink-0 font-medium">{timeLeft}</span>}
           </div>
@@ -172,7 +172,7 @@ export function CouponCard({
 
         {/* Parte Inferior do Ticket */}
         <div
-          className="bg-white rounded-b-2xl px-4 pt-1 pb-3.5"
+          className="bg-white rounded-b-2xl max-lg:rounded-b-b-lg px-4 pt-1 pb-3.5"
           style={{
             borderLeft: `1.5px solid ${borderColor}`,
             borderRight: `1.5px solid ${borderColor}`,
@@ -180,14 +180,14 @@ export function CouponCard({
             borderTop: "0",
           }}
         >
-          <div className="flex items-center justify-between text-xs text-[#717171]">
+          <div className="flex items-center justify-between text-xs text-[#717171] max-lg:font-semibold max-lg:text-b-ink-muted">
             <button
               type="button"
               onClick={(e) => {
                 e.stopPropagation()
                 setRulesOpen((v) => !v)
               }}
-              className="underline text-xs text-[#717171] hover:text-[#1F1B16] flex items-center gap-0.5 cursor-pointer"
+              className="underline text-xs text-[#717171] hover:text-[#1F1B16] flex items-center gap-0.5 cursor-pointer max-lg:min-h-9 max-lg:no-underline max-lg:font-extrabold max-lg:text-b-red max-lg:hover:text-b-red-dark"
             >
               Regras {rulesOpen ? "˄" : "˅"}
             </button>
@@ -198,7 +198,7 @@ export function CouponCard({
 
           {rulesOpen && (
             <div
-              className="mt-2.5 pt-2 border-t border-[#F5F2ED] space-y-1 text-[11px] text-[#555555] leading-normal"
+              className="mt-2.5 pt-2 border-t border-[#F5F2ED] space-y-1 text-[11px] text-[#555555] leading-normal max-lg:border-(--b-border) max-lg:text-xs max-lg:font-semibold max-lg:text-b-ink-secondary"
               onClick={(e) => e.stopPropagation()}
             >
               {coupon?.rules_text && <p>• {coupon.rules_text}</p>}
@@ -226,20 +226,20 @@ export function CouponCard({
       {/* Seção Trancada colada abaixo (apenas se não estiver esgotado) */}
       {!isExhausted && missingAmount > 0 && (
         <div
-          className="bg-[#F3F3F4] rounded-b-2xl px-4 pb-2.5 pt-6 -mt-4 relative z-0"
+          className="bg-[#F3F3F4] rounded-b-2xl px-4 pb-2.5 pt-6 -mt-4 relative z-0 max-lg:bg-b-cream-dark max-lg:rounded-b-b-lg"
           style={{
             borderLeft: "1.5px solid #ECE7E0",
             borderRight: "1.5px solid #ECE7E0",
             borderBottom: "1.5px solid #ECE7E0",
           }}
         >
-          <div className="flex items-center gap-1.5 mb-2 text-[11px] text-[#717171] font-medium">
-            <Lock className="w-3.5 h-3.5 text-[#9C9188]" />
+          <div className="flex items-center gap-1.5 mb-2 text-[11px] text-[#717171] font-medium max-lg:text-xs max-lg:font-bold max-lg:text-b-ink-secondary">
+            <Lock className="w-3.5 h-3.5 text-[#9C9188] max-lg:text-b-ink-muted" />
             <span>Faltam {formatMoney(missingAmount)} para usar o cupom</span>
           </div>
-          <div className="w-full h-1.5 rounded-full bg-[#E0E0E0] overflow-hidden">
+          <div className="w-full h-1.5 rounded-full bg-[#E0E0E0] overflow-hidden max-lg:bg-white">
             <div
-              className="h-full bg-[#27AE60] rounded-full transition-all duration-300"
+              className="h-full bg-[#27AE60] max-lg:bg-b-green rounded-full transition-all duration-300"
               style={{ width: `${progress * 100}%` }}
             />
           </div>

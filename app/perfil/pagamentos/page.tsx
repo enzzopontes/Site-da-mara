@@ -81,23 +81,23 @@ export default function PagamentosPage() {
 
   if (authLoading || !user) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-[#E3A008]" />
+      <div className="min-h-screen bg-white flex items-center justify-center max-lg:bg-b-cream">
+        <Loader2 className="w-8 h-8 animate-spin text-[#E3A008] max-lg:text-b-red" />
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-white text-[#18181B] flex flex-col relative">
+    <div className="min-h-screen bg-white text-[#18181B] flex flex-col relative max-lg:bg-b-cream max-lg:text-b-ink max-lg:font-b-body">
       {/* Degradê amarelo suave no topo */}
-      <div className="bg-gradient-to-b from-[#FDE68A] via-[#FEF3C7] to-[#FFFFFF] h-40 absolute top-0 left-0 right-0 pointer-events-none" />
+      <div className="bg-gradient-to-b from-[#FDE68A] via-[#FEF3C7] to-[#FFFFFF] h-40 absolute top-0 left-0 right-0 pointer-events-none max-lg:hidden" />
 
       {/* Header com botão voltar circular e logo centralizada */}
-      <header className="relative z-10 flex items-center justify-between px-4 pt-4 pb-3 max-w-xl w-full mx-auto">
+      <header className="relative z-10 flex items-center justify-between px-4 pt-4 pb-3 max-w-xl w-full mx-auto max-lg:px-5">
         <button
           type="button"
           onClick={() => router.push("/perfil")}
-          className="w-9.5 h-9.5 rounded-full bg-white shadow-xs flex items-center justify-center text-[#18181B] hover:bg-neutral-50 active:scale-95 transition-all cursor-pointer shrink-0"
+          className="w-9.5 h-9.5 rounded-full bg-white shadow-xs flex items-center justify-center text-[#18181B] hover:bg-neutral-50 active:scale-95 transition-all cursor-pointer shrink-0 max-lg:w-11 max-lg:h-11 max-lg:shadow-b-card max-lg:text-b-ink"
           aria-label="Voltar para perfil"
         >
           <ChevronLeft className="w-5 h-5" />
@@ -109,15 +109,15 @@ export default function PagamentosPage() {
           className="w-[225px] h-[54px] object-contain"
         />
 
-        <div className="w-9.5 h-9.5 shrink-0" />
+        <div className="w-9.5 h-9.5 shrink-0 max-lg:w-11" />
       </header>
 
       {/* Conteúdo principal */}
-      <main className="flex-1 max-w-xl w-full mx-auto px-4 pt-2 pb-28 relative z-10">
-        <h1 className="text-xl font-bold text-[#18181B]">
+      <main className="flex-1 max-w-xl w-full mx-auto px-4 pt-2 pb-28 relative z-10 max-lg:px-5">
+        <h1 className="text-xl font-bold text-[#18181B] max-lg:font-b-display max-lg:font-normal max-lg:text-[26px] max-lg:leading-8 max-lg:tracking-[-0.3px] max-lg:text-b-ink">
           Formas de pagamento
         </h1>
-        <p className="text-sm text-[#71717A] mb-4">
+        <p className="text-sm text-[#71717A] mb-4 max-lg:font-semibold max-lg:text-b-ink-secondary">
           Adicione e gerencie
         </p>
 
@@ -127,14 +127,14 @@ export default function PagamentosPage() {
           {cards.map((card) => (
             <div
               key={card.id}
-              className="w-[108px] h-[108px] rounded-[20px] bg-[#F4F4F5] border border-[#E4E4E7] p-3 flex flex-col justify-between shrink-0"
+              className="w-[108px] h-[108px] rounded-[20px] bg-[#F4F4F5] border border-[#E4E4E7] p-3 flex flex-col justify-between shrink-0 max-lg:bg-white max-lg:border-transparent max-lg:shadow-b-card"
             >
               <div className="flex items-center justify-between">
                 <CardBrandBadge brand={card.payment_method_id} size="md" />
                 <button
                   type="button"
                   onClick={() => setCardToDelete(card)}
-                  className="text-[#A1A1AA] hover:text-[#71717A] p-0.5 transition-colors cursor-pointer"
+                  className="text-[#A1A1AA] hover:text-[#71717A] p-0.5 transition-colors cursor-pointer max-lg:text-b-ink-muted max-lg:hover:text-b-red"
                   aria-label="Remover cartão"
                 >
                   <svg
@@ -150,10 +150,10 @@ export default function PagamentosPage() {
               </div>
 
               <div>
-                <span className="block text-[11px] text-[#71717A]">
+                <span className="block text-[11px] text-[#71717A] max-lg:font-semibold max-lg:text-b-ink-muted">
                   {card.card_type === "cartão de crédito" ? "Crédito" : "Débito"}
                 </span>
-                <span className="block font-bold text-[#18181B] text-sm truncate">
+                <span className="block font-bold text-[#18181B] text-sm truncate max-lg:font-extrabold max-lg:text-b-ink">
                   {card.last_four || "••••"}
                 </span>
               </div>
@@ -164,10 +164,10 @@ export default function PagamentosPage() {
           <button
             type="button"
             onClick={() => setTypeSelectionOpen(true)}
-            className="w-[108px] h-[108px] rounded-[20px] border-[1.5px] border-dashed border-[#D4D4D8] bg-white flex flex-col items-center justify-center p-2.5 gap-2 shrink-0 cursor-pointer hover:bg-neutral-50 active:scale-95 transition-all text-center"
+            className="w-[108px] h-[108px] rounded-[20px] border-[1.5px] border-dashed border-[#D4D4D8] bg-white flex flex-col items-center justify-center p-2.5 gap-2 shrink-0 cursor-pointer hover:bg-neutral-50 active:scale-95 transition-all text-center max-lg:border-b-red/50 max-lg:bg-transparent max-lg:hover:bg-white"
           >
-            <Plus className="w-7 h-7 text-[#71717A]" />
-            <span className="text-xs font-medium text-[#71717A]">
+            <Plus className="w-7 h-7 text-[#71717A] max-lg:text-b-red" />
+            <span className="text-xs font-medium text-[#71717A] max-lg:font-extrabold max-lg:text-b-red">
               Adicionar novo
             </span>
           </button>
@@ -179,7 +179,7 @@ export default function PagamentosPage() {
             {[1, 2].map((i) => (
               <div
                 key={i}
-                className="w-[108px] h-[108px] rounded-[20px] bg-[#F4F4F5] border border-[#E4E4E7] p-3 flex flex-col justify-between shrink-0 animate-pulse"
+                className="w-[108px] h-[108px] rounded-[20px] bg-[#F4F4F5] border border-[#E4E4E7] p-3 flex flex-col justify-between shrink-0 animate-pulse max-lg:bg-white max-lg:border-transparent"
               >
                 <div className="w-9 h-5 bg-[#E4E4E7] rounded" />
                 <div className="space-y-1.5">
@@ -195,19 +195,19 @@ export default function PagamentosPage() {
         {!loadingCards && loadError && (
           <div
             role="alert"
-            className="rounded-[20px] bg-[#F4F4F5] border border-[#E4E4E7] p-5 flex flex-col items-center text-center"
+            className="rounded-[20px] bg-[#F4F4F5] border border-[#E4E4E7] p-5 flex flex-col items-center text-center max-lg:bg-white max-lg:border-transparent max-lg:shadow-b-card"
           >
-            <CreditCard className="w-7 h-7 text-[#71717A] mb-2" />
-            <h2 className="font-bold text-[#18181B] text-base">
+            <CreditCard className="w-7 h-7 text-[#71717A] mb-2 max-lg:text-b-red" />
+            <h2 className="font-bold text-[#18181B] text-base max-lg:font-b-display max-lg:font-normal max-lg:text-lg max-lg:text-b-ink">
               Não foi possível carregar seus cartões
             </h2>
-            <p className="text-sm text-[#71717A] max-w-xs mt-1 mb-4">
+            <p className="text-sm text-[#71717A] max-w-xs mt-1 mb-4 max-lg:font-semibold max-lg:text-b-ink-secondary">
               {loadError}
             </p>
             <button
               type="button"
               onClick={handleLoadCards}
-              className="px-4 py-2 text-sm font-medium text-[#18181B] bg-white border border-[#E4E4E7] hover:bg-neutral-50 active:scale-95 rounded-lg cursor-pointer transition-all"
+              className="px-4 py-2 text-sm font-medium text-[#18181B] bg-white border border-[#E4E4E7] hover:bg-neutral-50 active:scale-95 rounded-lg cursor-pointer transition-all max-lg:min-h-11 max-lg:px-5 max-lg:rounded-[32px] max-lg:bg-b-red max-lg:border-transparent max-lg:text-white max-lg:font-extrabold max-lg:hover:bg-b-red-dark"
             >
               Tentar novamente
             </button>
@@ -222,10 +222,10 @@ export default function PagamentosPage() {
               alt="Sem cartões"
               className="w-[200px] h-[200px] object-contain mb-4"
             />
-            <h2 className="font-bold text-[#18181B] text-base">
+            <h2 className="font-bold text-[#18181B] text-base max-lg:font-b-display max-lg:font-normal max-lg:text-lg max-lg:text-b-ink">
               Nenhum cartão por aqui
             </h2>
-            <p className="text-sm text-[#71717A] max-w-xs mt-1">
+            <p className="text-sm text-[#71717A] max-w-xs mt-1 max-lg:font-semibold max-lg:text-b-ink-secondary">
               Adicione um cartão pra agilizar seus próximos pedidos.
             </p>
           </div>
@@ -233,22 +233,22 @@ export default function PagamentosPage() {
       </main>
 
       {/* Rodapé fixo com linha divisória e Meus cupons */}
-      <div className="fixed bottom-0 left-0 right-0 border-t border-[#ECE7E0] bg-white p-4 z-20">
+      <div className="fixed bottom-0 left-0 right-0 border-t border-[#ECE7E0] bg-white p-4 z-20 max-lg:border-(--b-border) max-lg:px-5 max-lg:pb-[max(16px,env(safe-area-inset-bottom))]">
         <div className="max-w-xl mx-auto">
           <button
             type="button"
             onClick={() => router.push("/cupons")}
-            className="w-full flex items-center justify-between p-3 rounded-xl hover:bg-neutral-50 active:scale-[0.99] transition-all cursor-pointer text-left"
+            className="w-full flex items-center justify-between p-3 rounded-xl hover:bg-neutral-50 active:scale-[0.99] transition-all cursor-pointer text-left max-lg:min-h-14 max-lg:rounded-[14px] max-lg:bg-b-cream max-lg:hover:bg-b-cream-dark"
           >
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-neutral-100 flex items-center justify-center text-[#717171] shrink-0">
-                <Tag className="w-4.5 h-4.5 text-[#717171]" />
+              <div className="w-8 h-8 rounded-lg bg-neutral-100 flex items-center justify-center text-[#717171] shrink-0 max-lg:rounded-full max-lg:bg-white">
+                <Tag className="w-4.5 h-4.5 text-[#717171] max-lg:text-b-red" />
               </div>
-              <span className="text-[15px] font-medium text-[#18181B]">
+              <span className="text-[15px] font-medium text-[#18181B] max-lg:font-extrabold max-lg:text-b-ink">
                 Meus cupons
               </span>
             </div>
-            <ChevronRight className="w-4 h-4 text-[#717171]" />
+            <ChevronRight className="w-4 h-4 text-[#717171] max-lg:text-b-ink-muted" />
           </button>
         </div>
       </div>
@@ -260,50 +260,50 @@ export default function PagamentosPage() {
             className="fixed inset-0 bg-black/45 transition-opacity"
             onClick={() => setTypeSelectionOpen(false)}
           />
-          <div className="relative z-10 w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-2xl p-6 shadow-xl animate-in fade-in slide-in-from-bottom duration-200">
+          <div className="relative z-10 w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-2xl p-6 shadow-xl animate-in fade-in slide-in-from-bottom duration-200 max-lg:bg-b-cream max-lg:font-b-body max-lg:rounded-t-[28px] max-lg:px-5 max-lg:pb-[max(24px,env(safe-area-inset-bottom))]">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-base font-bold text-[#18181B]">
+              <h3 className="text-base font-bold text-[#18181B] max-lg:font-b-display max-lg:font-normal max-lg:text-xl max-lg:text-b-ink">
                 Escolha uma opção de pagamento
               </h3>
               <button
                 type="button"
                 onClick={() => setTypeSelectionOpen(false)}
-                className="p-1 rounded-full text-[#71717A] hover:bg-neutral-100 cursor-pointer transition-colors"
+                className="p-1 rounded-full text-[#71717A] hover:bg-neutral-100 cursor-pointer transition-colors max-lg:w-11 max-lg:h-11 max-lg:flex max-lg:items-center max-lg:justify-center max-lg:bg-white max-lg:shadow-b-card max-lg:text-b-ink max-lg:hover:bg-white"
                 aria-label="Fechar"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="space-y-1">
+            <div className="space-y-1 max-lg:space-y-2">
               <button
                 type="button"
                 onClick={() => handleSelectType("cartão de crédito")}
-                className="w-full flex items-center justify-between py-3.5 px-3 rounded-xl hover:bg-neutral-50 active:bg-neutral-100 transition-colors cursor-pointer text-left"
+                className="w-full flex items-center justify-between py-3.5 px-3 rounded-xl hover:bg-neutral-50 active:bg-neutral-100 transition-colors cursor-pointer text-left max-lg:min-h-14 max-lg:px-4 max-lg:rounded-[14px] max-lg:bg-white max-lg:shadow-b-card max-lg:hover:bg-white max-lg:active:bg-b-cream-dark"
               >
                 <div className="flex items-center gap-3">
-                  <CreditCard className="w-5 h-5 text-[#18181B]" />
-                  <span className="text-sm font-semibold text-[#18181B]">
+                  <CreditCard className="w-5 h-5 text-[#18181B] max-lg:text-b-red" />
+                  <span className="text-sm font-semibold text-[#18181B] max-lg:font-extrabold max-lg:text-b-ink">
                     Crédito
                   </span>
                 </div>
-                <ChevronRight className="w-4 h-4 text-[#71717A]" />
+                <ChevronRight className="w-4 h-4 text-[#71717A] max-lg:text-b-ink-muted" />
               </button>
 
-              <div className="border-t border-[#F4F4F5] my-1" />
+              <div className="border-t border-[#F4F4F5] my-1 max-lg:hidden" />
 
               <button
                 type="button"
                 onClick={() => handleSelectType("cartão de débito")}
-                className="w-full flex items-center justify-between py-3.5 px-3 rounded-xl hover:bg-neutral-50 active:bg-neutral-100 transition-colors cursor-pointer text-left"
+                className="w-full flex items-center justify-between py-3.5 px-3 rounded-xl hover:bg-neutral-50 active:bg-neutral-100 transition-colors cursor-pointer text-left max-lg:min-h-14 max-lg:px-4 max-lg:rounded-[14px] max-lg:bg-white max-lg:shadow-b-card max-lg:hover:bg-white max-lg:active:bg-b-cream-dark"
               >
                 <div className="flex items-center gap-3">
-                  <CreditCard className="w-5 h-5 text-[#18181B]" />
-                  <span className="text-sm font-semibold text-[#18181B]">
+                  <CreditCard className="w-5 h-5 text-[#18181B] max-lg:text-b-red" />
+                  <span className="text-sm font-semibold text-[#18181B] max-lg:font-extrabold max-lg:text-b-ink">
                     Débito
                   </span>
                 </div>
-                <ChevronRight className="w-4 h-4 text-[#71717A]" />
+                <ChevronRight className="w-4 h-4 text-[#71717A] max-lg:text-b-ink-muted" />
               </button>
             </div>
           </div>
@@ -331,11 +331,11 @@ export default function PagamentosPage() {
             className="fixed inset-0 bg-black/50 transition-opacity"
             onClick={() => !deletingCard && setCardToDelete(null)}
           />
-          <div className="relative z-10 w-full max-w-sm bg-white rounded-2xl p-5 shadow-xl animate-in fade-in zoom-in-95 duration-150">
-            <h4 className="text-base font-bold text-[#18181B] mb-2">
+          <div className="relative z-10 w-full max-w-sm bg-white rounded-2xl p-5 shadow-xl animate-in fade-in zoom-in-95 duration-150 max-lg:font-b-body max-lg:rounded-[20px]">
+            <h4 className="text-base font-bold text-[#18181B] mb-2 max-lg:font-b-display max-lg:font-normal max-lg:text-xl max-lg:text-b-ink">
               Remover cartão
             </h4>
-            <p className="text-sm text-[#71717A] mb-5">
+            <p className="text-sm text-[#71717A] mb-5 max-lg:font-semibold max-lg:text-b-ink-secondary">
               Deseja remover o cartão final {cardToDelete.last_four}?
             </p>
             <div className="flex items-center justify-end gap-3">
@@ -343,7 +343,7 @@ export default function PagamentosPage() {
                 type="button"
                 disabled={deletingCard}
                 onClick={() => setCardToDelete(null)}
-                className="px-4 py-2 text-sm font-medium text-[#71717A] hover:bg-neutral-100 rounded-lg cursor-pointer transition-colors"
+                className="px-4 py-2 text-sm font-medium text-[#71717A] hover:bg-neutral-100 rounded-lg cursor-pointer transition-colors max-lg:min-h-11 max-lg:rounded-[32px] max-lg:font-extrabold max-lg:text-b-ink-secondary max-lg:hover:bg-b-cream"
               >
                 Cancelar
               </button>
@@ -351,7 +351,7 @@ export default function PagamentosPage() {
                 type="button"
                 disabled={deletingCard}
                 onClick={handleConfirmDelete}
-                className="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg cursor-pointer transition-colors flex items-center gap-2"
+                className="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg cursor-pointer transition-colors flex items-center gap-2 max-lg:min-h-11 max-lg:px-5 max-lg:rounded-[32px] max-lg:font-extrabold max-lg:bg-b-red max-lg:hover:bg-b-red-dark"
               >
                 {deletingCard && <Loader2 className="w-4 h-4 animate-spin" />}
                 Remover

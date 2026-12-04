@@ -9,7 +9,21 @@ import { useAuth } from "@/lib/auth-context"
 import { couponsManager } from "@/lib/cupons-manager"
 import { appToast } from "@/lib/app-toast"
 
-export function CampaignBanner() {
+interface CampaignBannerProps {
+  /** "b" = redesign B (mobile < 1024px). */
+  variant?: "default" | "b"
+  /**
+   * Só carrega/assina Realtime quando o breakpoint bate. O canal
+   * "home_banners_realtime" tem nome fixo, então as duas instâncias da Início
+   * (mobile e desktop) nunca podem assinar ao mesmo tempo.
+   */
+  media?: "mobile" | "desktop"
+}
+
+const B_RATIO_MIN = 1.3
+const B_RATIO_MAX = 2.6
+
+export function CampaignBanner({ variant = "default", media }: CampaignBannerProps = {}) {
   const { setCoupon, subtotal } = useCart()
   const { user } = useAuth()
   const [banners, setBanners] = useState<HomeBannerItem[]>([])
@@ -18,9 +32,21 @@ export function CampaignBanner() {
   const [isPaused, setIsPaused] = useState(false)
   const [imgErrorMap, setImgErrorMap] = useState<Record<string, boolean>>({})
   const [aspectRatio, setAspectRatio] = useState<number>(2.4)
+  const [bRatios, setBRatios] = useState<Record<string, number>>({})
+  const [isMediaActive, setIsMediaActive] = useState(media === undefined)
+
+  useEffect(() => {
+    if (!media) return
+    const mq = window.matchMedia("(min-width: 1024px)")
+    const update = () => setIsMediaActive(mq.matches === (media === "desktop"))
+    update()
+    mq.addEventListener("change", update)
+    return () => mq.removeEventListener("change", update)
+  }, [media])
 
   // Carrega banners e escuta Realtime
   useEffect(() => {
+    if (!isMediaActive) return
     let mounted = true
     const load = async () => {
       const data = await bannersManager.getActiveBanners()
@@ -36,7 +62,7 @@ export function CampaignBanner() {
       mounted = false
       channel.unsubscribe()
     }
-  }, [])
+  }, [isMediaActive])
 
   // Filtra banners válidos com URLs seguras e sem falhas de imagem
   const validBanners = useMemo(() => {
@@ -48,7 +74,8 @@ export function CampaignBanner() {
   // Embla Carousel com loop infinito e alinhamento centralizado
   const [emblaRef, emblaApi] = useEmblaCarousel({
     loop: total > 1,
-    align: "center",
+    // Redesign B: frame começa a 20px da borda (slide tem 12px de respiro à esquerda).
+    align: variant === "b" ? () => 8 : "center",
     skipSnaps: false,
     duration: 25,
   })
@@ -212,6 +239,105 @@ export function CampaignBanner() {
     },
     [emblaApi]
   )
+
+  // ── Redesign B (port de Batatop-app/components/BannerCarousel.js) ──
+  if (variant === "b") {
+    if (loading) {
+      return (
+        <div className="pt-6 px-5" aria-hidden="true">
+          <div className="w-full rounded-b-pill skeleton-shimmer" style={{ aspectRatio: "2.4" }} />
+        </div>
+      )
+    }
+    if (total === 0) return null
+
+    const activeBanner = validBanners[Math.min(selectedIndex, total - 1)]
+    const activeRatio = (activeBanner && bRatios[activeBanner.id]) || 2.4
+
+    return (
+      <section
+        aria-label="Campanhas e Banners Promocionais"
+        className="pt-6 flex flex-col gap-3 select-none font-b-body"
+        onTouchStart={() => setIsPaused(true)}
+        onTouchEnd={() => setIsPaused(false)}
+      >
+        <div className="w-full overflow-hidden" ref={emblaRef}>
+          <div className="flex">
+            {validBanners.map((banner, idx) => {
+              const couponCode = banner.coupon?.code
+              const badgeText = banner.coupon?.badge_label
+              const frame = (
+                <span
+                  className="relative block w-full overflow-hidden rounded-b-pill bg-b-yellow"
+                  style={{ aspectRatio: String(activeRatio) }}
+                >
+                  <img
+                    src={banner.image_url}
+                    alt={banner.title || "Banner promocional"}
+                    className="absolute inset-0 h-full w-full object-cover object-center select-none pointer-events-none"
+                    loading={idx === 0 ? "eager" : "lazy"}
+                    onLoad={(e) => {
+                      const img = e.currentTarget
+                      if (!img.naturalWidth || !img.naturalHeight) return
+                      const ratio = Math.max(B_RATIO_MIN, Math.min(B_RATIO_MAX, img.naturalWidth / img.naturalHeight))
+                      setBRatios((prev) => (prev[banner.id] === ratio ? prev : { ...prev, [banner.id]: ratio }))
+                    }}
+                    onError={() => setImgErrorMap((prev) => ({ ...prev, [banner.id]: true }))}
+                  />
+                  {badgeText && (
+                    <span className="absolute top-3 left-3 max-w-[90%] truncate rounded-[8px] bg-b-red px-2 py-1 text-[10px] font-black tracking-[0.5px] text-white">
+                      {badgeText}
+                    </span>
+                  )}
+                  {couponCode && (
+                    <span className="absolute bottom-3 right-3 max-w-[90%] flex items-center rounded-full bg-b-ink px-3 py-1.5">
+                      <Tag className="mr-[5px] h-[11px] w-[11px] shrink-0 fill-b-yellow text-b-yellow" aria-hidden="true" />
+                      <span className="truncate text-[11px] font-bold text-white">
+                        Cupom: <strong className="font-black text-b-yellow">{couponCode}</strong> (Toque para aplicar)
+                      </span>
+                    </span>
+                  )}
+                </span>
+              )
+              return (
+                <div key={banner.id} className="min-w-0 shrink-0 grow-0 basis-[calc(100%-28px)] pl-3">
+                  {couponCode ? (
+                    <button
+                      type="button"
+                      onClick={() => handleBannerClick(banner)}
+                      aria-label={`Banner com cupom ${couponCode}. Toque para aplicar`}
+                      className="b-press block w-full cursor-pointer rounded-b-pill focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-b-red"
+                    >
+                      {frame}
+                    </button>
+                  ) : (
+                    frame
+                  )}
+                </div>
+              )
+            })}
+          </div>
+        </div>
+
+        {total > 1 && (
+          <div className="flex items-center justify-center gap-[5px]">
+            {validBanners.map((banner, idx) => (
+              <button
+                key={`dot-${banner.id}`}
+                type="button"
+                onClick={() => scrollTo(idx)}
+                className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                  idx === selectedIndex ? "w-[18px] bg-b-red" : "w-1.5 bg-b-cream-dark"
+                }`}
+                aria-label={`Ir para banner ${idx + 1}`}
+                aria-current={idx === selectedIndex ? "true" : undefined}
+              />
+            ))}
+          </div>
+        )}
+      </section>
+    )
+  }
 
   // Skeleton loading responsivo sem layout shift
   if (loading) {

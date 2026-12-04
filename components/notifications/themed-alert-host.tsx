@@ -2,6 +2,7 @@
 
 import type React from "react"
 import { useCallback, useEffect, useRef, useState } from "react"
+import { usePathname } from "next/navigation"
 import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from "lucide-react"
 import {
   DEFAULT_ALERT_DURATION,
@@ -12,6 +13,17 @@ import {
 } from "@/lib/themed-alert"
 
 const EXIT_FALLBACK_MS = 350
+
+// Redesign B (loja < 1024px): mesmas cores e medidas do banner do app
+// (Batatop-app/components/ThemedAlert.js). O admin e o desktop seguem no visual atual.
+const B_VARIANT_CARD: Record<ThemedAlertType, string> = {
+  error: "max-lg:bg-b-red",
+  success: "max-lg:bg-b-green",
+  warning: "max-lg:bg-b-yellow max-lg:text-b-ink",
+  info: "max-lg:bg-b-ink",
+}
+const B_CARD =
+  "max-lg:font-b-body max-lg:max-w-[520px] max-lg:min-h-14 max-lg:rounded-[20px] max-lg:px-3.5 max-lg:shadow-[0_8px_16px_rgb(36_18_10/0.22)]"
 
 const VARIANT_STYLES: Record<
   ThemedAlertType,
@@ -49,6 +61,8 @@ const VARIANT_STYLES: Record<
 }
 
 export function ThemedAlertHost() {
+  const pathname = usePathname()
+  const isStoreB = !(pathname ?? "").startsWith("/admin")
   const [banner, setBanner] = useState<ThemedAlertPayload | null>(null)
   const [phase, setPhase] = useState<"entering" | "exiting">("entering")
 
@@ -164,10 +178,12 @@ export function ThemedAlertHost() {
             phase === "exiting" ? "themed-alert-exit" : "themed-alert-enter"
           } pointer-events-auto w-full max-w-[460px] rounded-[14px] px-4 py-3 flex items-center gap-3 cursor-pointer select-none shadow-[0_4px_20px_rgba(0,0,0,0.25)] ${
             variant.card
-          }`}
+          } ${isStoreB ? `${B_CARD} ${B_VARIANT_CARD[banner.type] ?? ""}` : ""}`}
         >
           <div
-            className={`w-8 h-8 rounded-full shrink-0 flex items-center justify-center ${variant.iconBg}`}
+            className={`w-8 h-8 rounded-full shrink-0 flex items-center justify-center ${variant.iconBg} ${
+              isStoreB ? "max-lg:w-[34px] max-lg:h-[34px]" : ""
+            }`}
           >
             {variant.renderIcon()}
           </div>
@@ -175,15 +191,27 @@ export function ThemedAlertHost() {
           <div className="flex-1 min-w-0">
             {showTitle && hasMessage ? (
               <>
-                <p className="text-[14px] font-extrabold tracking-[0.2px] leading-snug mb-0.5 truncate">
+                <p
+                  className={`text-[14px] font-extrabold tracking-[0.2px] leading-snug mb-0.5 truncate ${
+                    isStoreB ? "max-lg:text-[14.5px] max-lg:font-black max-lg:tracking-normal max-lg:leading-[19px] max-lg:mb-px" : ""
+                  }`}
+                >
                   {banner.title}
                 </p>
-                <p className="text-[13px] font-semibold leading-[18px] opacity-95 line-clamp-3">
+                <p
+                  className={`text-[13px] font-semibold leading-[18px] opacity-95 line-clamp-3 ${
+                    isStoreB ? "max-lg:text-[13.5px] max-lg:font-bold" : ""
+                  }`}
+                >
                   {banner.message}
                 </p>
               </>
             ) : (
-              <p className="text-[13px] font-semibold leading-[18px] opacity-95 line-clamp-3">
+              <p
+                className={`text-[13px] font-semibold leading-[18px] opacity-95 line-clamp-3 ${
+                  isStoreB ? "max-lg:text-[13.5px] max-lg:font-bold" : ""
+                }`}
+              >
                 {hasMessage
                   ? banner.message
                   : hasTitle
@@ -200,7 +228,9 @@ export function ThemedAlertHost() {
               e.stopPropagation()
               triggerDismiss()
             }}
-            className={`w-7 h-7 rounded-full shrink-0 flex items-center justify-center transition-colors ${variant.closeBtn}`}
+            className={`w-7 h-7 rounded-full shrink-0 flex items-center justify-center transition-colors ${variant.closeBtn} ${
+              isStoreB ? "max-lg:bg-black/12" : ""
+            }`}
           >
             <X className="w-4 h-4" />
           </button>

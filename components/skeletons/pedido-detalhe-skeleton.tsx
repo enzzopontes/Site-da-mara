@@ -1,4 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton"
+import { BAccountHeaderSkeleton } from "@/components/b-account-header"
 
 export function PedidoDetalheSkeleton() {
   return (
@@ -7,10 +8,13 @@ export function PedidoDetalheSkeleton() {
       aria-busy="true"
       aria-live="polite"
       aria-label="Carregando detalhes do pedido"
-      className="min-h-screen flex flex-col bg-gray-50 select-none pb-24"
+      className="min-h-screen flex flex-col max-lg:bg-b-cream lg:bg-gray-50 select-none pb-24"
     >
+      {/* Top Bar Mobile (redesign B: topo vermelho com queijo) */}
+      <BAccountHeaderSkeleton />
+
       {/* Top Bar */}
-      <div className="sticky top-0 z-30 bg-white border-b border-[#ECE7E0] px-4 py-4">
+      <div className="max-lg:hidden sticky top-0 z-30 bg-white border-b border-[#ECE7E0] px-4 py-4">
         <div className="max-w-2xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Skeleton className="w-8 h-8 rounded-full" />
@@ -20,11 +24,11 @@ export function PedidoDetalheSkeleton() {
         </div>
       </div>
 
-      <main className="container mx-auto px-4 py-6 max-w-2xl space-y-4">
+      <main className="container mx-auto px-4 max-lg:pt-2 max-lg:pb-5 lg:py-6 max-w-2xl space-y-4 max-lg:space-y-3.5">
         {/* Card Status iFood */}
-        <div className="bg-white rounded-3xl p-6 border border-[#ECE7E0] shadow-2xs space-y-5">
+        <div className="bg-white max-lg:rounded-[20px] lg:rounded-3xl max-lg:p-4 lg:p-6 border max-lg:border-(--b-border) lg:border-[#ECE7E0] max-lg:shadow-b-card lg:shadow-2xs space-y-5">
           <div className="flex items-center gap-4">
-            <Skeleton className="w-12 h-12 rounded-2xl shrink-0" />
+            <Skeleton className="w-12 h-12 max-lg:rounded-full lg:rounded-2xl shrink-0" />
             <div className="space-y-1.5 flex-1">
               <Skeleton className="h-5 w-40 rounded" />
               <Skeleton className="h-3.5 w-56 rounded" />
@@ -49,7 +53,7 @@ export function PedidoDetalheSkeleton() {
         </div>
 
         {/* Card de Itens */}
-        <div className="bg-white rounded-2xl p-5 border border-[#ECE7E0] space-y-3">
+        <div className="bg-white max-lg:rounded-[20px] lg:rounded-2xl max-lg:p-4 lg:p-5 border max-lg:border-(--b-border) lg:border-[#ECE7E0] max-lg:shadow-b-card space-y-3">
           <Skeleton className="h-5 w-32 rounded mb-2" />
           {[...Array(2)].map((_, i) => (
             <div key={i} className="flex justify-between items-center py-2 border-b border-[#ECE7E0]/60 last:border-0">
@@ -68,12 +72,12 @@ export function PedidoDetalheSkeleton() {
 
         {/* Grid de Endereço & Pagamento */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="bg-white rounded-2xl p-4 border border-[#ECE7E0] space-y-2">
+          <div className="bg-white max-lg:rounded-[20px] lg:rounded-2xl p-4 border max-lg:border-(--b-border) lg:border-[#ECE7E0] max-lg:shadow-b-card space-y-2">
             <Skeleton className="h-4 w-24 rounded" />
             <Skeleton className="h-3.5 w-full rounded" />
             <Skeleton className="h-3 w-2/3 rounded" />
           </div>
-          <div className="bg-white rounded-2xl p-4 border border-[#ECE7E0] space-y-2">
+          <div className="bg-white max-lg:rounded-[20px] lg:rounded-2xl p-4 border max-lg:border-(--b-border) lg:border-[#ECE7E0] max-lg:shadow-b-card space-y-2">
             <Skeleton className="h-4 w-28 rounded" />
             <Skeleton className="h-3.5 w-4/5 rounded" />
             <Skeleton className="h-3 w-1/2 rounded" />
@@ -81,7 +85,7 @@ export function PedidoDetalheSkeleton() {
         </div>
 
         {/* Botão de Suporte */}
-        <Skeleton className="h-14 w-full rounded-2xl" />
+        <Skeleton className="max-lg:h-12 max-lg:rounded-b-pill lg:h-14 w-full lg:rounded-2xl" />
       </main>
     </div>
   )

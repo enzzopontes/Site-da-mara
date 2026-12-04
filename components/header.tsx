@@ -10,6 +10,7 @@ import {
   Home,
   UtensilsCrossed,
   Package,
+  MapPin,
 } from "lucide-react"
 import { useCart } from "@/lib/cart-context"
 import { useAuth } from "@/lib/auth-context"
@@ -21,6 +22,7 @@ import { GuestTopbar } from "@/components/guest-topbar"
 import { addressesManager } from "@/lib/addresses-manager"
 import { storeStatusManager } from "@/lib/store-status-manager"
 import { isAdmin as checkIsAdmin } from "@/lib/supabase/admin"
+import { MeltDrips } from "@/components/melt-drips"
 
 interface HeaderProps {
   variant?: "default" | "simple"
@@ -62,6 +64,10 @@ export function Header({ variant = "default" }: HeaderProps) {
   const hiddenRef = useRef(false)
   const addressRequestIdRef = useRef(0)
   const headerWrapperRef = useRef<HTMLDivElement>(null)
+  // Redesign B (Início < 1024px): topo vermelho fica compacto ao rolar (busca aparece,
+  // pílula do endereço some e o queijo pinga), igual ao header da Início do app.
+  const bHeaderRef = useRef<HTMLElement>(null)
+  const [bCompactActive, setBCompactActive] = useState(false)
 
 
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0)
@@ -208,6 +214,39 @@ export function Header({ variant = "default" }: HeaderProps) {
     return () => window.removeEventListener("catalog-search", onCatalogSearch)
   }, [pathname])
 
+  useEffect(() => {
+    if (pathname !== "/") return
+    let rafId: number | null = null
+    let lastActive = false
+    const update = () => {
+      rafId = null
+      const el = bHeaderRef.current
+      if (!el) return
+      const hero = document.getElementById("b-home-hero")
+      // Mesmo intervalo do app: progresso de 0 a 1 entre (altura do vermelho - 48) e (- 8).
+      const c = hero ? hero.offsetHeight : 140
+      const y = window.scrollY
+      const progress = Math.min(1, Math.max(0, (y - (c - 48)) / 40))
+      el.style.setProperty("--b-compact", String(progress))
+      const active = progress > 0.5
+      if (active !== lastActive) {
+        lastActive = active
+        setBCompactActive(active)
+      }
+    }
+    const onScroll = () => {
+      if (rafId === null) rafId = window.requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    window.addEventListener("resize", onScroll, { passive: true })
+    return () => {
+      window.removeEventListener("scroll", onScroll)
+      window.removeEventListener("resize", onScroll)
+      if (rafId !== null) window.cancelAnimationFrame(rafId)
+    }
+  }, [pathname])
+
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
     if (searchTerm.trim()) {
@@ -256,14 +295,101 @@ export function Header({ variant = "default" }: HeaderProps) {
 
   const isPerfil = pathname === "/perfil" || pathname?.startsWith("/perfil") || pathname === "/meus-dados"
   const isInitialLoading = !mounted || authLoading || addressLoading
+  const isHome = pathname === "/"
+  // Redesign B (< 1024px): o Cardápio desenha o próprio topo vermelho (MenuStickyNav), igual ao app.
+  const isCardapio = pathname === "/cardapio"
+  // Redesign B (< 1024px): estas telas desenham o próprio topo vermelho.
+  const hasOwnBTop =
+    pathname === "/pedidos" || pathname?.startsWith("/pedidos/") || pathname === "/notificacoes" || pathname === "/excluir-conta"
+  const avatarInitial = firstName ? firstName.charAt(0) : null
 
   return (
     <>
+      {isHome && (
+        /* ── Header da Início no redesign B (somente < 1024px) ── */
+        <header
+          ref={bHeaderRef}
+          className="lg:hidden sticky top-0 z-40 w-full bg-b-red font-b-body"
+          style={{ "--b-compact": 0 } as React.CSSProperties}
+        >
+          <div className="flex items-center gap-2.5 min-h-[68px] px-5 py-3">
+            <button
+              type="button"
+              onClick={() => setIsAddressModalOpen(true)}
+              aria-label={`Endereço de entrega: ${defaultAddress}`}
+              className="b-press relative flex h-[38px] min-w-0 shrink items-center -ml-0.5 mr-auto px-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 rounded-[19px]"
+            >
+              <span
+                aria-hidden="true"
+                className="absolute inset-0 rounded-[19px] bg-white/16"
+                style={{ opacity: "calc(1 - var(--b-compact))" }}
+              />
+              {isInitialLoading ? (
+                <span className="relative block h-3.5 w-40 rounded bg-white/25 animate-pulse" />
+              ) : (
+                <span className="relative flex min-w-0 items-center gap-1.5 text-white">
+                  <MapPin className="h-[17px] w-[17px] shrink-0" aria-hidden="true" />
+                  <span className="truncate text-sm leading-[18px] font-extrabold">{defaultAddress}</span>
+                  <ChevronDown className="h-[15px] w-[15px] shrink-0" aria-hidden="true" />
+                </span>
+              )}
+            </button>
+
+            <div
+              aria-hidden={!bCompactActive}
+              inert={!bCompactActive}
+              style={{
+                opacity: "var(--b-compact)",
+                transform: "scale(calc(0.85 + var(--b-compact) * 0.15))",
+              }}
+            >
+              <Link
+                href="/cardapio"
+                aria-label="Buscar no cardápio"
+                className="b-press flex h-10 w-10 items-center justify-center rounded-full bg-white/16 text-white"
+              >
+                <Search className="h-[18px] w-[18px]" aria-hidden="true" />
+              </Link>
+            </div>
+
+            {user ? (
+              <Link
+                href="/perfil"
+                aria-label="Abrir perfil"
+                className="b-press flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-b-yellow text-b-ink"
+              >
+                {avatarInitial ? (
+                  <span className="font-b-display text-lg leading-[22px]">{avatarInitial}</span>
+                ) : (
+                  <User className="h-[18px] w-[18px] fill-current" aria-hidden="true" />
+                )}
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={openAuthModal}
+                aria-label="Abrir perfil"
+                className="b-press flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-b-yellow text-b-ink cursor-pointer"
+              >
+                <User className="h-[18px] w-[18px] fill-current" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute left-0 right-0 top-full -mt-px"
+            style={{ opacity: "var(--b-compact)" }}
+          >
+            <MeltDrips band={0} variant="compact" />
+          </div>
+        </header>
+      )}
+
       <div
         ref={headerWrapperRef}
         aria-hidden={hideHeader}
         inert={hideHeader}
-        className={`${isPerfil ? "hidden md:block" : "block"} sticky top-0 z-40 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
+        className={`${isPerfil ? "hidden lg:block" : "block"} ${isHome || isCardapio || hasOwnBTop ? "max-lg:hidden" : ""} sticky top-0 z-40 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
           hideHeader
             ? "-translate-y-full pointer-events-none"
             : "translate-y-0 opacity-100 pointer-events-auto"

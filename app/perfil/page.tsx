@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { AddressCardSkeleton } from "@/components/skeletons/address-skeleton"
 import Link from "next/link"
 import { HeaderWrapper } from "@/components/header-wrapper"
+import { MeltDrips } from "@/components/melt-drips"
 import { ScrollReveal } from "@/components/ui/scroll-reveal"
 import { Footer } from "@/components/footer"
 import { OrderSummary } from "@/components/order-summary"
@@ -225,38 +226,38 @@ function ProfileAccordionItem({
   }
 
   return (
-    <div className="border-b border-[#ECE7E0] last:border-b-0">
+    <div className="border-b max-lg:border-(--b-border) lg:border-[#ECE7E0] last:border-b-0">
       <button
         type="button"
         onClick={handleToggle}
-        className="w-full flex items-center justify-between py-4 px-1 text-left cursor-pointer active:scale-[0.98] transition-transform group"
+        className="w-full flex items-center justify-between max-lg:min-h-16 max-lg:py-2.5 lg:py-4 max-lg:px-0 px-1 text-left cursor-pointer active:scale-[0.98] transition-transform group"
       >
         <div className="flex items-center gap-3.5 min-w-0 flex-1 pr-3">
-          <div className="w-6 flex items-center justify-center text-[#717171] shrink-0">
+          <div className="max-lg:w-10 max-lg:h-10 max-lg:rounded-full max-lg:bg-[#FFE7A1] max-lg:text-b-red lg:w-6 flex items-center justify-center lg:text-[#717171] shrink-0">
             {icon}
           </div>
           <div className="min-w-0 flex-1">
             <p
-              className={`text-[15px] text-[#1A1A1A] truncate transition-all ${
-                isExpanded ? "font-bold" : "font-medium"
+              className={`max-lg:text-[15.5px] lg:text-[15px] max-lg:text-b-ink lg:text-[#1A1A1A] truncate transition-all ${
+                isExpanded ? "font-bold max-lg:font-black" : "font-medium max-lg:font-extrabold"
               }`}
             >
               {title}
             </p>
             {!isExpanded && subtitle && (
-              <p className="text-xs text-[#717171] truncate mt-0.5">{subtitle}</p>
+              <p className="max-lg:text-[13px] max-lg:font-semibold max-lg:text-b-ink-secondary lg:text-xs lg:text-[#717171] truncate mt-0.5">{subtitle}</p>
             )}
           </div>
         </div>
         <ChevronDown
-          className={`h-4 w-4 text-[#717171] shrink-0 transition-transform duration-200 ${
-            isExpanded ? "rotate-180 text-[#1A1A1A]" : ""
+          className={`h-4 w-4 max-lg:text-b-ink-secondary lg:text-[#717171] shrink-0 transition-transform duration-200 ${
+            isExpanded ? "rotate-180 max-lg:text-b-ink lg:text-[#1A1A1A]" : ""
           }`}
         />
       </button>
 
       {isExpanded && (
-        <div className="pl-9 pr-1 pb-3 space-y-1 animate-in fade-in slide-in-from-top-1 duration-150">
+        <div className="max-lg:pl-[52px] lg:pl-9 pr-1 pb-3 space-y-1 animate-in fade-in slide-in-from-top-1 duration-150">
           {items.map((item, idx) => (
             <div key={item.label + idx}>
               <button
@@ -271,16 +272,16 @@ function ProfileAccordionItem({
               >
                 <div className="flex items-center gap-2 min-w-0">
                   <span
-                    className={`text-sm truncate ${
+                    className={`max-lg:text-[14.5px] lg:text-sm truncate ${
                       item.danger
-                        ? "text-[#E63535] font-semibold"
-                        : "text-[#1A1A1A] font-medium"
+                        ? "max-lg:text-b-red lg:text-[#E63535] font-semibold"
+                        : "max-lg:text-b-ink lg:text-[#1A1A1A] font-medium"
                     }`}
                   >
                     {item.label}
                   </span>
                   {item.badge !== undefined && (
-                    <span className="inline-flex items-center justify-center px-2 py-0.5 text-[11px] font-bold rounded-full bg-[#FEF8EC] text-[#A16207] border border-[#E3A008]/40">
+                    <span className="inline-flex items-center justify-center px-2 py-0.5 text-[11px] font-bold rounded-full max-lg:bg-[#FFF0C2] lg:bg-[#FEF8EC] max-lg:text-b-ink lg:text-[#A16207] border border-[#E3A008]/40">
                       {item.badge}
                     </span>
                   )}
@@ -289,7 +290,7 @@ function ProfileAccordionItem({
                   <ChevronRight
                     className={`h-4 w-4 shrink-0 transition-transform ${
                       item.isExpandedContent ? "rotate-90" : ""
-                    } ${item.danger ? "text-[#E63535]" : "text-[#717171]"}`}
+                    } ${item.danger ? "max-lg:text-b-red lg:text-[#E63535]" : "max-lg:text-b-ink-secondary lg:text-[#717171]"}`}
                   />
                 )}
               </button>
@@ -760,16 +761,16 @@ export default function PerfilPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-white md:bg-[#F7F5F0] text-[#1A1A1A] antialiased">
+    <div className="min-h-screen flex flex-col max-lg:bg-b-cream max-lg:font-b-body max-lg:text-b-ink lg:bg-[#F7F5F0] lg:text-[#1A1A1A] antialiased">
       <HeaderWrapper />
 
       <main className="flex-1 pb-24 lg:pb-12">
-        <div className="max-w-2xl mx-auto md:py-8 md:px-4">
-          <div className="bg-white md:rounded-2xl md:shadow-sm md:border md:border-[#ECE7E0] overflow-hidden px-5 py-6">
+        <div className="max-w-2xl mx-auto lg:py-8 lg:px-4 max-lg:max-w-none">
+          <div className="lg:bg-white lg:rounded-2xl lg:shadow-sm lg:border lg:border-[#ECE7E0] lg:overflow-hidden px-5 max-lg:pt-0 max-lg:pb-6 lg:py-6">
             {/* Offline Banner */}
             {isOffline && (
-              <div className="mb-5 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center gap-2.5">
-                <WifiOff className="h-4 w-4 text-[#C1440E] shrink-0" />
+              <div className="mb-5 max-lg:mt-4 p-3.5 max-lg:rounded-[14px] lg:rounded-xl max-lg:bg-white lg:bg-amber-50 border max-lg:border-(--b-border) lg:border-amber-200 text-xs max-lg:font-semibold max-lg:text-b-ink-secondary lg:text-amber-900 flex items-center gap-2.5">
+                <WifiOff className="h-4 w-4 max-lg:text-b-red lg:text-[#C1440E] shrink-0" />
                 <span>
                   Você está offline. Alguns dados podem estar desatualizados até a reconexão.
                 </span>
@@ -782,16 +783,16 @@ export default function PerfilPage() {
             {!user ? (
               <div>
                 {/* Top Card Visitante */}
-                <ScrollReveal className="p-5 rounded-2xl bg-[#F7F5F0] border border-[#ECE7E0] mb-6">
+                <ScrollReveal className="max-lg:-mx-5 max-lg:px-5 max-lg:pt-4 max-lg:pb-6 max-lg:bg-b-red lg:p-5 lg:rounded-2xl lg:bg-[#F7F5F0] lg:border lg:border-[#ECE7E0] lg:mb-6">
                   <div className="flex items-center gap-4 mb-4">
-                    <div className="h-14 w-14 rounded-full bg-[#F3F0EB] border border-[#ECE7E0] flex items-center justify-center text-[#717171] shrink-0">
+                    <div className="h-14 w-14 rounded-full max-lg:bg-b-yellow max-lg:text-b-red lg:bg-[#F3F0EB] lg:border lg:border-[#ECE7E0] flex items-center justify-center lg:text-[#717171] shrink-0">
                       <User className="h-7 w-7" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <h1 className="text-xl font-bold text-[#1A1A1A] truncate">
+                      <h1 className="max-lg:font-b-display max-lg:text-[26px] max-lg:leading-8 max-lg:font-black max-lg:text-white lg:text-xl lg:font-bold lg:text-[#1A1A1A] truncate">
                         Olá, visitante
                       </h1>
-                      <p className="text-sm text-[#717171] font-medium mt-0.5">
+                      <p className="text-sm max-lg:text-white/86 max-lg:font-bold lg:text-[#717171] lg:font-medium mt-0.5">
                         Falta pouco para matar sua fome!
                       </p>
                     </div>
@@ -800,14 +801,16 @@ export default function PerfilPage() {
                   <button
                     type="button"
                     onClick={() => router.push("/login")}
-                    className="w-full py-3 px-5 rounded-xl bg-[#E3A008] hover:bg-[#CA8A04] active:bg-[#A16207] text-[#1F1B16] font-semibold text-sm shadow-xs active:scale-[0.98] transition-all cursor-pointer"
+                    className="w-full max-lg:min-h-[52px] py-3 px-5 max-lg:rounded-b-pill lg:rounded-xl max-lg:bg-b-yellow max-lg:text-b-ink max-lg:text-base max-lg:font-extrabold lg:bg-[#E3A008] lg:hover:bg-[#CA8A04] lg:active:bg-[#A16207] lg:text-[#1F1B16] lg:font-semibold lg:text-sm shadow-xs active:scale-[0.98] transition-all cursor-pointer"
                   >
                     Entrar ou cadastrar
                   </button>
                 </ScrollReveal>
+                {/* Redesign B (< 1024px): queijo escorrendo sob o topo vermelho */}
+                <MeltDrips band={10} variant="hero" className="lg:hidden -mx-5 mb-3" style={{ width: "calc(100% + 2.5rem)" }} />
 
                 {/* Acordeões acessíveis no modo visitante */}
-                <div className="divide-y divide-[#ECE7E0]">
+                <div className="max-lg:bg-white max-lg:rounded-[20px] max-lg:shadow-b-card max-lg:px-4 max-lg:py-1 divide-y max-lg:divide-b-border lg:divide-[#ECE7E0]">
                   <ScrollReveal>
                   <ProfileAccordionItem
                     icon={<Settings className="h-5 w-5" />}
@@ -825,14 +828,14 @@ export default function PerfilPage() {
                         isExpandedContent: activeSubPanel === "guest-notif",
                         onPress: () => toggleSubPanel("guest-config", "guest-notif"),
                         customContent: (
-                          <div className="p-3.5 rounded-xl bg-[#F7F5F0] border border-[#ECE7E0] space-y-2.5 text-xs">
-                            <p className="text-[#717171]">
+                          <div className="p-3.5 rounded-xl max-lg:bg-b-cream lg:bg-[#F7F5F0] border max-lg:border-(--b-border) lg:border-[#ECE7E0] space-y-2.5 text-xs">
+                            <p className="max-lg:text-b-ink-secondary lg:text-[#717171]">
                               Entre na sua conta para gerenciar suas preferências de notificações de pedidos e promoções.
                             </p>
                             <button
                               type="button"
                               onClick={() => router.push("/login")}
-                              className="px-3.5 py-2 rounded-lg bg-[#E3A008] hover:bg-[#CA8A04] text-[#1F1B16] font-semibold text-xs active:scale-[0.98] transition-all cursor-pointer"
+                              className="px-3.5 py-2 max-lg:rounded-b-pill lg:rounded-lg max-lg:bg-b-red lg:bg-[#E3A008] lg:hover:bg-[#CA8A04] max-lg:text-white lg:text-[#1F1B16] font-semibold text-xs active:scale-[0.98] transition-all cursor-pointer"
                             >
                               Entrar na conta
                             </button>
@@ -887,10 +890,10 @@ export default function PerfilPage() {
 
                 {/* Rodapé institucional do Perfil */}
                 <div className="text-center pt-8 pb-2 space-y-1">
-                  <p className="text-xs font-semibold text-[#717171]">
+                  <p className="text-xs font-semibold max-lg:text-b-ink-secondary lg:text-[#717171]">
                     Batata Top Delivery • Iacanga - SP
                   </p>
-                  <p className="text-[11px] text-[#717171]/80">
+                  <p className="text-[11px] max-lg:text-b-ink-muted lg:text-[#717171]/80">
                     66.599.795 QUEILA LAIS MARQUES DA SILVA • CNPJ: 66.599.795/0001-04
                   </p>
                 </div>
@@ -901,8 +904,8 @@ export default function PerfilPage() {
                  ========================================================= */
               <div>
                 {/* 1. Cabeçalho de Perfil */}
-                <ScrollReveal className="flex items-start sm:items-center gap-4 p-4 rounded-2xl bg-[#F3F0EB] md:bg-white border border-[#ECE7E0] mb-6">
-                  <div className="h-16 w-16 rounded-full border-2 border-[#E3A008]/40 bg-[#FEF8EC] flex items-center justify-center text-[#A16207] font-bold text-lg overflow-hidden shrink-0 shadow-xs">
+                <ScrollReveal className="flex max-lg:items-center items-start sm:items-center gap-4 max-lg:-mx-5 max-lg:px-5 max-lg:pt-4 max-lg:pb-6 max-lg:bg-b-red lg:p-4 lg:rounded-2xl lg:bg-white lg:border lg:border-[#ECE7E0] lg:mb-6">
+                  <div className="max-lg:h-[72px] max-lg:w-[72px] lg:h-16 lg:w-16 rounded-full lg:border-2 lg:border-[#E3A008]/40 max-lg:bg-b-yellow lg:bg-[#FEF8EC] flex items-center justify-center max-lg:text-b-red lg:text-[#A16207] max-lg:font-b-display max-lg:text-[28px] max-lg:font-black lg:font-bold lg:text-lg overflow-hidden shrink-0 shadow-xs">
                     {customAvatarUrl ? (
                       <img
                         src={customAvatarUrl}
@@ -919,11 +922,11 @@ export default function PerfilPage() {
 
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex items-center flex-wrap gap-2">
-                      <h1 className="text-xl font-bold text-[#1A1A1A] truncate">
+                      <h1 className="max-lg:font-b-display max-lg:text-[26px] max-lg:leading-8 max-lg:font-black max-lg:text-white lg:text-xl lg:font-bold lg:text-[#1A1A1A] truncate">
                         {profileName}
                       </h1>
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#FEF8EC] text-[#A16207] border border-[#E3A008]/40">
-                        <Sparkles className="h-3 w-3 text-[#E3A008]" />
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] max-lg:font-bold lg:font-semibold max-lg:bg-white/16 max-lg:text-white lg:bg-[#FEF8EC] lg:text-[#A16207] lg:border lg:border-[#E3A008]/40">
+                        <Sparkles className="h-3 w-3 max-lg:text-b-yellow lg:text-[#E3A008]" />
                         {ordersCount > 0
                           ? `Fidelidade Ativa • ${ordersCount} ${
                               ordersCount === 1 ? "pedido" : "pedidos"
@@ -932,75 +935,77 @@ export default function PerfilPage() {
                       </span>
                     </div>
 
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 text-xs text-[#717171]">
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 text-xs max-lg:font-semibold max-lg:text-white/86 lg:text-[#717171]">
                       <span className="inline-flex items-center gap-1 truncate">
-                        <Mail className="h-3.5 w-3.5 shrink-0 text-[#717171]" />
+                        <Mail className="h-3.5 w-3.5 shrink-0 max-lg:text-white/70 lg:text-[#717171]" />
                         {user.email}
                       </span>
-                      <span className="hidden sm:inline text-[#ECE7E0]">•</span>
+                      <span className="hidden sm:inline max-lg:text-white/40 lg:text-[#ECE7E0]">•</span>
                       <span className="inline-flex items-center gap-1 truncate">
-                        <Phone className="h-3.5 w-3.5 shrink-0 text-[#717171]" />
+                        <Phone className="h-3.5 w-3.5 shrink-0 max-lg:text-white/70 lg:text-[#717171]" />
                         {profilePhone || "Telefone não informado"}
                       </span>
                     </div>
                   </div>
                 </ScrollReveal>
+                {/* Redesign B (< 1024px): queijo escorrendo sob o topo vermelho */}
+                <MeltDrips band={10} variant="hero" className="lg:hidden -mx-5 mb-3" style={{ width: "calc(100% + 2.5rem)" }} />
 
                 {/* 2. Card de Pagamento (Fiel ao App Mobile) */}
-                <ScrollReveal className="mb-6">
+                <ScrollReveal className="max-lg:mb-4 lg:mb-6">
                   <button
                     type="button"
                     onClick={() => router.push("/perfil/pagamentos")}
-                    className="w-full text-left group cursor-pointer active:scale-[0.98] transition-transform"
+                    className="w-full text-left group cursor-pointer active:scale-[0.98] transition-transform max-lg:bg-[#FFE7A1] max-lg:rounded-[20px] max-lg:shadow-b-card max-lg:overflow-hidden"
                   >
-                    <div className="relative z-10 bg-white rounded-2xl border border-[#F0F0F0] px-4 pt-0 pb-3.5 shadow-xs">
+                    <div className="relative z-10 lg:bg-white lg:rounded-2xl lg:border lg:border-[#F0F0F0] px-4 pt-0 max-lg:pb-1 lg:pb-3.5 lg:shadow-xs">
                       <img
                         src="/assets/batatatopestendida.png"
                         alt="Batata Top"
                         className="w-[100px] h-[50px] -mt-2.5 object-contain object-left"
                       />
                       <div className="flex items-center">
-                        <div className="w-8 h-8 rounded-[10px] bg-white flex items-center justify-center mr-3 shrink-0">
-                          <CreditCard className="w-[18px] h-[18px] text-[#4A4A4A]" />
+                        <div className="max-lg:w-10 max-lg:h-10 max-lg:rounded-full lg:w-8 lg:h-8 lg:rounded-[10px] bg-white flex items-center justify-center mr-3 shrink-0">
+                          <CreditCard className="w-[18px] h-[18px] max-lg:text-b-red lg:text-[#4A4A4A]" />
                         </div>
-                        <span className="flex-1 text-[15px] font-bold text-[#1A1A1A]">
+                        <span className="flex-1 max-lg:font-b-display max-lg:text-[19px] max-lg:leading-6 max-lg:font-black max-lg:text-b-ink lg:text-[15px] lg:font-bold lg:text-[#1A1A1A]">
                           Pagamentos
                         </span>
-                        <ChevronRight className="w-4 h-4 text-[#CCCCCC] group-hover:translate-x-0.5 transition-transform shrink-0" />
+                        <ChevronRight className="w-4 h-4 max-lg:text-b-ink-secondary lg:text-[#CCCCCC] group-hover:translate-x-0.5 transition-transform shrink-0" />
                       </div>
                     </div>
-                    <div className="relative z-0 bg-[#EDEDED] rounded-b-2xl -mt-4 pt-[26px] pb-2.5 px-4 text-xs text-[#888888]">
+                    <div className="relative z-0 lg:bg-[#EDEDED] lg:rounded-b-2xl lg:-mt-4 lg:pt-[26px] max-lg:pb-4 lg:pb-2.5 px-4 max-lg:pl-[68px] max-lg:text-[13px] max-lg:leading-[18px] max-lg:font-semibold max-lg:text-b-ink-secondary lg:text-xs lg:text-[#888888]">
                       Gerencie suas formas de pagamento
                     </div>
                   </button>
                 </ScrollReveal>
 
                 {/* Atalho Notificações (Fiel ao App Mobile) */}
-                <ScrollReveal className={isAdmin ? "mb-4 border-b border-[#ECE7E0]" : "border-b border-[#ECE7E0]"}>
+                <ScrollReveal className={isAdmin ? "mb-4 max-lg:bg-white max-lg:rounded-[20px] max-lg:shadow-b-card max-lg:px-4 max-lg:py-1 lg:border-b lg:border-[#ECE7E0]" : "max-lg:mb-4 max-lg:bg-white max-lg:rounded-[20px] max-lg:shadow-b-card max-lg:px-4 max-lg:py-1 lg:border-b lg:border-[#ECE7E0]"}>
                   <Link
                     href="/notificacoes"
-                    className="w-full flex items-center justify-between py-4 px-1 text-left active:scale-[0.98] transition-transform group"
+                    className="w-full flex items-center justify-between max-lg:min-h-16 max-lg:py-2.5 lg:py-4 max-lg:px-0 px-1 text-left active:scale-[0.98] transition-transform group"
                   >
                     <div className="flex items-center gap-3.5 min-w-0 flex-1 pr-3">
-                      <div className="w-6 flex items-center justify-center text-[#717171] shrink-0">
+                      <div className="max-lg:w-10 max-lg:h-10 max-lg:rounded-full max-lg:bg-[#FFE7A1] max-lg:text-b-red lg:w-6 flex items-center justify-center lg:text-[#717171] shrink-0">
                         <Bell className="h-5 w-5" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="text-[15px] font-medium text-[#1A1A1A] truncate">
+                        <p className="max-lg:text-[15.5px] max-lg:font-extrabold max-lg:text-b-ink lg:text-[15px] lg:font-medium lg:text-[#1A1A1A] truncate">
                           Notificações
                         </p>
-                        <p className="text-xs text-[#717171] truncate mt-0.5">
+                        <p className="max-lg:text-[13px] max-lg:font-semibold max-lg:text-b-ink-secondary lg:text-xs lg:text-[#717171] truncate mt-0.5">
                           Avisos, promoções e atualizações
                         </p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       {unreadCount > 0 && (
-                        <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-[#C1440E] text-white text-[11px] font-bold inline-flex items-center justify-center leading-none">
+                        <span className="max-lg:min-w-6 max-lg:h-6 min-w-[20px] h-5 px-1.5 rounded-full max-lg:bg-b-red lg:bg-[#C1440E] text-white text-[11px] font-bold inline-flex items-center justify-center leading-none">
                           {unreadCount > 9 ? "9+" : unreadCount}
                         </span>
                       )}
-                      <ChevronRight className="h-4 w-4 text-[#717171] group-hover:translate-x-0.5 transition-transform shrink-0" />
+                      <ChevronRight className="h-4 w-4 max-lg:text-b-ink-secondary lg:text-[#717171] group-hover:translate-x-0.5 transition-transform shrink-0" />
                     </div>
                   </Link>
                 </ScrollReveal>
@@ -1011,28 +1016,28 @@ export default function PerfilPage() {
                     <button
                       type="button"
                       onClick={() => router.push("/admin")}
-                      className="w-full flex items-center justify-between p-3.5 rounded-xl bg-[#FEF8EC] border border-[#E3A008]/40 hover:bg-[#FEF8EC]/80 active:scale-[0.98] transition-all cursor-pointer text-left"
+                      className="w-full flex items-center justify-between p-3.5 max-lg:px-4 max-lg:min-h-16 max-lg:rounded-[20px] max-lg:bg-white max-lg:shadow-b-card lg:rounded-xl lg:bg-[#FEF8EC] lg:border lg:border-[#E3A008]/40 lg:hover:bg-[#FEF8EC]/80 active:scale-[0.98] transition-all cursor-pointer text-left"
                     >
                       <div className="flex items-center gap-3">
-                        <div className="h-8 w-8 rounded-lg bg-[#E3A008]/20 flex items-center justify-center text-[#A16207]">
+                        <div className="max-lg:h-10 max-lg:w-10 max-lg:rounded-full max-lg:bg-[#FFE7A1] max-lg:text-b-red lg:h-8 lg:w-8 lg:rounded-lg lg:bg-[#E3A008]/20 flex items-center justify-center lg:text-[#A16207]">
                           <ShieldAlert className="h-4 w-4" />
                         </div>
                         <div>
-                          <p className="text-sm font-bold text-[#1A1A1A]">
+                          <p className="text-sm font-bold max-lg:text-b-ink lg:text-[#1A1A1A]">
                             Painel Administrativo
                           </p>
-                          <p className="text-xs text-[#717171]">
+                          <p className="text-xs max-lg:text-b-ink-secondary lg:text-[#717171]">
                             Gerenciar pedidos, cardápio e cupons da loja
                           </p>
                         </div>
                       </div>
-                      <ChevronRight className="h-4 w-4 text-[#A16207]" />
+                      <ChevronRight className="h-4 w-4 max-lg:text-b-ink lg:text-[#A16207]" />
                     </button>
                   </ScrollReveal>
                 )}
 
                 {/* 3. Lista de Acordeões Expansíveis (Idêntico ao App Mobile) */}
-                <div className="divide-y divide-[#ECE7E0]">
+                <div className="max-lg:bg-white max-lg:rounded-[20px] max-lg:shadow-b-card max-lg:px-4 max-lg:py-1 divide-y max-lg:divide-b-border lg:divide-[#ECE7E0]">
                   {/* ACORDEÃO 1: Recompensas */}
                   <ScrollReveal>
                   <ProfileAccordionItem
@@ -1075,16 +1080,16 @@ export default function PerfilPage() {
                         isExpandedContent: activeSubPanel === "enderecos",
                         onPress: () => toggleSubPanel("conta", "enderecos"),
                         customContent: (
-                          <div className="p-3.5 rounded-xl bg-[#F7F5F0] border border-[#ECE7E0] space-y-3">
+                          <div className="p-3.5 rounded-xl max-lg:bg-b-cream lg:bg-[#F7F5F0] border max-lg:border-(--b-border) lg:border-[#ECE7E0] space-y-3">
                             <div className="flex items-center justify-between">
-                              <span className="text-xs font-bold text-[#1A1A1A]">
+                              <span className="text-xs font-bold max-lg:text-b-ink lg:text-[#1A1A1A]">
                                 Endereços de Entrega
                               </span>
                               {!showAddressForm && (
                                 <button
                                   type="button"
                                   onClick={() => setShowAddressForm(true)}
-                                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#C1440E] hover:underline cursor-pointer"
+                                  className="inline-flex items-center gap-1 text-xs font-semibold max-lg:text-b-red lg:text-[#C1440E] hover:underline cursor-pointer"
                                 >
                                   <Plus className="h-3.5 w-3.5" />
                                   <span>Adicionar novo</span>
@@ -1093,7 +1098,7 @@ export default function PerfilPage() {
                             </div>
 
                             {addressError && (
-                              <div className="p-2.5 rounded-lg bg-red-50 border border-red-200 text-xs text-[#E63535] flex items-center gap-2">
+                              <div className="p-2.5 rounded-lg bg-red-50 border border-red-200 text-xs max-lg:text-b-red lg:text-[#E63535] flex items-center gap-2">
                                 <AlertTriangle className="h-4 w-4 shrink-0" />
                                 <span>{addressError}</span>
                               </div>
@@ -1104,7 +1109,7 @@ export default function PerfilPage() {
                                 <AddressCardSkeleton />
                               </div>
                             ) : addresses.length === 0 && !showAddressForm ? (
-                              <p className="text-xs text-[#717171] text-center py-3">
+                              <p className="text-xs max-lg:text-b-ink-secondary lg:text-[#717171] text-center py-3">
                                 Nenhum endereço cadastrado ainda.
                               </p>
                             ) : (
@@ -1114,19 +1119,19 @@ export default function PerfilPage() {
                                     key={addr.id}
                                     className={`p-3 rounded-xl border relative bg-white ${
                                       addr.is_default
-                                        ? "border-[#E3A008] ring-1 ring-[#E3A008]/30"
-                                        : "border-[#ECE7E0]"
+                                        ? "max-lg:border-b-red lg:border-[#E3A008] ring-1 max-lg:ring-b-red/25 lg:ring-[#E3A008]/30"
+                                        : "max-lg:border-(--b-border) lg:border-[#ECE7E0]"
                                     }`}
                                   >
                                     <div className="pr-16">
-                                      <p className="font-semibold text-[#1A1A1A] text-xs sm:text-sm">
+                                      <p className="font-semibold max-lg:text-b-ink lg:text-[#1A1A1A] text-xs sm:text-sm">
                                         {addr.street}, {addr.number}
                                       </p>
-                                      <p className="text-xs text-[#717171]">
+                                      <p className="text-xs max-lg:text-b-ink-secondary lg:text-[#717171]">
                                         {addr.neighborhood} • {addr.city}/{addr.state}
                                       </p>
                                       {addr.is_default && (
-                                        <span className="inline-block mt-1 text-[10px] font-bold text-[#A16207] bg-[#FEF8EC] px-2 py-0.5 rounded-full uppercase">
+                                        <span className="inline-block mt-1 text-[10px] font-bold max-lg:text-b-ink lg:text-[#A16207] max-lg:bg-[#FFF0C2] lg:bg-[#FEF8EC] px-2 py-0.5 rounded-full uppercase">
                                           Padrão
                                         </span>
                                       )}
@@ -1137,7 +1142,7 @@ export default function PerfilPage() {
                                           variant="ghost"
                                           size="icon"
                                           onClick={() => handleSetDefault(addr.id)}
-                                          className="cursor-pointer h-7 w-7 text-[#717171] hover:text-[#E3A008]"
+                                          className="cursor-pointer h-7 w-7 max-lg:text-b-ink-secondary lg:text-[#717171] hover:text-[#E3A008]"
                                           title="Definir como padrão"
                                         >
                                           <Check className="h-4 w-4" />
@@ -1147,7 +1152,7 @@ export default function PerfilPage() {
                                         variant="ghost"
                                         size="icon"
                                         onClick={() => handleDeleteAddress(addr.id)}
-                                        className="cursor-pointer h-7 w-7 text-[#717171] hover:text-[#E63535]"
+                                        className="cursor-pointer h-7 w-7 max-lg:text-b-ink-secondary lg:text-[#717171] hover:text-[#E63535]"
                                         title="Excluir endereço"
                                       >
                                         <Trash2 className="h-4 w-4" />
@@ -1159,10 +1164,10 @@ export default function PerfilPage() {
                             )}
 
                             {showAddressForm && (
-                              <div className="p-3.5 bg-white border border-[#ECE7E0] rounded-xl space-y-3">
+                              <div className="p-3.5 bg-white border max-lg:border-(--b-border) lg:border-[#ECE7E0] rounded-xl space-y-3">
                                 <div className="grid grid-cols-2 gap-2.5">
                                   <div className="col-span-2">
-                                    <Label className="text-xs font-semibold text-[#717171]">
+                                    <Label className="text-xs font-semibold max-lg:text-b-ink-secondary lg:text-[#717171]">
                                       CEP
                                     </Label>
                                     <Input
@@ -1170,11 +1175,11 @@ export default function PerfilPage() {
                                       value={newAddress.cep}
                                       onChange={(e) => handleCepChange(e.target.value)}
                                       maxLength={9}
-                                      className="h-9 rounded-lg border-[#E5E7EB] text-xs"
+                                      className="h-9 rounded-lg max-lg:border-(--b-border) lg:border-[#E5E7EB] text-xs"
                                     />
                                   </div>
                                   <div className="col-span-2">
-                                    <Label className="text-xs font-semibold text-[#717171]">
+                                    <Label className="text-xs font-semibold max-lg:text-b-ink-secondary lg:text-[#717171]">
                                       Rua / Logradouro
                                     </Label>
                                     <Input
@@ -1186,11 +1191,11 @@ export default function PerfilPage() {
                                           street: e.target.value,
                                         })
                                       }
-                                      className="h-9 rounded-lg border-[#E5E7EB] text-xs"
+                                      className="h-9 rounded-lg max-lg:border-(--b-border) lg:border-[#E5E7EB] text-xs"
                                     />
                                   </div>
                                   <div>
-                                    <Label className="text-xs font-semibold text-[#717171]">
+                                    <Label className="text-xs font-semibold max-lg:text-b-ink-secondary lg:text-[#717171]">
                                       Número
                                     </Label>
                                     <Input
@@ -1202,11 +1207,11 @@ export default function PerfilPage() {
                                           number: e.target.value,
                                         })
                                       }
-                                      className="h-9 rounded-lg border-[#E5E7EB] text-xs"
+                                      className="h-9 rounded-lg max-lg:border-(--b-border) lg:border-[#E5E7EB] text-xs"
                                     />
                                   </div>
                                   <div>
-                                    <Label className="text-xs font-semibold text-[#717171]">
+                                    <Label className="text-xs font-semibold max-lg:text-b-ink-secondary lg:text-[#717171]">
                                       Bairro
                                     </Label>
                                     <Input
@@ -1218,17 +1223,17 @@ export default function PerfilPage() {
                                           neighborhood: e.target.value,
                                         })
                                       }
-                                      className="h-9 rounded-lg border-[#E5E7EB] text-xs"
+                                      className="h-9 rounded-lg max-lg:border-(--b-border) lg:border-[#E5E7EB] text-xs"
                                     />
                                   </div>
                                   <div className="col-span-2">
-                                    <Label className="text-xs font-semibold text-[#717171]">
+                                    <Label className="text-xs font-semibold max-lg:text-b-ink-secondary lg:text-[#717171]">
                                       Cidade / UF (área de entrega: Iacanga/SP)
                                     </Label>
                                     <Input
                                       value={`${newAddress.city || "Iacanga"} / ${newAddress.state || "SP"}`}
                                       disabled
-                                      className="h-9 rounded-lg border-[#E5E7EB] bg-[#F7F5F0] text-xs text-[#717171]"
+                                      className="h-9 rounded-lg max-lg:border-(--b-border) lg:border-[#E5E7EB] max-lg:bg-b-cream lg:bg-[#F7F5F0] text-xs max-lg:text-b-ink-secondary lg:text-[#717171]"
                                     />
                                   </div>
                                 </div>
@@ -1236,14 +1241,14 @@ export default function PerfilPage() {
                                   <button
                                     type="button"
                                     onClick={handleAddAddress}
-                                    className="flex-1 py-2 px-3 rounded-lg bg-[#E3A008] hover:bg-[#CA8A04] text-[#1F1B16] text-xs font-semibold active:scale-[0.98] transition-all cursor-pointer"
+                                    className="flex-1 py-2 px-3 max-lg:rounded-b-pill lg:rounded-lg max-lg:bg-b-red lg:bg-[#E3A008] lg:hover:bg-[#CA8A04] max-lg:text-white lg:text-[#1F1B16] text-xs font-semibold active:scale-[0.98] transition-all cursor-pointer"
                                   >
                                     Salvar Endereço
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => setShowAddressForm(false)}
-                                    className="py-2 px-3 rounded-lg border border-[#ECE7E0] text-xs font-medium text-[#717171] hover:text-[#1A1A1A] cursor-pointer"
+                                    className="py-2 px-3 rounded-lg border max-lg:border-(--b-border) lg:border-[#ECE7E0] text-xs font-medium max-lg:text-b-ink-secondary lg:text-[#717171] hover:text-[#1A1A1A] cursor-pointer"
                                   >
                                     Cancelar
                                   </button>
@@ -1260,23 +1265,23 @@ export default function PerfilPage() {
                         customContent: (
                           <form
                             onSubmit={handleSavePersonalData}
-                            className="p-4 rounded-xl bg-[#F7F5F0] border border-[#ECE7E0] space-y-3"
+                            className="p-4 rounded-xl max-lg:bg-b-cream lg:bg-[#F7F5F0] border max-lg:border-(--b-border) lg:border-[#ECE7E0] space-y-3"
                           >
                             <div className="space-y-2.5">
                               <div>
-                                <label className="block text-xs font-semibold text-[#1A1A1A] mb-1">
+                                <label className="block text-xs font-semibold max-lg:text-b-ink lg:text-[#1A1A1A] mb-1">
                                   Nome completo
                                 </label>
                                 <input
                                   type="text"
                                   value={profileName}
                                   onChange={(e) => setProfileName(e.target.value)}
-                                  className="w-full px-3 py-2 rounded-lg border border-[#E5E7EB] bg-white text-xs sm:text-sm text-[#1A1A1A] focus:outline-none focus:ring-2 focus:ring-[#E3A008]"
+                                  className="w-full px-3 py-2 rounded-lg border max-lg:border-(--b-border) lg:border-[#E5E7EB] bg-white text-xs sm:text-sm max-lg:text-b-ink lg:text-[#1A1A1A] focus:outline-none focus:ring-2 focus:ring-[#E3A008]"
                                 />
                               </div>
                               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                 <div>
-                                  <label className="block text-xs font-semibold text-[#1A1A1A] mb-1">
+                                  <label className="block text-xs font-semibold max-lg:text-b-ink lg:text-[#1A1A1A] mb-1">
                                     Telefone / WhatsApp
                                   </label>
                                   <input
@@ -1288,11 +1293,11 @@ export default function PerfilPage() {
                                       setProfilePhone(formatPhone(e.target.value))
                                     }
                                     placeholder="(14) 99999-9999"
-                                    className="w-full px-3 py-2 rounded-lg border border-[#E5E7EB] bg-white text-xs sm:text-sm text-[#1A1A1A] focus:outline-none focus:ring-2 focus:ring-[#E3A008]"
+                                    className="w-full px-3 py-2 rounded-lg border max-lg:border-(--b-border) lg:border-[#E5E7EB] bg-white text-xs sm:text-sm max-lg:text-b-ink lg:text-[#1A1A1A] focus:outline-none focus:ring-2 focus:ring-[#E3A008]"
                                   />
                                 </div>
                                 <div>
-                                  <label className="block text-xs font-semibold text-[#1A1A1A] mb-1">
+                                  <label className="block text-xs font-semibold max-lg:text-b-ink lg:text-[#1A1A1A] mb-1">
                                     CPF (opcional)
                                   </label>
                                   <input
@@ -1305,14 +1310,14 @@ export default function PerfilPage() {
                                     }
                                     onBlur={() => setCpfTouched(true)}
                                     placeholder="000.000.000-00"
-                                    className={`w-full px-3 py-2 rounded-lg border bg-white text-xs sm:text-sm text-[#1A1A1A] focus:outline-none focus:ring-2 ${
+                                    className={`w-full px-3 py-2 rounded-lg border bg-white text-xs sm:text-sm max-lg:text-b-ink lg:text-[#1A1A1A] focus:outline-none focus:ring-2 ${
                                       profileCpfError
                                         ? "border-[#E63535] focus:ring-[#E63535]"
-                                        : "border-[#E5E7EB] focus:ring-[#E3A008]"
+                                        : "max-lg:border-(--b-border) lg:border-[#E5E7EB] focus:ring-[#E3A008]"
                                     }`}
                                   />
                                   {profileCpfError && (
-                                    <p className="mt-1 text-[11px] font-semibold text-[#E63535]">
+                                    <p className="mt-1 text-[11px] font-semibold max-lg:text-b-red lg:text-[#E63535]">
                                       Insira um número de CPF válido.
                                     </p>
                                   )}
@@ -1324,8 +1329,8 @@ export default function PerfilPage() {
                               <p
                                 className={`text-xs font-medium ${
                                   profileFeedback.type === "success"
-                                    ? "text-[#22C55E]"
-                                    : "text-[#E63535]"
+                                    ? "max-lg:text-b-green lg:text-[#22C55E]"
+                                    : "max-lg:text-b-red lg:text-[#E63535]"
                                 }`}
                               >
                                 {profileFeedback.message}
@@ -1336,7 +1341,7 @@ export default function PerfilPage() {
                               <button
                                 type="submit"
                                 disabled={isSavingProfile}
-                                className="px-4 py-2 rounded-lg bg-[#E3A008] hover:bg-[#CA8A04] text-[#1F1B16] text-xs font-semibold active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50"
+                                className="px-4 py-2 max-lg:rounded-b-pill lg:rounded-lg max-lg:bg-b-red lg:bg-[#E3A008] lg:hover:bg-[#CA8A04] max-lg:text-white lg:text-[#1F1B16] text-xs font-semibold active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50"
                               >
                                 {isSavingProfile
                                   ? "Salvando..."
@@ -1344,7 +1349,7 @@ export default function PerfilPage() {
                               </button>
                               <Link
                                 href="/meus-dados"
-                                className="text-xs font-semibold text-[#717171] hover:text-[#1A1A1A] underline"
+                                className="text-xs font-semibold max-lg:text-b-ink-secondary lg:text-[#717171] hover:text-[#1A1A1A] underline"
                               >
                                 Abrir página completa de dados
                               </Link>
@@ -1374,19 +1379,19 @@ export default function PerfilPage() {
                         isExpandedContent: activeSubPanel === "notificacoes",
                         onPress: () => toggleSubPanel("seguranca", "notificacoes"),
                         customContent: (
-                          <div className="p-4 rounded-xl bg-[#F7F5F0] border border-[#ECE7E0] space-y-4 text-xs">
+                          <div className="p-4 rounded-xl max-lg:bg-b-cream lg:bg-[#F7F5F0] border max-lg:border-(--b-border) lg:border-[#ECE7E0] space-y-4 text-xs">
                             {/* Bloco 1: Comunicações de pedidos */}
                             <div className="space-y-2.5">
                               <div>
-                                <p className="text-sm font-bold text-[#1A1A1A]">
+                                <p className="text-sm font-bold max-lg:text-b-ink lg:text-[#1A1A1A]">
                                   Comunicações de pedidos
                                 </p>
-                                <p className="text-[#717171] mt-0.5 leading-relaxed">
+                                <p className="max-lg:text-b-ink-secondary lg:text-[#717171] mt-0.5 leading-relaxed">
                                   Notificações sobre os pedidos são importantes para acompanhar as etapas do seu pedido
                                 </p>
                               </div>
                               <div className="flex items-center justify-between pt-1">
-                                <span className="font-medium text-sm text-[#1A1A1A]">
+                                <span className="font-medium text-sm max-lg:text-b-ink lg:text-[#1A1A1A]">
                                   Notificações
                                 </span>
                                 <button
@@ -1399,8 +1404,8 @@ export default function PerfilPage() {
                                   }
                                   className={`h-6 w-11 rounded-full transition-colors p-0.5 cursor-pointer disabled:opacity-60 ${
                                     notifPrefs.notify_orders_push
-                                      ? "bg-[#E3A008]"
-                                      : "bg-[#E5E7EB]"
+                                      ? "max-lg:bg-b-red lg:bg-[#E3A008]"
+                                      : "max-lg:bg-[#E9DFCC] lg:bg-[#E5E7EB]"
                                   }`}
                                 >
                                   <span
@@ -1415,12 +1420,12 @@ export default function PerfilPage() {
                             </div>
 
                             {/* Bloco 2: Comunicação de promoções */}
-                            <div className="border-t border-[#ECE7E0] pt-3.5 space-y-3">
+                            <div className="border-t max-lg:border-(--b-border) lg:border-[#ECE7E0] pt-3.5 space-y-3">
                               <div>
-                                <p className="text-sm font-bold text-[#1A1A1A]">
+                                <p className="text-sm font-bold max-lg:text-b-ink lg:text-[#1A1A1A]">
                                   Comunicação de promoções
                                 </p>
-                                <p className="text-[#717171] mt-0.5 leading-relaxed">
+                                <p className="max-lg:text-b-ink-secondary lg:text-[#717171] mt-0.5 leading-relaxed">
                                   Mantenha ativado para receber novidades e promoções do Batata Top. Caso desative, em até 24 horas você deixará de recebê-las
                                 </p>
                               </div>
@@ -1449,7 +1454,7 @@ export default function PerfilPage() {
                                   key={key}
                                   className="flex items-center justify-between py-0.5"
                                 >
-                                  <span className="font-medium text-sm text-[#1A1A1A]">
+                                  <span className="font-medium text-sm max-lg:text-b-ink lg:text-[#1A1A1A]">
                                     {label}
                                   </span>
                                   <button
@@ -1460,8 +1465,8 @@ export default function PerfilPage() {
                                     onClick={() => handleToggleNotification(key)}
                                     className={`h-6 w-11 rounded-full transition-colors p-0.5 cursor-pointer disabled:opacity-60 ${
                                       notifPrefs[key]
-                                        ? "bg-[#E3A008]"
-                                        : "bg-[#E5E7EB]"
+                                        ? "max-lg:bg-b-red lg:bg-[#E3A008]"
+                                        : "max-lg:bg-[#E9DFCC] lg:bg-[#E5E7EB]"
                                     }`}
                                   >
                                     <span
@@ -1538,11 +1543,11 @@ export default function PerfilPage() {
                 </div>
 
                 {/* 4. Botão Sair da Conta com Modal de Confirmação */}
-                <div className="mt-6 pt-4 border-t border-[#ECE7E0]">
+                <div className="mt-6 lg:pt-4 lg:border-t lg:border-[#ECE7E0]">
                   <button
                     type="button"
                     onClick={() => setLogoutModalOpen(true)}
-                    className="w-full py-3.5 px-4 rounded-xl border border-[#ECE7E0] hover:bg-red-50 text-[#C1440E] hover:text-[#E63535] font-semibold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-all cursor-pointer"
+                    className="w-full max-lg:min-h-[52px] py-3.5 px-4 max-lg:rounded-b-pill lg:rounded-xl max-lg:bg-white max-lg:border-[1.5px] max-lg:border-(--b-border) max-lg:shadow-b-card max-lg:text-b-red max-lg:font-extrabold max-lg:text-[15px] border lg:border-[#ECE7E0] lg:hover:bg-red-50 lg:text-[#C1440E] lg:hover:text-[#E63535] lg:font-semibold lg:text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-all cursor-pointer"
                   >
                     <LogOut className="h-4 w-4" />
                     <span>Sair da conta</span>
@@ -1551,10 +1556,10 @@ export default function PerfilPage() {
 
                 {/* Rodapé Institucional */}
                 <div className="text-center pt-6 pb-1 space-y-1">
-                  <p className="text-xs font-semibold text-[#717171]">
+                  <p className="text-xs font-semibold max-lg:text-b-ink-secondary lg:text-[#717171]">
                     Batata Top Delivery • Versão 2.2
                   </p>
-                  <p className="text-[11px] text-[#717171]/80">
+                  <p className="text-[11px] max-lg:text-b-ink-muted lg:text-[#717171]/80">
                     66.599.795 QUEILA LAIS MARQUES DA SILVA • CNPJ: 66.599.795/0001-04
                   </p>
                 </div>
@@ -1569,26 +1574,26 @@ export default function PerfilPage() {
          ========================================================= */}
       {logoutModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-150">
-          <div className="bg-white rounded-2xl border border-[#ECE7E0] max-w-sm w-full p-6 shadow-xl space-y-4">
+          <div className="bg-white max-lg:rounded-[20px] max-lg:font-b-body lg:rounded-2xl border max-lg:border-(--b-border) lg:border-[#ECE7E0] max-w-sm w-full p-6 shadow-xl space-y-4">
             <div className="flex items-center justify-between">
-              <div className="h-10 w-10 rounded-full bg-[#FEF8EC] text-[#C1440E] flex items-center justify-center">
+              <div className="h-10 w-10 rounded-full max-lg:bg-[#FFF0C2] lg:bg-[#FEF8EC] max-lg:text-b-red lg:text-[#C1440E] flex items-center justify-center">
                 <LogOut className="h-5 w-5" />
               </div>
               <button
                 type="button"
                 disabled={isLoggingOut}
                 onClick={() => setLogoutModalOpen(false)}
-                className="h-8 w-8 rounded-full hover:bg-[#F7F5F0] flex items-center justify-center text-[#717171] cursor-pointer disabled:opacity-50"
+                className="h-8 w-8 rounded-full hover:bg-[#F7F5F0] flex items-center justify-center max-lg:text-b-ink-secondary lg:text-[#717171] cursor-pointer disabled:opacity-50"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             <div className="text-center space-y-1.5">
-              <h2 className="text-lg font-extrabold text-[#1A1A1A] leading-snug">
+              <h2 className="max-lg:font-b-display max-lg:font-black max-lg:text-b-ink text-lg lg:font-extrabold lg:text-[#1A1A1A] leading-snug">
                 Quer que sua conta seja lembrada no próximo acesso?
               </h2>
-              <p className="text-xs sm:text-sm text-[#717171] leading-relaxed">
+              <p className="text-xs sm:text-sm max-lg:text-b-ink-secondary lg:text-[#717171] leading-relaxed">
                 Quando você entrar novamente por este aparelho, a conta (junto com informações sobre pedidos e pagamentos) será lembrada.
               </p>
             </div>
@@ -1598,7 +1603,7 @@ export default function PerfilPage() {
                 type="button"
                 disabled={isLoggingOut}
                 onClick={() => handleConfirmSignOut(false)}
-                className="w-full py-3 px-4 rounded-xl bg-[#E3A008] hover:bg-[#CA8A04] text-[#1A1A1A] text-sm font-extrabold active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50"
+                className="w-full max-lg:min-h-12 py-3 px-4 max-lg:rounded-b-pill lg:rounded-xl max-lg:bg-b-red max-lg:text-white lg:bg-[#E3A008] lg:hover:bg-[#CA8A04] lg:text-[#1A1A1A] text-sm font-extrabold active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50"
               >
                 {isLoggingOut ? "Saindo..." : "Sim, lembrar minha conta"}
               </button>
@@ -1606,7 +1611,7 @@ export default function PerfilPage() {
                 type="button"
                 disabled={isLoggingOut}
                 onClick={() => handleConfirmSignOut(true)}
-                className="w-full py-3 px-4 rounded-xl bg-white border-[1.5px] border-[#E3A008] hover:bg-[#FEF8EC] text-[#1A1A1A] text-sm font-bold active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50"
+                className="w-full max-lg:min-h-12 py-3 px-4 max-lg:rounded-b-pill lg:rounded-xl bg-white border-[1.5px] max-lg:border-(--b-border) lg:border-[#E3A008] lg:hover:bg-[#FEF8EC] max-lg:text-b-ink-secondary lg:text-[#1A1A1A] text-sm max-lg:font-extrabold lg:font-bold active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50"
               >
                 Não, esquecer minha conta
               </button>
@@ -1620,17 +1625,17 @@ export default function PerfilPage() {
          ========================================================= */}
       {deleteModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-150">
-          <div className="bg-white rounded-2xl border border-[#ECE7E0] max-w-md w-full p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+          <div className="bg-white max-lg:rounded-[20px] max-lg:font-b-body lg:rounded-2xl border max-lg:border-(--b-border) lg:border-[#ECE7E0] max-w-md w-full p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="h-9 w-9 rounded-xl bg-red-50 text-[#E63535] flex items-center justify-center">
+                <div className="h-9 w-9 max-lg:rounded-full lg:rounded-xl max-lg:bg-[#FDE3E1] max-lg:text-b-red lg:bg-red-50 lg:text-[#E63535] flex items-center justify-center">
                   <Trash2 className="h-5 w-5" />
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-[#1A1A1A]">
+                  <h2 className="max-lg:font-b-display max-lg:text-[17px] max-lg:font-black max-lg:text-b-ink lg:text-base lg:font-bold lg:text-[#1A1A1A]">
                     Exclusão de Conta (LGPD)
                   </h2>
-                  <p className="text-[11px] text-[#717171]">
+                  <p className="text-[11px] max-lg:text-b-ink-secondary lg:text-[#717171]">
                     Ação permanente e irreversível
                   </p>
                 </div>
@@ -1638,20 +1643,20 @@ export default function PerfilPage() {
               <button
                 type="button"
                 onClick={() => setDeleteModalOpen(false)}
-                className="h-8 w-8 rounded-full hover:bg-[#F7F5F0] flex items-center justify-center text-[#717171] cursor-pointer"
+                className="h-8 w-8 rounded-full hover:bg-[#F7F5F0] flex items-center justify-center max-lg:text-b-ink-secondary lg:text-[#717171] cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-[#F7F5F0] border border-[#ECE7E0] text-xs space-y-2 text-[#717171]">
+            <div className="p-3.5 rounded-xl max-lg:bg-b-cream lg:bg-[#F7F5F0] border max-lg:border-(--b-border) lg:border-[#ECE7E0] text-xs space-y-2 max-lg:text-b-ink-secondary lg:text-[#717171]">
               <p>
-                <strong className="text-[#1A1A1A]">Dados excluídos:</strong> Perfil, nome, CPF, e-mail, telefone e endereços cadastrados.
+                <strong className="max-lg:text-b-ink lg:text-[#1A1A1A]">Dados excluídos:</strong> Perfil, nome, CPF, e-mail, telefone e endereços cadastrados.
               </p>
               <p>
-                <strong className="text-[#1A1A1A]">Histórico fiscal:</strong> Pedidos faturados são anonimizados e retidos por 5 anos conforme obrigação legal.
+                <strong className="max-lg:text-b-ink lg:text-[#1A1A1A]">Histórico fiscal:</strong> Pedidos faturados são anonimizados e retidos por 5 anos conforme obrigação legal.
               </p>
-              <p className="text-[#E63535] font-semibold">
+              <p className="max-lg:text-b-red lg:text-[#E63535] font-semibold">
                 Atenção: Esta ação é irreversível e não poderá ser desfeita.
               </p>
             </div>
@@ -1659,7 +1664,7 @@ export default function PerfilPage() {
             {!deleteProtocol ? (
               <form onSubmit={handleDeleteAccountSubmit} className="space-y-3.5">
                 <div>
-                  <label className="block text-xs font-semibold text-[#1A1A1A] mb-1">
+                  <label className="block text-xs font-semibold max-lg:text-b-ink lg:text-[#1A1A1A] mb-1">
                     Motivo da exclusão (opcional)
                   </label>
                   <input
@@ -1667,25 +1672,25 @@ export default function PerfilPage() {
                     value={deleteReason}
                     onChange={(e) => setDeleteReason(e.target.value)}
                     placeholder="Conte-nos brevemente o motivo..."
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] text-xs sm:text-sm text-[#1A1A1A] focus:outline-none focus:ring-2 focus:ring-[#E3A008]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border max-lg:border-(--b-border) lg:border-[#E5E7EB] text-xs sm:text-sm max-lg:text-b-ink lg:text-[#1A1A1A] focus:outline-none focus:ring-2 focus:ring-[#E3A008]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#1A1A1A] mb-1">
-                    Digite <span className="font-mono font-bold text-[#E63535]">EXCLUIR</span> para confirmar:
+                  <label className="block text-xs font-semibold max-lg:text-b-ink lg:text-[#1A1A1A] mb-1">
+                    Digite <span className="font-mono font-bold max-lg:text-b-red lg:text-[#E63535]">EXCLUIR</span> para confirmar:
                   </label>
                   <input
                     type="text"
                     value={confirmDeleteWord}
                     onChange={(e) => setConfirmDeleteWord(e.target.value)}
                     placeholder='Digite "EXCLUIR"'
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-red-200 text-xs sm:text-sm font-bold uppercase text-[#1A1A1A] placeholder:normal-case placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-[#E63535]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-red-200 text-xs sm:text-sm font-bold uppercase max-lg:text-b-ink lg:text-[#1A1A1A] placeholder:normal-case placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-[#E63535]"
                   />
                 </div>
 
                 {deleteModalError && (
-                  <p className="text-xs text-[#E63535] font-medium">
+                  <p className="text-xs max-lg:text-b-red lg:text-[#E63535] font-medium">
                     {deleteModalError}
                   </p>
                 )}
@@ -1694,7 +1699,7 @@ export default function PerfilPage() {
                   <button
                     type="button"
                     onClick={() => setDeleteModalOpen(false)}
-                    className="flex-1 py-2.5 px-4 rounded-xl border border-[#ECE7E0] text-xs font-semibold text-[#1A1A1A] hover:bg-[#F7F5F0] cursor-pointer"
+                    className="flex-1 max-lg:min-h-11 py-2.5 px-4 max-lg:rounded-b-pill lg:rounded-xl border max-lg:border-[1.5px] max-lg:border-(--b-border) lg:border-[#ECE7E0] text-xs max-lg:font-extrabold lg:font-semibold max-lg:text-b-ink-secondary lg:text-[#1A1A1A] lg:hover:bg-[#F7F5F0] cursor-pointer"
                   >
                     Cancelar
                   </button>
@@ -1704,7 +1709,7 @@ export default function PerfilPage() {
                       confirmDeleteWord.trim().toUpperCase() !== "EXCLUIR" ||
                       isDeletingAccount
                     }
-                    className="flex-1 py-2.5 px-4 rounded-xl bg-[#E63535] hover:bg-[#C1440E] text-white text-xs font-semibold active:scale-[0.98] transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                    className="flex-1 max-lg:min-h-11 py-2.5 px-4 max-lg:rounded-b-pill lg:rounded-xl max-lg:bg-b-red lg:bg-[#E63535] lg:hover:bg-[#C1440E] text-white text-xs max-lg:font-extrabold lg:font-semibold active:scale-[0.98] transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                   >
                     {isDeletingAccount
                       ? "Processando..."
@@ -1716,7 +1721,7 @@ export default function PerfilPage() {
                   <Link
                     href="/perfil/seguranca#excluir-conta"
                     onClick={() => setDeleteModalOpen(false)}
-                    className="text-[11px] font-semibold text-[#717171] hover:text-[#1A1A1A] underline"
+                    className="text-[11px] font-semibold max-lg:text-b-ink-secondary lg:text-[#717171] hover:text-[#1A1A1A] underline"
                   >
                     Abrir Central de Segurança e Portabilidade completa
                   </Link>
@@ -1726,7 +1731,7 @@ export default function PerfilPage() {
               <div className="space-y-3 text-xs">
                 <div className="p-3.5 rounded-xl bg-green-50 border border-green-200 text-green-900 space-y-1.5">
                   <p className="font-bold text-green-800 flex items-center gap-1.5">
-                    <CheckCircle2 className="h-4 w-4 text-[#22C55E]" />
+                    <CheckCircle2 className="h-4 w-4 max-lg:text-b-green lg:text-[#22C55E]" />
                     Solicitação registrada!
                   </p>
                   <p>
@@ -1739,7 +1744,7 @@ export default function PerfilPage() {
                 <button
                   type="button"
                   onClick={() => handleConfirmSignOut(true)}
-                  className="w-full py-2.5 px-4 rounded-xl bg-[#1A1A1A] text-white font-semibold text-xs cursor-pointer"
+                  className="w-full max-lg:min-h-11 py-2.5 px-4 max-lg:rounded-b-pill lg:rounded-xl max-lg:bg-b-ink max-lg:text-b-yellow max-lg:font-extrabold lg:bg-[#1A1A1A] lg:text-white lg:font-semibold text-xs cursor-pointer"
                 >
                   Encerrar sessão e voltar ao início
                 </button>

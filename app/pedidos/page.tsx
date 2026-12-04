@@ -13,6 +13,7 @@ import { isOrderAwaitingPix, isOrderUnderpaidReview } from "@/lib/order-status-h
 import { FeedbackModal } from "@/components/feedback-modal"
 import { ScrollReveal } from "@/components/ui/scroll-reveal"
 import { PedidosSkeleton } from "@/components/skeletons/pedidos-skeleton"
+import { BAccountHeader } from "@/components/b-account-header"
 import {
   ChevronLeft,
   ChevronRight,
@@ -41,7 +42,10 @@ function getAdicionalLabel(a: any): string {
 function MinimalHeader({ title = "Pedidos" }: { title?: string }) {
   const router = useRouter()
   return (
-    <div className="sticky top-0 z-30 bg-white border-b border-[#ECE7E0]">
+    <>
+    {/* Redesign B (< 1024px): topo vermelho com queijo (port de Batatop-app/components/orders/OrderHeaderB.js) */}
+    <BAccountHeader title={title} onBack={() => router.push("/cardapio")} />
+    <div className="max-lg:hidden sticky top-0 z-30 bg-white border-b border-[#ECE7E0]">
       <div className="container mx-auto px-4 max-w-2xl h-14 flex items-center justify-between">
         <button
           onClick={() => router.push("/cardapio")}
@@ -54,6 +58,7 @@ function MinimalHeader({ title = "Pedidos" }: { title?: string }) {
         <div className="w-8" />
       </div>
     </div>
+    </>
   )
 }
 
@@ -61,8 +66,8 @@ function MinimalHeader({ title = "Pedidos" }: { title?: string }) {
 function PulsingDot() {
   return (
     <span className="relative flex h-2.5 w-2.5">
-      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#E3A008] opacity-75" />
-      <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#E3A008]" />
+      <span className="animate-ping motion-reduce:animate-none absolute inline-flex h-full w-full rounded-full max-lg:bg-b-red lg:bg-[#E3A008] opacity-75" />
+      <span className="relative inline-flex rounded-full h-2.5 w-2.5 max-lg:bg-b-red lg:bg-[#E3A008]" />
     </span>
   )
 }
@@ -112,18 +117,18 @@ function SegmentedProgressBar({
           return (
             <div
               key={stepIdx}
-              className="flex-1 h-1 rounded-full bg-[#E8E8E8] overflow-hidden relative"
+              className="flex-1 max-lg:h-1.5 lg:h-1 rounded-full max-lg:bg-[#E9DFCC] lg:bg-[#E8E8E8] overflow-hidden relative"
             >
               {isCompleted ? (
-                <div className="absolute inset-0 bg-[#E3A008]" />
+                <div className="absolute inset-0 max-lg:bg-b-red lg:bg-[#E3A008]" />
               ) : isCurrent ? (
-                <div className="absolute inset-0 bg-[#E3A008] animate-pulse" />
+                <div className="absolute inset-0 max-lg:bg-b-red lg:bg-[#E3A008] animate-pulse motion-reduce:animate-none" />
               ) : null}
             </div>
           )
         })}
       </div>
-      <p className="text-xs font-bold text-[#3E3E3E] mt-2">{statusText}</p>
+      <p className="max-lg:text-[12.5px] max-lg:text-b-ink-secondary lg:text-xs font-bold lg:text-[#3E3E3E] mt-2">{statusText}</p>
     </div>
   )
 }
@@ -164,61 +169,61 @@ function ActiveOrderCard({
   return (
     <div
       onClick={() => onDetails(order.id)}
-      className="bg-white rounded-2xl border border-[#ECE7E0] p-4 sm:p-5 shadow-xs hover:shadow-md transition-all cursor-pointer select-none"
+      className="bg-white max-lg:rounded-[20px] lg:rounded-2xl border max-lg:border-(--b-border) lg:border-[#ECE7E0] p-4 lg:p-5 max-lg:shadow-b-card lg:shadow-xs lg:hover:shadow-md transition-all cursor-pointer select-none"
     >
       {/* Cabeçalho do Card */}
-      <div className="flex items-center justify-between pb-3 border-b border-[#F5F2ED]">
+      <div className="flex items-center justify-between lg:pb-3 lg:border-b lg:border-[#F5F2ED]">
         <div className="flex items-center gap-3">
           <img
             src="/brand/logo.png"
             alt="Batata Top"
-            className="w-10 h-10 rounded-xl object-contain shrink-0"
+            className="w-[52px] h-[52px] lg:w-10 lg:h-10 lg:rounded-xl object-contain shrink-0"
           />
           <div>
-            <h3 className="text-sm font-extrabold text-[#1F1B16] leading-tight">Batata Top</h3>
-            <p className="text-xs font-semibold text-[#6B6157]">
+            <h3 className="max-lg:font-b-display max-lg:text-[17px] max-lg:leading-[22px] max-lg:font-black max-lg:text-b-ink lg:text-sm lg:font-extrabold lg:text-[#1F1B16] lg:leading-tight">Batata Top</h3>
+            <p className="max-lg:text-[12.5px] max-lg:font-bold max-lg:text-b-ink-secondary max-lg:mt-px lg:text-xs lg:font-semibold lg:text-[#6B6157]">
               Pedido #{num} • {deliveryTypeLabel}
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-sm font-extrabold text-[#1F1B16]">
+          <span className="max-lg:text-[15.5px] max-lg:font-black max-lg:text-b-ink lg:text-sm lg:font-extrabold lg:text-[#1F1B16]">
             R$ {Number(order.total || 0).toFixed(2).replace(".", ",")}
           </span>
-          <ChevronRight className="w-4 h-4 text-[#9C9188]" />
+          <ChevronRight className="w-4 h-4 max-lg:text-b-ink-muted lg:text-[#9C9188]" />
         </div>
       </div>
 
       {/* Faixa de Status Estilo iFood */}
       <div className="mt-3">
         {underpaidReview ? (
-          <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FEF3C7] text-[#B45309] text-xs font-bold">
-            <AlertCircle className="w-4 h-4 shrink-0 text-[#D97706]" />
+          <div className="flex items-center gap-2 px-3 max-lg:py-[9px] lg:py-2 max-lg:rounded-[14px] lg:rounded-xl max-lg:text-[13px] max-lg:font-extrabold lg:text-xs lg:font-bold max-lg:bg-[#FFF0C2] max-lg:text-b-ink lg:bg-[#FEF3C7] lg:text-[#B45309]">
+            <AlertCircle className="w-4 h-4 shrink-0 max-lg:text-b-cardboard lg:text-[#D97706]" />
             <span className="truncate">Pagamento em revisão • Em análise pela loja</span>
           </div>
         ) : awaitingPix ? (
-          <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FEF3C7] text-[#B45309] text-xs font-bold">
-            <Clock className="w-4 h-4 shrink-0 text-[#D97706]" />
+          <div className="flex items-center gap-2 px-3 max-lg:py-[9px] lg:py-2 max-lg:rounded-[14px] lg:rounded-xl max-lg:text-[13px] max-lg:font-extrabold lg:text-xs lg:font-bold max-lg:bg-[#FDE3E1] max-lg:text-b-red lg:bg-[#FEF3C7] lg:text-[#B45309]">
+            <Clock className="w-4 h-4 shrink-0 max-lg:text-b-red lg:text-[#D97706]" />
             <span className="truncate">Aguardando pagamento Pix • Toque para pagar</span>
           </div>
         ) : order.status === "out_for_delivery" ? (
-          <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#DBEAFE] text-[#1E40AF] text-xs font-bold">
-            <Bike className="w-4 h-4 shrink-0 text-[#1E40AF]" />
+          <div className="flex items-center gap-2 px-3 max-lg:py-[9px] lg:py-2 max-lg:rounded-[14px] lg:rounded-xl max-lg:text-[13px] max-lg:font-extrabold lg:text-xs lg:font-bold max-lg:bg-[#FFE7A1] max-lg:text-b-ink lg:bg-[#DBEAFE] lg:text-[#1E40AF]">
+            <Bike className="w-4 h-4 shrink-0 max-lg:text-b-red lg:text-[#1E40AF]" />
             <span className="truncate">A Batata Top saiu para entrega!</span>
           </div>
         ) : order.status === "ready" ? (
-          <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold">
-            <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
+          <div className="flex items-center gap-2 px-3 max-lg:py-[9px] lg:py-2 max-lg:rounded-[14px] lg:rounded-xl max-lg:text-[13px] max-lg:font-extrabold lg:text-xs lg:font-bold max-lg:bg-[#E3F3E8] max-lg:text-b-green lg:bg-emerald-50 lg:text-emerald-700">
+            <CheckCircle2 className="w-4 h-4 shrink-0 max-lg:text-b-green lg:text-emerald-600" />
             <span className="truncate">Pedido pronto!</span>
           </div>
         ) : order.status === "pending" || order.status === "confirmed" ? (
-          <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FEF3C7] text-[#B45309] text-xs font-bold">
+          <div className="flex items-center gap-2 px-3 max-lg:py-[9px] lg:py-2 max-lg:rounded-[14px] lg:rounded-xl max-lg:text-[13px] max-lg:font-extrabold lg:text-xs lg:font-bold max-lg:bg-[#FFF0C2] max-lg:text-b-ink lg:bg-[#FEF3C7] lg:text-[#B45309]">
             <PulsingDot />
             <span className="truncate">Pedido recebido • Aguardando preparo</span>
           </div>
         ) : (
-          <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FEF3C7] text-[#B45309] text-xs font-bold">
+          <div className="flex items-center gap-2 px-3 max-lg:py-[9px] lg:py-2 max-lg:rounded-[14px] lg:rounded-xl max-lg:text-[13px] max-lg:font-extrabold lg:text-xs lg:font-bold max-lg:bg-[#FFE7A1] max-lg:text-b-ink lg:bg-[#FEF3C7] lg:text-[#B45309]">
             <PulsingDot />
             <span className="truncate">Seu pedido está sendo preparado</span>
           </div>
@@ -229,7 +234,7 @@ function ActiveOrderCard({
       <SegmentedProgressBar status={order.status} isUnderpaidReview={underpaidReview} />
 
       {/* Lista de Itens Rica dentro do Card */}
-      <div className="py-2.5 space-y-2 border-y border-[#F5F2ED]">
+      <div className="max-lg:mt-2.5 py-2.5 space-y-2 border-y max-lg:border-(--b-border) lg:border-[#F5F2ED]">
         {Array.isArray(order.items) && order.items.length > 0 ? (
           order.items.map((item: any, idx: number) => {
             if (!item || typeof item !== "object") return null
@@ -244,15 +249,15 @@ function ActiveOrderCard({
             const itemTotal = (Number(item.price || 0) + adicsTotal) * Number(item.quantity || 1)
 
             return (
-              <div key={idx} className="text-xs">
+              <div key={idx} className="max-lg:text-[13.5px] lg:text-xs">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="w-5 h-5 rounded-md bg-[#FEF8EC] text-[#A16207] text-[11px] font-black flex items-center justify-center shrink-0">
+                    <span className="max-lg:w-[22px] max-lg:h-[22px] lg:w-5 lg:h-5 max-lg:rounded-[8px] lg:rounded-md max-lg:bg-b-cream-dark max-lg:text-b-ink max-lg:text-xs lg:bg-[#FEF8EC] lg:text-[#A16207] lg:text-[11px] font-black flex items-center justify-center shrink-0">
                       {item.quantity}
                     </span>
-                    <span className="font-bold text-[#1F1B16] truncate">{item.name}</span>
+                    <span className="font-bold max-lg:text-b-ink lg:text-[#1F1B16] truncate">{item.name}</span>
                   </div>
-                  <span className="font-bold text-[#1F1B16] shrink-0">
+                  <span className="font-bold max-lg:text-b-ink lg:text-[#1F1B16] shrink-0">
                     R$ {itemTotal.toFixed(2).replace(".", ",")}
                   </span>
                 </div>
@@ -263,10 +268,10 @@ function ActiveOrderCard({
                       const aPrice = Number((isObj ? a.price ?? a.preco : 0) || 0)
                       const aQty = Number((isObj ? a.quantity : 1) || 1)
                       return (
-                        <p key={aIdx} className="text-[11px] text-[#6B6157] flex items-center justify-between">
+                        <p key={aIdx} className="max-lg:text-xs max-lg:font-semibold max-lg:text-b-ink-secondary lg:text-[11px] lg:text-[#6B6157] flex items-center justify-between">
                           <span>+ {aQty}x {getAdicionalLabel(a) || "Adicional"}</span>
                           {aPrice > 0 && (
-                            <span className="text-emerald-700 font-bold ml-1">
+                            <span className="max-lg:text-b-green lg:text-emerald-700 font-bold ml-1">
                               + R$ {(aPrice * aQty).toFixed(2).replace(".", ",")}
                             </span>
                           )}
@@ -276,23 +281,23 @@ function ActiveOrderCard({
                   </div>
                 )}
                 {item.notes && (
-                  <p className="text-[11px] text-[#9C9188] italic pl-7 mt-0.5">Obs: {item.notes}</p>
+                  <p className="max-lg:text-[11.5px] max-lg:text-b-ink-muted lg:text-[11px] lg:text-[#9C9188] italic pl-7 mt-0.5">Obs: {item.notes}</p>
                 )}
               </div>
             )
           })
         ) : (
-          <p className="text-xs text-[#9C9188] italic">Itens indisponíveis</p>
+          <p className="max-lg:text-[12.5px] max-lg:text-b-ink-muted lg:text-xs lg:text-[#9C9188] italic">Itens indisponíveis</p>
         )}
       </div>
 
       {/* Linha Sutil de Resumo */}
-      <div className="pt-2 text-xs text-[#6B6157] font-medium">
+      <div className="pt-2 max-lg:text-[12.5px] max-lg:font-semibold max-lg:text-b-ink-secondary lg:text-xs lg:text-[#6B6157] lg:font-medium">
         Pagamento: {paymentLabel} • Entrega: {freteText}
       </div>
 
       {/* Toque para Acompanhar */}
-      <div className="mt-3 pt-2.5 border-t border-[#F5F2ED] flex items-center justify-between text-xs font-bold text-[#B45309]">
+      <div className="mt-3 max-lg:min-h-11 max-lg:px-4 max-lg:rounded-b-pill max-lg:border-[1.5px] max-lg:border-b-red max-lg:text-b-red max-lg:text-[14.5px] max-lg:font-extrabold lg:pt-2.5 lg:border-t lg:border-[#F5F2ED] flex items-center justify-between lg:text-xs lg:font-bold lg:text-[#B45309]">
         <span>
           {underpaidReview
             ? "Ver detalhes da revisão do pagamento"
@@ -354,43 +359,45 @@ function CompletedOrderCard({
   return (
     <div
       onClick={() => onDetails(order.id)}
-      className="bg-white rounded-2xl border border-[#ECE7E0] p-4 sm:p-5 shadow-xs hover:shadow-md transition-all cursor-pointer select-none"
+      className="bg-white max-lg:rounded-[20px] lg:rounded-2xl border max-lg:border-(--b-border) lg:border-[#ECE7E0] p-4 lg:p-5 max-lg:shadow-b-card lg:shadow-xs lg:hover:shadow-md transition-all cursor-pointer select-none"
     >
       {/* Cabeçalho do Card */}
-      <div className="flex items-center justify-between pb-3 border-b border-[#F5F2ED]">
+      <div className="flex items-center justify-between lg:pb-3 lg:border-b lg:border-[#F5F2ED]">
         <div className="flex items-center gap-3">
           <img
             src="/brand/logo.png"
             alt="Batata Top"
-            className="w-10 h-10 rounded-xl object-contain shrink-0"
+            className="w-[52px] h-[52px] lg:w-10 lg:h-10 lg:rounded-xl object-contain shrink-0"
           />
           <div>
-            <h3 className="text-sm font-extrabold text-[#1F1B16] leading-tight">Batata Top</h3>
-            <p className="text-xs font-semibold text-[#6B6157]">
+            <h3 className="max-lg:font-b-display max-lg:text-[17px] max-lg:leading-[22px] max-lg:font-black max-lg:text-b-ink lg:text-sm lg:font-extrabold lg:text-[#1F1B16] lg:leading-tight">Batata Top</h3>
+            <p className="max-lg:text-[12.5px] max-lg:font-bold max-lg:text-b-ink-secondary max-lg:mt-px lg:text-xs lg:font-semibold lg:text-[#6B6157]">
               Pedido #{num} • {deliveryTypeLabel}
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-sm font-extrabold text-[#1F1B16]">
+          <span className="max-lg:text-[15.5px] max-lg:font-black max-lg:text-b-ink lg:text-sm lg:font-extrabold lg:text-[#1F1B16]">
             R$ {Number(order.total || 0).toFixed(2).replace(".", ",")}
           </span>
-          <ChevronRight className="w-4 h-4 text-[#9C9188]" />
+          <ChevronRight className="w-4 h-4 max-lg:text-b-ink-muted lg:text-[#9C9188]" />
         </div>
       </div>
 
       {/* Faixa de Status */}
       <div className="mt-3">
         <div
-          className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold ${
-            isCancelled ? "bg-[#FEE2E2] text-[#DC2626]" : "bg-[#DCFCE7] text-[#16A34A]"
+          className={`flex items-center gap-2 px-3 max-lg:py-[9px] lg:py-2 max-lg:rounded-[14px] lg:rounded-xl max-lg:text-[13px] max-lg:font-extrabold lg:text-xs lg:font-bold ${
+            isCancelled
+              ? "max-lg:bg-b-cream-dark max-lg:text-b-ink lg:bg-[#FEE2E2] lg:text-[#DC2626]"
+              : "max-lg:bg-[#E3F3E8] max-lg:text-b-green lg:bg-[#DCFCE7] lg:text-[#16A34A]"
           }`}
         >
           {isCancelled ? (
-            <XCircle className="w-4 h-4 shrink-0 text-[#DC2626]" />
+            <XCircle className="w-4 h-4 shrink-0 max-lg:text-b-ink-secondary lg:text-[#DC2626]" />
           ) : (
-            <CheckCircle2 className="w-4 h-4 shrink-0 text-[#16A34A]" />
+            <CheckCircle2 className="w-4 h-4 shrink-0 max-lg:text-b-green lg:text-[#16A34A]" />
           )}
           <span className="truncate">
             {isCancelled ? "Pedido cancelado" : `Pedido concluído às ${formattedTime}`}
@@ -399,7 +406,7 @@ function CompletedOrderCard({
       </div>
 
       {/* Lista de Itens Rica dentro do Card */}
-      <div className="mt-3 py-2.5 space-y-2 border-y border-[#F5F2ED]">
+      <div className="mt-3 py-2.5 space-y-2 border-y max-lg:border-(--b-border) lg:border-[#F5F2ED]">
         {Array.isArray(order.items) && order.items.length > 0 ? (
           order.items.map((item: any, idx: number) => {
             if (!item || typeof item !== "object") return null
@@ -414,15 +421,15 @@ function CompletedOrderCard({
             const itemTotal = (Number(item.price || 0) + adicsTotal) * Number(item.quantity || 1)
 
             return (
-              <div key={idx} className="text-xs">
+              <div key={idx} className="max-lg:text-[13.5px] lg:text-xs">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="w-5 h-5 rounded-md bg-[#F7F4EF] text-[#6B6157] text-[11px] font-black flex items-center justify-center shrink-0">
+                    <span className="max-lg:w-[22px] max-lg:h-[22px] lg:w-5 lg:h-5 max-lg:rounded-[8px] lg:rounded-md max-lg:bg-b-cream-dark max-lg:text-b-ink max-lg:text-xs lg:bg-[#F7F4EF] lg:text-[#6B6157] lg:text-[11px] font-black flex items-center justify-center shrink-0">
                       {item.quantity}
                     </span>
-                    <span className="font-bold text-[#1F1B16] truncate">{item.name}</span>
+                    <span className="font-bold max-lg:text-b-ink lg:text-[#1F1B16] truncate">{item.name}</span>
                   </div>
-                  <span className="font-bold text-[#1F1B16] shrink-0">
+                  <span className="font-bold max-lg:text-b-ink lg:text-[#1F1B16] shrink-0">
                     R$ {itemTotal.toFixed(2).replace(".", ",")}
                   </span>
                 </div>
@@ -433,10 +440,10 @@ function CompletedOrderCard({
                       const aPrice = Number((isObj ? a.price ?? a.preco : 0) || 0)
                       const aQty = Number((isObj ? a.quantity : 1) || 1)
                       return (
-                        <p key={aIdx} className="text-[11px] text-[#6B6157] flex items-center justify-between">
+                        <p key={aIdx} className="max-lg:text-xs max-lg:font-semibold max-lg:text-b-ink-secondary lg:text-[11px] lg:text-[#6B6157] flex items-center justify-between">
                           <span>+ {aQty}x {getAdicionalLabel(a) || "Adicional"}</span>
                           {aPrice > 0 && (
-                            <span className="text-emerald-700 font-bold ml-1">
+                            <span className="max-lg:text-b-green lg:text-emerald-700 font-bold ml-1">
                               + R$ {(aPrice * aQty).toFixed(2).replace(".", ",")}
                             </span>
                           )}
@@ -446,45 +453,45 @@ function CompletedOrderCard({
                   </div>
                 )}
                 {item.notes && (
-                  <p className="text-[11px] text-[#9C9188] italic pl-7 mt-0.5">Obs: {item.notes}</p>
+                  <p className="max-lg:text-[11.5px] max-lg:text-b-ink-muted lg:text-[11px] lg:text-[#9C9188] italic pl-7 mt-0.5">Obs: {item.notes}</p>
                 )}
               </div>
             )
           })
         ) : (
-          <p className="text-xs text-[#9C9188] italic">Itens indisponíveis</p>
+          <p className="max-lg:text-[12.5px] max-lg:text-b-ink-muted lg:text-xs lg:text-[#9C9188] italic">Itens indisponíveis</p>
         )}
       </div>
 
       {/* Linha Sutil de Resumo */}
-      <div className="pt-2 text-xs text-[#6B6157] font-medium">
+      <div className="pt-2 max-lg:text-[12.5px] max-lg:font-semibold max-lg:text-b-ink-secondary lg:text-xs lg:text-[#6B6157] lg:font-medium">
         Pagamento: {paymentLabel} • Entrega: {freteText}
       </div>
 
       {/* Faixa de Avaliação se Entregue */}
       {!isCancelled && (
-        <div className="mt-3 pt-2.5 border-t border-[#F5F2ED]">
+        <div className="mt-3 max-lg:rounded-[14px] max-lg:bg-b-cream max-lg:px-3 max-lg:py-2.5 lg:pt-2.5 lg:border-t lg:border-[#F5F2ED]">
           {feedbackRating ? (
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-[#6B6157]">Avaliação enviada</span>
-              <div className="flex items-center gap-1 bg-[#FEF8EC] border border-[#E3A008]/40 px-2 py-0.5 rounded-full text-[#A16207] font-bold">
+            <div className="flex items-center justify-between max-lg:text-[13.5px] lg:text-xs">
+              <span className="max-lg:font-bold max-lg:text-b-ink-secondary lg:font-semibold lg:text-[#6B6157]">Avaliação enviada</span>
+              <div className="flex items-center gap-1 max-lg:bg-[#FFF0C2] max-lg:text-b-ink max-lg:font-black max-lg:px-2.5 max-lg:py-1 lg:bg-[#FEF8EC] lg:border lg:border-[#E3A008]/40 lg:px-2 lg:py-0.5 rounded-full lg:text-[#A16207] lg:font-bold">
                 <Star className="w-3.5 h-3.5 fill-[#FFB800] text-[#FFB800]" />
                 <span>{feedbackRating}</span>
               </div>
             </div>
           ) : (
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-bold text-[#1F1B16]">Avalie seu pedido</span>
+            <div className="flex items-center justify-between max-lg:text-[13.5px] lg:text-xs">
+              <span className="max-lg:font-extrabold max-lg:text-b-ink lg:font-bold lg:text-[#1F1B16]">Avalie seu pedido</span>
               <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
                 {[1, 2, 3, 4, 5].map((star) => (
                   <button
                     key={star}
                     type="button"
                     onClick={() => onOpenFeedback(order, star)}
-                    className="p-1 hover:scale-125 transition-transform text-[#FFB800]"
+                    className="p-1 max-lg:p-1.5 lg:hover:scale-125 transition-transform max-lg:text-b-yellow lg:text-[#FFB800]"
                     aria-label={`Avaliar ${star} estrelas`}
                   >
-                    <Star className="w-4 h-4 text-[#FFB800]" />
+                    <Star className="w-4 h-4 max-lg:w-5 max-lg:h-5 max-lg:text-b-cardboard lg:text-[#FFB800]" />
                   </button>
                 ))}
               </div>
@@ -494,16 +501,16 @@ function CompletedOrderCard({
       )}
 
       {/* Rodapé Duplo */}
-      <div className="mt-3 pt-3 border-t border-[#F5F2ED] flex items-center justify-end gap-2.5">
+      <div className="mt-3 pt-3 border-t max-lg:border-(--b-border) lg:border-[#F5F2ED] flex items-center justify-end gap-2.5">
         <button
           type="button"
           onClick={(e) => {
             e.stopPropagation()
             onHelp(order)
           }}
-          className="px-4 py-2 rounded-xl border border-[#ECE7E0] hover:bg-gray-50 active:scale-95 text-xs font-bold text-[#1F1B16] transition-all flex items-center gap-1.5"
+          className="max-lg:min-h-11 max-lg:px-[18px] max-lg:rounded-b-pill max-lg:border-[1.5px] max-lg:border-(--b-border) max-lg:bg-white max-lg:text-[13.5px] max-lg:font-extrabold max-lg:text-b-ink-secondary lg:px-4 lg:py-2 lg:rounded-xl border lg:border-[#ECE7E0] lg:hover:bg-gray-50 active:scale-95 lg:text-xs lg:font-bold lg:text-[#1F1B16] transition-all flex items-center gap-1.5"
         >
-          <MessageSquare className="w-3.5 h-3.5 text-gray-500" />
+          <MessageSquare className="w-3.5 h-3.5 max-lg:text-b-ink-secondary lg:text-gray-500" />
           <span>Ajuda</span>
         </button>
 
@@ -513,7 +520,7 @@ function CompletedOrderCard({
             e.stopPropagation()
             onReorder(order)
           }}
-          className="px-4 py-2 rounded-xl bg-[#FEF8EC] border border-[#E3A008]/40 hover:bg-[#E3A008] hover:text-white active:scale-95 text-xs font-extrabold text-[#A16207] transition-all flex items-center gap-1.5"
+          className="max-lg:min-h-11 max-lg:px-[18px] max-lg:rounded-b-pill max-lg:bg-b-ink max-lg:text-b-yellow max-lg:text-[13.5px] lg:px-4 lg:py-2 lg:rounded-xl lg:bg-[#FEF8EC] lg:border lg:border-[#E3A008]/40 lg:hover:bg-[#E3A008] lg:hover:text-white active:scale-95 lg:text-xs font-extrabold lg:text-[#A16207] transition-all flex items-center gap-1.5"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           <span>Pedir novamente</span>
@@ -721,19 +728,19 @@ export default function PedidosPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F4EF]">
+    <div className="min-h-screen flex flex-col max-lg:bg-b-cream max-lg:font-b-body lg:bg-[#F7F4EF]">
       <MinimalHeader title="Pedidos" />
 
       <main className="flex-1 pb-24 lg:pb-12">
-        <div className="container mx-auto px-4 max-w-2xl py-5">
+        <div className="container mx-auto px-4 max-w-2xl max-lg:pt-2 max-lg:pb-5 lg:py-5">
           {user && loadError && orders.length === 0 ? (
             <div role="alert" className="flex flex-col items-center justify-center py-16 text-center">
-              <h2 className="text-xl font-black text-[#1F1B16] mb-2">{loadError}</h2>
-              <p className="text-sm text-[#6B6157] mb-6 font-medium">Verifique sua conexão e tente novamente.</p>
+              <h2 className="text-xl font-black max-lg:font-b-display max-lg:text-b-ink lg:text-[#1F1B16] mb-2">{loadError}</h2>
+              <p className="text-sm max-lg:text-b-ink-secondary max-lg:font-semibold lg:text-[#6B6157] mb-6 lg:font-medium">Verifique sua conexão e tente novamente.</p>
               <button
                 type="button"
                 onClick={() => user?.id && fetchOrders(user.id)}
-                className="bg-[#E3A008] hover:bg-[#B5860A] text-[#1F1B16] font-extrabold px-8 py-3.5 rounded-xl transition-all shadow-md active:scale-95"
+                className="max-lg:bg-b-red max-lg:text-white max-lg:rounded-b-pill max-lg:shadow-b-card lg:bg-[#E3A008] lg:hover:bg-[#B5860A] lg:text-[#1F1B16] font-extrabold px-8 py-3.5 lg:rounded-xl transition-all lg:shadow-md active:scale-95"
               >
                 Tentar novamente
               </button>
@@ -746,17 +753,17 @@ export default function PedidosPage() {
                 alt="Poxa, você não tem nenhum pedido"
                 className="w-48 h-48 object-contain mx-auto mb-4"
               />
-              <h2 className="text-xl font-black text-[#1F1B16] text-center mb-2">
+              <h2 className="text-xl font-black max-lg:font-b-display max-lg:text-[22px] max-lg:leading-7 max-lg:text-b-ink lg:text-[#1F1B16] text-center mb-2">
                 Poxa, você não tem nenhum pedido
               </h2>
-              <p className="text-sm text-[#6B6157] text-center max-w-sm mb-6 font-medium">
+              <p className="text-sm max-lg:text-b-ink-secondary max-lg:font-semibold lg:text-[#6B6157] text-center max-w-sm mb-6 lg:font-medium">
                 Seus pedidos vão aparecer aqui quando você fizer. Que tal aproveitar as ofertas pra pedir agora?
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3 w-full sm:w-auto">
                 <button
                   type="button"
                   onClick={() => router.push("/cardapio")}
-                  className="w-full sm:w-auto bg-[#E3A008] hover:bg-[#B5860A] text-[#1F1B16] font-extrabold px-8 py-3.5 rounded-xl transition-all shadow-md active:scale-95"
+                  className="w-full sm:w-auto max-lg:bg-b-red max-lg:text-white max-lg:rounded-b-pill max-lg:shadow-b-card lg:bg-[#E3A008] lg:hover:bg-[#B5860A] lg:text-[#1F1B16] font-extrabold px-8 py-3.5 lg:rounded-xl transition-all lg:shadow-md active:scale-95"
                 >
                   Fazer pedido
                 </button>
@@ -764,7 +771,7 @@ export default function PedidosPage() {
                   <button
                     type="button"
                     onClick={() => router.push("/login?returnUrl=/pedidos")}
-                    className="w-full sm:w-auto border border-[#E3A008] text-[#E3A008] hover:bg-[#E3A008]/10 font-extrabold px-6 py-3.5 rounded-xl transition-all"
+                    className="w-full sm:w-auto max-lg:border-[1.5px] max-lg:border-b-red max-lg:text-b-red max-lg:bg-white max-lg:rounded-b-pill lg:border lg:border-[#E3A008] lg:text-[#E3A008] lg:hover:bg-[#E3A008]/10 font-extrabold px-6 py-3.5 lg:rounded-xl transition-all"
                   >
                     Entrar na conta
                   </button>
@@ -776,7 +783,7 @@ export default function PedidosPage() {
               {/* Seção Em Andamento */}
               {activeOrders.length > 0 && (
                 <div className="space-y-3">
-                  <h2 className="text-xs font-black text-[#6B6157] uppercase tracking-wider px-1">
+                  <h2 className="max-lg:font-b-display max-lg:text-[21px] max-lg:leading-[26px] max-lg:tracking-[-0.2px] max-lg:text-b-ink lg:text-xs font-black lg:text-[#6B6157] lg:uppercase lg:tracking-wider px-1">
                     Em andamento ({activeOrders.length})
                   </h2>
                   <div className="space-y-3.5">
@@ -792,7 +799,7 @@ export default function PedidosPage() {
               {/* Seção Pedidos Anteriores */}
               {completedOrders.length > 0 && (
                 <div className="space-y-3">
-                  <h2 className="text-xs font-black text-[#6B6157] uppercase tracking-wider px-1">
+                  <h2 className="max-lg:font-b-display max-lg:text-[21px] max-lg:leading-[26px] max-lg:tracking-[-0.2px] max-lg:text-b-ink lg:text-xs font-black lg:text-[#6B6157] lg:uppercase lg:tracking-wider px-1">
                     Anteriores ({completedOrders.length})
                   </h2>
                   <div className="space-y-3.5">

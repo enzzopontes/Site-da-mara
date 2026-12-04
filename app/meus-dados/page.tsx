@@ -11,6 +11,7 @@ import { useAuth } from "@/lib/auth-context"
 import { User, Mail, Phone, Calendar, ArrowLeft, Save, Download, Trash2, ShieldCheck, FileText } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { MeusDadosSkeleton } from "@/components/skeletons/meus-dados-skeleton"
+import { BAccountHeader } from "@/components/b-account-header"
 import { useEffect, useState } from "react"
 import { OrderSummary } from "@/components/order-summary"
 import { getSupabaseBrowserClient } from "@/lib/supabase/client"
@@ -183,12 +184,14 @@ export default function MeusDadosPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50">
+    <div className="min-h-screen flex flex-col max-lg:bg-b-cream max-lg:font-b-body lg:bg-gray-50">
       <HeaderWrapper />
-      <main className="flex-1 py-8 pb-24 lg:pb-8">
+      {/* Redesign B (< 1024px): topo vermelho com queijo (port de Batatop-app/components/profile/ProfileBKit.js) */}
+      <BAccountHeader title="Meus Dados" subtitle="Gerencie suas informações pessoais" onBack={() => router.back()} />
+      <main className="flex-1 max-lg:pt-2 lg:py-8 pb-24 lg:pb-8">
         <div className="container mx-auto px-4 max-w-2xl">
           {/* Cabeçalho */}
-          <div className="flex items-center gap-4 mb-6">
+          <div className="max-lg:hidden flex items-center gap-4 mb-6">
             <Button 
               variant="ghost" 
               size="icon" 
@@ -204,11 +207,11 @@ export default function MeusDadosPage() {
           </div>
 
           {/* Formulário */}
-          <div className="bg-white rounded-2xl shadow-sm p-6 space-y-6">
+          <div className="bg-white max-lg:rounded-[20px] max-lg:shadow-b-card max-lg:p-4 max-lg:space-y-5 lg:rounded-2xl lg:shadow-sm p-6 space-y-6">
             {/* Nome Completo */}
             <div className="space-y-2">
-              <Label className="text-sm font-bold text-gray-700 flex items-center gap-2">
-                <User className="h-4 w-4 text-yellow-500" />
+              <Label className="text-sm max-lg:font-extrabold max-lg:text-b-ink lg:font-bold lg:text-gray-700 flex items-center gap-2">
+                <User className="h-4 w-4 max-lg:text-b-red lg:text-yellow-500" />
                 Nome Completo
               </Label>
               <Input
@@ -216,29 +219,29 @@ export default function MeusDadosPage() {
                 value={formData.full_name}
                 onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
                 placeholder="Digite seu nome completo"
-                className="h-12 rounded-xl border-gray-200 focus:border-yellow-300"
+                className="h-12 rounded-xl border-gray-200 focus:border-yellow-300 max-lg:rounded-[14px] max-lg:border-(--b-border) max-lg:bg-white max-lg:focus:border-b-red"
               />
             </div>
 
             {/* Email (Somente leitura) */}
             <div className="space-y-2">
-              <Label className="text-sm font-bold text-gray-700 flex items-center gap-2">
-                <Mail className="h-4 w-4 text-yellow-500" />
+              <Label className="text-sm max-lg:font-extrabold max-lg:text-b-ink lg:font-bold lg:text-gray-700 flex items-center gap-2">
+                <Mail className="h-4 w-4 max-lg:text-b-red lg:text-yellow-500" />
                 Email
               </Label>
               <Input
                 type="email"
                 value={user.email || ""}
                 disabled
-                className="h-12 rounded-xl border-gray-200 bg-gray-50 text-gray-500"
+                className="h-12 rounded-xl border-gray-200 bg-gray-50 text-gray-500 max-lg:rounded-[14px] max-lg:border-(--b-border) max-lg:bg-b-cream max-lg:text-b-ink-muted"
               />
-              <p className="text-xs text-gray-400">O email não pode ser alterado</p>
+              <p className="text-xs max-lg:font-semibold max-lg:text-b-ink-muted lg:text-gray-400">O email não pode ser alterado</p>
             </div>
 
             {/* Telefone */}
             <div className="space-y-2">
-              <Label className="text-sm font-bold text-gray-700 flex items-center gap-2">
-                <Phone className="h-4 w-4 text-yellow-500" />
+              <Label className="text-sm max-lg:font-extrabold max-lg:text-b-ink lg:font-bold lg:text-gray-700 flex items-center gap-2">
+                <Phone className="h-4 w-4 max-lg:text-b-red lg:text-yellow-500" />
                 Telefone
               </Label>
               <Input
@@ -247,14 +250,14 @@ export default function MeusDadosPage() {
                 onChange={(e) => handlePhoneChange(e.target.value)}
                 placeholder="(00) 00000-0000"
                 maxLength={15}
-                className="h-12 rounded-xl border-gray-200 focus:border-yellow-300"
+                className="h-12 rounded-xl border-gray-200 focus:border-yellow-300 max-lg:rounded-[14px] max-lg:border-(--b-border) max-lg:bg-white max-lg:focus:border-b-red"
               />
             </div>
 
             {/* CPF */}
             <div className="space-y-2">
-              <Label className="text-sm font-bold text-gray-700 flex items-center gap-2">
-                <FileText className="h-4 w-4 text-yellow-500" />
+              <Label className="text-sm max-lg:font-extrabold max-lg:text-b-ink lg:font-bold lg:text-gray-700 flex items-center gap-2">
+                <FileText className="h-4 w-4 max-lg:text-b-red lg:text-yellow-500" />
                 CPF (opcional)
               </Label>
               <Input
@@ -265,14 +268,14 @@ export default function MeusDadosPage() {
                 onBlur={() => setCpfTouched(true)}
                 placeholder="000.000.000-00"
                 maxLength={14}
-                className={`h-12 rounded-xl ${
+                className={`h-12 rounded-xl max-lg:rounded-[14px] max-lg:bg-white ${
                   cpfError
-                    ? "border-red-500 focus:border-red-500"
-                    : "border-gray-200 focus:border-yellow-300"
+                    ? "border-red-500 focus:border-red-500 max-lg:border-b-red"
+                    : "border-gray-200 focus:border-yellow-300 max-lg:border-(--b-border) max-lg:focus:border-b-red"
                 }`}
               />
               {cpfError && (
-                <p className="text-xs font-semibold text-red-600">
+                <p className="text-xs font-semibold max-lg:text-b-red lg:text-red-600">
                   Insira um número de CPF válido.
                 </p>
               )}
@@ -280,15 +283,15 @@ export default function MeusDadosPage() {
 
             {/* Data de Nascimento */}
             <div className="space-y-2">
-              <Label className="text-sm font-bold text-gray-700 flex items-center gap-2">
-                <Calendar className="h-4 w-4 text-yellow-500" />
+              <Label className="text-sm max-lg:font-extrabold max-lg:text-b-ink lg:font-bold lg:text-gray-700 flex items-center gap-2">
+                <Calendar className="h-4 w-4 max-lg:text-b-red lg:text-yellow-500" />
                 Data de Nascimento
               </Label>
               <Input
                 type="date"
                 value={formData.birth_date}
                 onChange={(e) => setFormData({ ...formData, birth_date: e.target.value })}
-                className="h-12 rounded-xl border-gray-200 focus:border-yellow-300"
+                className="h-12 rounded-xl border-gray-200 focus:border-yellow-300 max-lg:rounded-[14px] max-lg:border-(--b-border) max-lg:bg-white max-lg:focus:border-b-red"
               />
             </div>
 
@@ -296,7 +299,7 @@ export default function MeusDadosPage() {
             <Button 
               onClick={handleSave}
               disabled={saving}
-              className="w-full h-12 bg-amber-600 hover:bg-amber-700 text-white font-black rounded-xl text-base shadow-lg shadow-amber-200 transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
+              className="w-full h-12 max-lg:min-h-[52px] max-lg:bg-b-red max-lg:rounded-b-pill max-lg:shadow-b-card max-lg:font-extrabold max-lg:focus-visible:ring-b-red lg:bg-amber-600 lg:hover:bg-amber-700 text-white lg:font-black lg:rounded-xl text-base lg:shadow-lg lg:shadow-amber-200 transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 lg:focus-visible:ring-amber-600"
             >
               {saving ? (
                 <div className="flex items-center gap-2">
@@ -313,14 +316,14 @@ export default function MeusDadosPage() {
           </div>
 
           {/* Seção LGPD & Direitos do Titular */}
-          <div className="mt-6 bg-white border border-gray-200 rounded-2xl p-6 shadow-sm space-y-4">
+          <div className="max-lg:mt-4 lg:mt-6 bg-white border max-lg:border-(--b-border) lg:border-gray-200 max-lg:rounded-[20px] max-lg:p-4 max-lg:shadow-b-card lg:rounded-2xl p-6 lg:shadow-sm space-y-4">
             <div className="flex items-center gap-2">
-              <ShieldCheck className="h-5 w-5 text-amber-700" aria-hidden="true" />
-              <h2 className="text-base font-extrabold text-gray-900">
+              <ShieldCheck className="h-5 w-5 max-lg:text-b-red lg:text-amber-700" aria-hidden="true" />
+              <h2 className="max-lg:font-b-display max-lg:text-[17px] max-lg:leading-[22px] max-lg:font-black max-lg:text-b-ink text-base lg:font-extrabold lg:text-gray-900">
                 Seus Direitos de Privacidade (LGPD)
               </h2>
             </div>
-            <p className="text-xs sm:text-sm text-gray-700 leading-relaxed">
+            <p className="max-lg:text-[13px] max-lg:font-semibold max-lg:text-b-ink-secondary text-xs sm:text-sm lg:text-gray-700 leading-relaxed">
               Em conformidade com o Artigo 18 da Lei Federal nº 13.709/2018, você pode fazer o download dos seus dados pessoais em formato portável ou solicitar a eliminação definitiva de sua conta.
             </p>
 
@@ -347,16 +350,16 @@ export default function MeusDadosPage() {
                     appToast.error("Erro ao exportar", err?.message || "Tente novamente em instantes.")
                   }
                 }}
-                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 bg-[#FAF8F5] hover:bg-amber-50 text-[#1F1B16] font-bold rounded-xl text-xs sm:text-sm transition-colors border border-[#E8E2D9] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E3A008]"
+                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 max-lg:min-h-12 max-lg:rounded-b-pill max-lg:bg-b-ink max-lg:text-b-yellow max-lg:border-transparent max-lg:font-extrabold lg:bg-[#FAF8F5] lg:hover:bg-amber-50 lg:text-[#1F1B16] lg:font-bold lg:rounded-xl text-xs sm:text-sm transition-colors border lg:border-[#E8E2D9] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E3A008]"
               >
-                <Download className="h-4 w-4 text-[#C1440E]" aria-hidden="true" />
+                <Download className="h-4 w-4 max-lg:text-b-yellow lg:text-[#C1440E]" aria-hidden="true" />
                 Exportar Meus Dados (JSON)
               </button>
 
               <Button
                 variant="outline"
                 onClick={() => router.push("/excluir-conta")}
-                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 border border-red-200 text-red-700 hover:bg-red-50 hover:text-red-800 font-bold rounded-xl text-xs sm:text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
+                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 max-lg:min-h-12 max-lg:h-auto max-lg:rounded-b-pill max-lg:bg-white max-lg:border-[1.5px] max-lg:border-b-red/40 max-lg:text-b-red max-lg:font-extrabold border lg:border-red-200 lg:text-red-700 lg:hover:bg-red-50 lg:hover:text-red-800 lg:font-bold lg:rounded-xl text-xs sm:text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
               >
                 <Trash2 className="h-4 w-4" aria-hidden="true" />
                 Solicitar Exclusão de Conta
@@ -365,9 +368,9 @@ export default function MeusDadosPage() {
           </div>
 
           {/* Informações Adicionais */}
-          <div className="mt-6 bg-amber-50/70 border border-amber-200 rounded-2xl p-4">
-            <p className="text-sm text-amber-900 font-bold">💡 Informação</p>
-            <p className="text-xs text-amber-800 mt-1">
+          <div className="max-lg:mt-4 lg:mt-6 max-lg:bg-[#FFF0C2] lg:bg-amber-50/70 border max-lg:border-transparent lg:border-amber-200 max-lg:rounded-[20px] lg:rounded-2xl p-4">
+            <p className="text-sm max-lg:text-b-ink max-lg:font-extrabold lg:text-amber-900 lg:font-bold">💡 Informação</p>
+            <p className="max-lg:text-[13px] max-lg:font-semibold max-lg:text-b-ink-secondary lg:text-xs lg:text-amber-800 mt-1">
               Seus dados de entrega e telefone são utilizados exclusivamente para o preparo e despacho dos seus pedidos em Iacanga-SP.
             </p>
           </div>

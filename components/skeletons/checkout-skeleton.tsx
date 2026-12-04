@@ -7,10 +7,10 @@ export function CheckoutSkeleton() {
       aria-busy="true"
       aria-live="polite"
       aria-label="Carregando checkout"
-      className="min-h-screen flex flex-col bg-gray-50 select-none pb-24"
+      className="min-h-screen flex flex-col bg-gray-50 max-lg:bg-b-cream select-none pb-24"
     >
       {/* Header Sticky com Stepper */}
-      <header className="sticky top-0 z-40 bg-white border-b border-[#ECE7E0] px-4 py-3">
+      <header className="sticky top-0 z-40 bg-white border-b border-[#ECE7E0] px-4 py-3 max-lg:bg-b-red max-lg:border-b-0 max-lg:px-5 max-lg:py-4 max-lg:[&_[data-slot=skeleton]]:bg-white/25">
         <div className="max-w-2xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Skeleton className="w-8 h-8 rounded-full" />
@@ -23,7 +23,7 @@ export function CheckoutSkeleton() {
         </div>
       </header>
 
-      <main className="flex-1 container mx-auto px-4 py-6 max-w-2xl space-y-4">
+      <main className="flex-1 container mx-auto px-4 py-6 max-w-2xl space-y-4 max-lg:px-5 max-lg:[&>div]:border-0 max-lg:[&>div]:rounded-[20px] max-lg:[&>div]:shadow-b-card">
         {/* Card Itens da Sacola */}
         <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#ECE7E0] space-y-3">
           <div className="flex justify-between items-center mb-1">

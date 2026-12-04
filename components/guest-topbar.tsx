@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from "react"
 import { useAuth } from "@/lib/auth-context"
 import { useCart } from "@/lib/cart-context"
 import { usePathname } from "next/navigation"
+import { ChevronRight, User } from "lucide-react"
 
 interface GuestTopbarProps {
   onOpenAuth?: () => void
@@ -87,7 +88,7 @@ export function GuestTopbar({ onOpenAuth, desktopOnly = false }: GuestTopbarProp
     return (
       <aside
         aria-label="Aviso para clientes convidados"
-        className="hidden md:block w-full bg-[#1F1B16] text-[#F7F5F0] border-b border-[#2E2820] py-2 px-4 text-xs font-semibold relative z-30 transition-all duration-300"
+        className="hidden lg:block w-full bg-[#1F1B16] text-[#F7F5F0] border-b border-[#2E2820] py-2 px-4 text-xs font-semibold relative z-30 transition-all duration-300"
       >
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
           <p className="truncate text-xs text-[#E8E2D9]">
@@ -136,32 +137,38 @@ export function GuestTopbar({ onOpenAuth, desktopOnly = false }: GuestTopbarProp
   const totalCartItems = items.reduce((sum, item) => sum + item.quantity, 0)
   const hasCartItems = totalCartItems > 0
 
-  // Posicionamento dinâmico:
-  // - Sem sacola: bottom-20 no mobile (respiro de ~24px acima da navbar) e bottom-6 no desktop
-  // - Com sacola: bottom-36 no mobile (~144px, flutuando acima da CartBar) e md:bottom-28 no desktop
-  const bottomOffsetClass = hasCartItems
-    ? "bottom-36 md:bottom-28"
-    : "bottom-20 md:bottom-6"
+  // Posicionamento dinâmico (redesign B, < 1024px):
+  // - Sem sacola: 15px acima da navbar flutuante (68px + respiro inferior), igual ao app.
+  // - Com sacola: sobe acima da etiqueta inclinada da sacola para não sobrepor.
+  const safeBottom = "max(env(safe-area-inset-bottom), 10px)"
+  const bottomOffset = hasCartItems ? `calc(138px + ${safeBottom})` : `calc(91px + ${safeBottom})`
 
   const animationClass = isExiting ? "banner-elastic-exit" : "banner-elastic-enter"
 
   return (
     <aside
       aria-label="Aviso para clientes convidados"
-      className={`md:hidden fixed ${bottomOffsetClass} left-0 right-0 z-40 px-3 transition-[bottom,transform] duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] pointer-events-auto select-none`}
+      className="lg:hidden fixed left-4 right-4 z-40 transition-[bottom,transform] duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] pointer-events-auto select-none font-b-body"
+      style={{ bottom: bottomOffset }}
     >
-      <div className={`max-w-md sm:max-w-lg mx-auto ${animationClass}`}>
+      <div className={animationClass}>
         <button
           type="button"
           onClick={handleAction}
-          className="w-full bg-white text-[#554D44] border border-[#ECE7E0] shadow-[0_8px_30px_rgba(0,0,0,0.08)] rounded-2xl sm:rounded-[22px] py-2.5 px-4 flex flex-col items-center justify-center text-center active:scale-[0.99] hover:border-[#E3A008]/50 transition-all cursor-pointer"
+          className="b-press w-full min-h-16 flex items-center gap-3 bg-white border border-(--b-border) rounded-[20px] py-3 px-4 shadow-b-navbar text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-b-red"
         >
-          <span className="text-[11px] sm:text-xs text-[#6B6157] font-medium leading-none mb-1">
-            Explore mais com sua conta Batata Top
+          <span className="w-10 h-10 shrink-0 rounded-full bg-[#FFE7A1] flex items-center justify-center" aria-hidden="true">
+            <User className="w-5 h-5 text-b-red" />
           </span>
-          <span className="text-xs sm:text-[13px] font-bold text-[#E3A008] hover:text-[#C1440E] leading-tight transition-colors">
-            Entrar ou cadastrar-se
+          <span className="flex-1 min-w-0 flex flex-col">
+            <span className="text-[13px] leading-[17px] font-semibold text-b-ink-secondary mb-px">
+              Explore mais com sua conta Batata Top
+            </span>
+            <span className="text-base leading-[21px] font-black text-b-red">
+              Entrar ou cadastrar-se
+            </span>
           </span>
+          <ChevronRight className="w-[18px] h-[18px] shrink-0 text-b-red" aria-hidden="true" />
         </button>
       </div>
     </aside>

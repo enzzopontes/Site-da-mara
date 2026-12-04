@@ -35,7 +35,8 @@ export interface ProductCardProps {
   product: ProductCardItem
   rank?: 1 | 2 | 3 | null
   isMostRequested?: boolean
-  layout?: "vertical" | "horizontal"
+  /** "b-mini", "b-row" e "b-menu" = redesign B (mobile < 1024px), mesmas regras de preço e diálogo. */
+  layout?: "vertical" | "horizontal" | "b-mini" | "b-row" | "b-menu"
   className?: string
   categoryRules?: { allowsAddons?: boolean; allowsNotes?: boolean }
 }
@@ -214,6 +215,176 @@ export function ProductCard({
     const n = Number(value)
     const safe = Number.isFinite(n) ? n : 0
     return `R$ ${safe.toFixed(2).replace(".", ",")}`
+  }
+
+  const addDialog = (
+    <AddToCartDialog
+      product={{
+        ...product,
+        price: currentPrice,
+        adicionais: product.adicionais || [],
+        category: product.category || "batata",
+      } as any}
+      open={dialogOpen}
+      onOpenChange={setDialogOpen}
+      categoryRules={categoryRules}
+    />
+  )
+
+  // =========================================================================
+  // REDESIGN B · Card mini (Destaques) e linha (listas por categoria)
+  // Port de Batatop-app/app/index.js (DestaqueMiniCard / ProdutoCard)
+  // =========================================================================
+  if (layout === "b-mini" || layout === "b-row") {
+    const isMini = layout === "b-mini"
+    const image = (
+      <span
+        className={`relative block shrink-0 overflow-hidden rounded-[14px] bg-b-cream-dark ${
+          isMini ? "h-[104px] w-full" : "h-[76px] w-[76px]"
+        }`}
+      >
+        {imageUrl ? (
+          <>
+            {!imageLoaded && !imageError && <Skeleton className="absolute inset-0 w-full h-full rounded-none" />}
+            <img
+              src={imageUrl}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              onLoad={() => setImageLoaded(true)}
+              onError={() => setImageError(true)}
+              className={`h-full w-full object-cover ${!imageLoaded ? "opacity-0" : "opacity-100 transition-opacity duration-300"}`}
+            />
+          </>
+        ) : (
+          <img src="/ui/placeholder.jpg" alt="" className="h-full w-full object-cover" />
+        )}
+      </span>
+    )
+
+    return (
+      <>
+        <button
+          type="button"
+          onClick={handleAddClick}
+          aria-label={`${product.name}, ${formatBRL(currentPrice)}`}
+          className={`b-press group text-left font-b-body cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-b-red ${
+            isMini
+              ? "flex h-full w-[156px] flex-col rounded-[20px] border border-(--b-border) bg-white p-2 shadow-b-card"
+              : "flex w-full items-center gap-3 rounded-[20px] bg-white p-2.5 shadow-b-card"
+          } ${className}`}
+        >
+          {image}
+          {isMini ? (
+            <span className="flex flex-1 flex-col justify-between gap-2 px-0.5 pt-2.5">
+              <span className="truncate text-sm leading-[18px] font-extrabold text-b-ink">{product.name}</span>
+              <span className="flex items-center justify-between gap-1.5">
+                <span className="truncate text-[15px] leading-[19px] font-black text-b-red">{formatBRL(currentPrice)}</span>
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-b-red text-white" aria-hidden="true">
+                  <Plus className="h-5 w-5" />
+                </span>
+              </span>
+            </span>
+          ) : (
+            <>
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="truncate text-[15px] leading-[19px] font-extrabold text-b-ink">{product.name}</span>
+                {product.description?.trim() ? (
+                  <span className="truncate text-xs leading-4 font-semibold text-b-ink-secondary">
+                    {product.description.trim()}
+                  </span>
+                ) : null}
+                <span className="mt-0.5 truncate text-[15px] leading-[19px] font-black text-b-red">{formatBRL(currentPrice)}</span>
+              </span>
+              <span className="mr-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-b-red text-white" aria-hidden="true">
+                <Plus className="h-[22px] w-[22px]" />
+              </span>
+            </>
+          )}
+        </button>
+        {addDialog}
+      </>
+    )
+  }
+
+  // =========================================================================
+  // REDESIGN B · Card em linha do Cardápio (texto à esquerda, foto 96px à direita
+  // com o "+" sobreposto). Port de Batatop-app/app/cardapio.js (ProdutoCard).
+  // =========================================================================
+  if (layout === "b-menu") {
+    const description = product.description?.trim() ?? ""
+    return (
+      <>
+        <article
+          className={`relative flex w-full items-center gap-3 rounded-[20px] bg-white py-3 pl-3.5 pr-3 font-b-body shadow-b-card transition-opacity active:opacity-85 focus-within:ring-2 focus-within:ring-b-red focus-within:ring-offset-1 ${className}`}
+        >
+          <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
+            {badgeLabel && (
+              <span className="mb-0.5 inline-flex w-fit items-center gap-1 rounded-full bg-b-yellow px-2 py-0.5 text-[10px] leading-[13px] font-black text-b-ink">
+                {badgeLabel === "Mais pedido" || rank === 1 ? (
+                  <Flame className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
+                ) : (
+                  <Sparkles className="h-2.5 w-2.5" aria-hidden="true" />
+                )}
+                {badgeLabel}
+              </span>
+            )}
+            <h3 className="line-clamp-2 font-b-display text-[17px] leading-[21px] text-b-ink">{product.name}</h3>
+            {description ? (
+              <p className="line-clamp-2 text-xs leading-4 font-semibold text-b-ink-secondary">{description}</p>
+            ) : null}
+            <div className="mt-[3px] flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="text-base leading-5 font-black text-b-red">{formatBRL(currentPrice)}</span>
+              {hasDiscount && (
+                <span className="text-xs leading-4 font-bold text-b-ink-muted line-through">
+                  {formatBRL(effectiveOriginalPrice)}
+                </span>
+              )}
+              {hasDiscount && discountPercentage && discountPercentage > 0 && (
+                <span className="inline-flex items-center rounded-full bg-b-green px-1.5 py-0.5 text-[10px] leading-[13px] font-black text-white">
+                  -{discountPercentage}%
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="relative h-24 w-24 shrink-0">
+            <div className="h-24 w-24 overflow-hidden rounded-[14px] bg-b-cream-dark">
+              {imageUrl ? (
+                <>
+                  {!imageLoaded && !imageError && <Skeleton className="absolute inset-0 h-24 w-24 rounded-[14px]" />}
+                  <img
+                    src={imageUrl}
+                    alt={product.name}
+                    loading="lazy"
+                    decoding="async"
+                    onLoad={() => setImageLoaded(true)}
+                    onError={() => setImageError(true)}
+                    className={`h-full w-full object-cover ${!imageLoaded ? "opacity-0" : "opacity-100 transition-opacity duration-300"}`}
+                  />
+                </>
+              ) : (
+                <img src="/ui/placeholder.jpg" alt="" className="h-full w-full object-cover" />
+              )}
+            </div>
+            <span
+              aria-hidden="true"
+              className="absolute -right-1.5 -bottom-1.5 flex h-[34px] w-[34px] items-center justify-center rounded-full border-2 border-white bg-b-red text-white"
+            >
+              <Plus className="h-[22px] w-[22px]" />
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleAddClick}
+            aria-label={`Ver detalhes e adicionar ${product.name} ao pedido`}
+            className="absolute inset-0 z-10 rounded-[20px] cursor-pointer focus-visible:outline-none"
+          />
+        </article>
+        {addDialog}
+      </>
+    )
   }
 
   // =========================================================================

@@ -1297,7 +1297,7 @@ export default function CheckoutPage() {
   // ─── Sacola Vazia (Copiado do App) ──────────────────────────────────────────
   if (items.length === 0) {
     return (
-      <div className="min-h-screen flex flex-col bg-[#F7F4EF]">
+      <div className="min-h-screen flex flex-col bg-[#F7F4EF] max-lg:bg-b-cream max-lg:font-b-body">
         <main className="flex-1 flex flex-col items-center justify-center p-6 text-center max-w-md mx-auto">
           <div className="relative w-[200px] h-[200px] mb-4">
             <Image
@@ -1309,12 +1309,12 @@ export default function CheckoutPage() {
               priority
             />
           </div>
-          <h2 className="text-[18px] font-bold text-[#1F1B16] mb-2">Sua sacola está vazia</h2>
-          <p className="text-[14px] text-[#6B6157] text-center leading-5 mb-6 max-w-xs">
+          <h2 className="text-[18px] font-bold text-[#1F1B16] mb-2 max-lg:font-b-display max-lg:font-black max-lg:text-2xl max-lg:leading-[30px] max-lg:text-b-ink">Sua sacola está vazia</h2>
+          <p className="text-[14px] text-[#6B6157] text-center leading-5 mb-6 max-w-xs max-lg:font-semibold max-lg:text-b-ink-secondary">
             Que tal adicionar algumas deliciosas batatas recheadas para começar?
           </p>
           <Link href="/cardapio">
-            <button className="bg-[#E3A008] hover:bg-[#B5860A] active:scale-[0.98] text-[#1F1B16] font-bold text-[15px] px-6 py-3 rounded-lg shadow-sm transition-all cursor-pointer">
+            <button className="bg-[#E3A008] hover:bg-[#B5860A] active:scale-[0.98] text-[#1F1B16] font-bold text-[15px] px-6 py-3 rounded-lg shadow-sm transition-all cursor-pointer max-lg:min-h-[52px] max-lg:px-8 max-lg:rounded-[26px] max-lg:bg-b-red max-lg:hover:bg-b-red-dark max-lg:text-white max-lg:font-extrabold max-lg:shadow-b-card b-press">
               Ver Cardápio
             </button>
           </Link>
@@ -1329,7 +1329,7 @@ export default function CheckoutPage() {
     : ""
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F4EF] text-[#1F1B16]">
+    <div className="min-h-screen flex flex-col bg-[#F7F4EF] text-[#1F1B16] max-lg:bg-b-cream max-lg:text-b-ink max-lg:font-b-body">
       {/* 1. Stepper e Cabeçalho do Checkout */}
       <CartHeader
         step={step}
@@ -1339,10 +1339,10 @@ export default function CheckoutPage() {
       />
 
       {/* 2. Conteúdo Centralizado Mobile-First */}
-      <main className="flex-1 max-w-xl w-full mx-auto px-4 py-5">
+      <main className="flex-1 max-w-xl w-full mx-auto px-4 py-5 max-lg:px-5 max-lg:pt-[68px]">
         {/* Banner de Erro Global se houver */}
         {errorMessage && (
-          <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-2xl flex items-center gap-3 text-xs sm:text-sm font-bold text-red-600 animate-in fade-in">
+          <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-2xl flex items-center gap-3 text-xs sm:text-sm font-bold text-red-600 animate-in fade-in max-lg:bg-[#FDE3E1] max-lg:border-[#F2A7A3] max-lg:rounded-[14px] max-lg:text-b-red-dark max-lg:text-[13px] max-lg:font-extrabold">
             <AlertCircle className="w-5 h-5 flex-shrink-0" />
             <span>{errorMessage}</span>
           </div>

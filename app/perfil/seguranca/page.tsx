@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import { Skeleton } from "@/components/ui/skeleton"
 import Link from "next/link"
 import { HeaderWrapper } from "@/components/header-wrapper"
+import { BAccountHeader } from "@/components/b-account-header"
 import { Footer } from "@/components/footer"
 import { OrderSummary } from "@/components/order-summary"
 import { useAuth } from "@/lib/auth-context"
@@ -322,28 +323,28 @@ export default function SegurancaContaPage() {
         aria-busy="true"
         aria-live="polite"
         aria-label="Carregando configurações de segurança"
-        className="min-h-screen flex flex-col bg-[#F7F5F0] antialiased select-none"
+        className="min-h-screen flex flex-col bg-[#F7F5F0] antialiased select-none max-lg:bg-b-cream max-lg:font-b-body"
       >
         <HeaderWrapper />
-        <main className="flex-1 bg-[#F7F5F0] pb-24 lg:pb-12">
+        <main className="flex-1 bg-[#F7F5F0] pb-24 lg:pb-12 max-lg:bg-b-cream">
           <div className="max-w-2xl mx-auto md:py-8 px-4 space-y-5 pt-4">
-            <div className="h-12 bg-white rounded-2xl border border-[#ECE7E0] px-4 flex items-center gap-3">
+            <div className="h-12 bg-white rounded-2xl border border-[#ECE7E0] px-4 flex items-center gap-3 max-lg:rounded-[20px] max-lg:border-(--b-border)">
               <Skeleton className="h-8 w-8 rounded-full" />
               <Skeleton className="h-4 w-44 rounded" />
             </div>
-            <div className="bg-white rounded-2xl border border-[#ECE7E0] p-6 space-y-4">
+            <div className="bg-white rounded-2xl border border-[#ECE7E0] p-6 space-y-4 max-lg:rounded-[20px] max-lg:border-(--b-border)">
               <Skeleton className="h-5 w-48 rounded" />
-              <Skeleton className="h-16 w-full rounded-xl" />
-              <Skeleton className="h-10 w-full rounded-xl" />
+              <Skeleton className="h-16 w-full rounded-xl max-lg:rounded-[14px]" />
+              <Skeleton className="h-10 w-full rounded-xl max-lg:rounded-[14px]" />
             </div>
-            <div className="bg-white rounded-2xl border border-[#ECE7E0] p-6 space-y-3">
+            <div className="bg-white rounded-2xl border border-[#ECE7E0] p-6 space-y-3 max-lg:rounded-[20px] max-lg:border-(--b-border)">
               <Skeleton className="h-5 w-56 rounded" />
-              <Skeleton className="h-11 w-full rounded-xl" />
+              <Skeleton className="h-11 w-full rounded-xl max-lg:rounded-[14px]" />
             </div>
-            <div className="bg-white rounded-2xl border border-[#ECE7E0] p-6 space-y-4">
+            <div className="bg-white rounded-2xl border border-[#ECE7E0] p-6 space-y-4 max-lg:rounded-[20px] max-lg:border-(--b-border)">
               <Skeleton className="h-5 w-52 rounded" />
-              <Skeleton className="h-24 w-full rounded-xl" />
-              <Skeleton className="h-11 w-full rounded-xl" />
+              <Skeleton className="h-24 w-full rounded-xl max-lg:rounded-[14px]" />
+              <Skeleton className="h-11 w-full rounded-xl max-lg:rounded-[14px]" />
             </div>
           </div>
         </main>
@@ -357,24 +358,25 @@ export default function SegurancaContaPage() {
   const providerLabel = PROVIDER_LABELS[providerKey] || "E-mail"
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F5F0] text-[#1A1A1A] antialiased">
+    <div className="min-h-screen flex flex-col bg-[#F7F5F0] text-[#1A1A1A] antialiased max-lg:bg-b-cream max-lg:text-b-ink max-lg:font-b-body">
       <HeaderWrapper />
+      <BAccountHeader title="Segurança da Conta" onBack={() => router.push("/perfil")} />
 
-      <main className="flex-1 bg-[#F7F5F0] pb-24 lg:pb-12">
-        <div className="max-w-2xl mx-auto md:py-8 px-4 space-y-5 pt-4">
+      <main className="flex-1 bg-[#F7F5F0] pb-24 lg:pb-12 max-lg:bg-b-cream">
+        <div className="max-w-2xl mx-auto lg:py-8 px-4 space-y-5 pt-4 max-lg:px-5 max-lg:pt-2">
           {/* Top Navigation Bar */}
-          <div className="bg-white rounded-2xl border border-[#ECE7E0] px-4 py-3.5 flex items-center justify-between shadow-xs">
+          <div className="max-lg:hidden bg-white rounded-2xl border border-[#ECE7E0] px-4 py-3.5 flex items-center justify-between shadow-xs">
             <button
               type="button"
               onClick={() => router.push("/perfil")}
-              className="inline-flex items-center gap-2 text-sm font-semibold text-[#1A1A1A] hover:text-[#C1440E] active:scale-[0.98] transition-transform cursor-pointer"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-[#1A1A1A] hover:text-[#C1440E] active:scale-[0.98] transition-transform cursor-pointer max-lg:text-b-ink max-lg:hover:text-b-red"
             >
-              <span className="h-8 w-8 rounded-full bg-[#F7F5F0] border border-[#ECE7E0] flex items-center justify-center text-[#E3A008]">
+              <span className="h-8 w-8 rounded-full bg-[#F7F5F0] border border-[#ECE7E0] flex items-center justify-center text-[#E3A008] max-lg:bg-b-cream max-lg:border-(--b-border) max-lg:text-b-red">
                 <ArrowLeft className="h-4 w-4" />
               </span>
               <span>Voltar ao Perfil</span>
             </button>
-            <h1 className="text-sm sm:text-base font-bold uppercase tracking-wide text-[#1A1A1A]">
+            <h1 className="text-sm sm:text-base font-bold uppercase tracking-wide text-[#1A1A1A] max-lg:text-b-ink max-lg:font-b-display max-lg:font-normal max-lg:normal-case max-lg:tracking-normal max-lg:text-[17px] max-lg:leading-[22px]">
               Segurança da Conta
             </h1>
             <div className="w-8" />
@@ -382,11 +384,11 @@ export default function SegurancaContaPage() {
 
           {/* Offline Banner (State 5: Offline) */}
           {isOffline && (
-            <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 flex items-center gap-3 text-xs sm:text-sm font-medium">
-              <WifiOff className="h-5 w-5 text-[#C1440E] shrink-0" />
+            <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 flex items-center gap-3 text-xs sm:text-sm font-medium max-lg:rounded-[20px]">
+              <WifiOff className="h-5 w-5 text-[#C1440E] shrink-0 max-lg:text-b-red" />
               <div>
-                <p className="font-bold text-[#1A1A1A]">Você está offline no momento</p>
-                <p className="text-[#717171]">
+                <p className="font-bold text-[#1A1A1A] max-lg:text-b-ink">Você está offline no momento</p>
+                <p className="text-[#717171] max-lg:text-b-ink-secondary">
                   Algumas ações de segurança como troca de senha e exclusão exigem conexão ativa.
                 </p>
               </div>
@@ -394,11 +396,11 @@ export default function SegurancaContaPage() {
           )}
 
           {/* Section 1: Dispositivo Conectado & Alteração de Senha */}
-          <section className="bg-white rounded-2xl border border-[#ECE7E0] p-5 sm:p-6 shadow-xs space-y-6">
+          <section className="bg-white rounded-2xl border border-[#ECE7E0] p-5 sm:p-6 shadow-xs space-y-6 max-lg:rounded-[20px] max-lg:border-(--b-border) max-lg:shadow-b-card max-lg:border-transparent">
             {/* Dispositivo Conectado / Sessão Atual */}
             <div>
               <div className="flex items-center gap-2.5 mb-3">
-                <div className="h-9 w-9 rounded-xl bg-[#FEF8EC] border border-[#E3A008]/30 flex items-center justify-center text-[#E3A008] shrink-0">
+                <div className="h-9 w-9 rounded-xl bg-[#FEF8EC] border border-[#E3A008]/30 flex items-center justify-center text-[#E3A008] shrink-0 max-lg:rounded-[14px] max-lg:bg-[#FFF1C2] max-lg:border-transparent max-lg:text-b-red">
                   {deviceInfo.isMobile ? (
                     <Smartphone className="h-5 w-5" />
                   ) : (
@@ -406,58 +408,58 @@ export default function SegurancaContaPage() {
                   )}
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-[#1A1A1A]">
+                  <h2 className="text-base font-bold text-[#1A1A1A] max-lg:text-b-ink max-lg:font-b-display max-lg:font-normal max-lg:normal-case max-lg:tracking-normal max-lg:text-[17px] max-lg:leading-[22px]">
                     Dispositivos Conectados
                   </h2>
-                  <p className="text-xs text-[#717171]">
+                  <p className="text-xs text-[#717171] max-lg:text-b-ink-secondary">
                     Sua conta foi conectada neste aparelho
                   </p>
                 </div>
               </div>
 
               {user ? (
-                <div className="p-4 rounded-xl bg-[#F7F5F0] border border-[#ECE7E0] flex items-start gap-3.5">
-                  <div className="mt-0.5 text-[#1A1A1A]">
+                <div className="p-4 rounded-xl bg-[#F7F5F0] border border-[#ECE7E0] flex items-start gap-3.5 max-lg:rounded-[14px] max-lg:bg-b-cream max-lg:border-(--b-border)">
+                  <div className="mt-0.5 text-[#1A1A1A] max-lg:text-b-ink">
                     {deviceInfo.isMobile ? (
-                      <Smartphone className="h-5 w-5 text-[#717171]" />
+                      <Smartphone className="h-5 w-5 text-[#717171] max-lg:text-b-ink-secondary" />
                     ) : (
-                      <Laptop className="h-5 w-5 text-[#717171]" />
+                      <Laptop className="h-5 w-5 text-[#717171] max-lg:text-b-ink-secondary" />
                     )}
                   </div>
                   <div className="flex-1 min-w-0 space-y-1">
                     <div className="flex items-center flex-wrap gap-2">
-                      <span className="text-sm font-bold text-[#1A1A1A]">
+                      <span className="text-sm font-bold text-[#1A1A1A] max-lg:text-b-ink">
                         {deviceInfo.name}
                       </span>
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-green-50 text-[#22C55E] border border-green-200">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-green-50 text-[#22C55E] border border-green-200 max-lg:text-b-green">
                         <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E]" />
                         Dispositivo atual
                       </span>
                     </div>
-                    <p className="text-xs text-[#717171] truncate">
-                      Conta conectada: <strong className="text-[#1A1A1A] font-medium">{user.email}</strong>
+                    <p className="text-xs text-[#717171] truncate max-lg:text-b-ink-secondary">
+                      Conta conectada: <strong className="text-[#1A1A1A] font-medium max-lg:text-b-ink">{user.email}</strong>
                     </p>
-                    <p className="text-xs text-[#717171]">
-                      Login feito por <strong className="text-[#1A1A1A] font-medium">{providerLabel}</strong>
+                    <p className="text-xs text-[#717171] max-lg:text-b-ink-secondary">
+                      Login feito por <strong className="text-[#1A1A1A] font-medium max-lg:text-b-ink">{providerLabel}</strong>
                     </p>
-                    <p className="text-xs text-[#717171]">
+                    <p className="text-xs text-[#717171] max-lg:text-b-ink-secondary">
                       Última ação na conta {formatRelativeTime(user.last_sign_in_at)}
                     </p>
                   </div>
                 </div>
               ) : (
-                <div className="p-4 rounded-xl bg-[#F7F5F0] border border-[#ECE7E0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="p-4 rounded-xl bg-[#F7F5F0] border border-[#ECE7E0] flex flex-col sm:flex-row sm:items-center justify-between gap-3 max-lg:rounded-[14px] max-lg:bg-b-cream max-lg:border-(--b-border)">
                   <div>
-                    <p className="text-sm font-semibold text-[#1A1A1A]">
+                    <p className="text-sm font-semibold text-[#1A1A1A] max-lg:text-b-ink">
                       Você não está autenticado neste navegador
                     </p>
-                    <p className="text-xs text-[#717171]">
+                    <p className="text-xs text-[#717171] max-lg:text-b-ink-secondary">
                       Entre na sua conta para visualizar a sessão ativa ou alterar sua senha.
                     </p>
                   </div>
                   <Link
                     href="/login"
-                    className="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-[#E3A008] hover:bg-[#CA8A04] active:bg-[#A16207] text-[#1F1B16] text-xs font-semibold active:scale-[0.98] transition-all shrink-0"
+                    className="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-[#E3A008] hover:bg-[#CA8A04] active:bg-[#A16207] text-[#1F1B16] text-xs font-semibold active:scale-[0.98] transition-all shrink-0 max-lg:rounded-[32px] max-lg:min-h-11 max-lg:bg-b-red max-lg:text-white max-lg:hover:bg-b-red-dark max-lg:active:bg-b-red-dark"
                   >
                     Entrar na conta
                   </Link>
@@ -465,19 +467,19 @@ export default function SegurancaContaPage() {
               )}
             </div>
 
-            <div className="border-t border-[#ECE7E0]" />
+            <div className="border-t border-[#ECE7E0] max-lg:border-(--b-border)" />
 
             {/* Alteração de Senha */}
             <div>
               <div className="flex items-center gap-2.5 mb-3">
-                <div className="h-9 w-9 rounded-xl bg-[#F3F0EB] flex items-center justify-center text-[#1A1A1A] shrink-0">
-                  <KeyRound className="h-4 w-4 text-[#717171]" />
+                <div className="h-9 w-9 rounded-xl bg-[#F3F0EB] flex items-center justify-center text-[#1A1A1A] shrink-0 max-lg:rounded-[14px] max-lg:bg-b-cream-dark max-lg:text-b-ink">
+                  <KeyRound className="h-4 w-4 text-[#717171] max-lg:text-b-ink-secondary" />
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-[#1A1A1A]">
+                  <h2 className="text-base font-bold text-[#1A1A1A] max-lg:text-b-ink max-lg:font-b-display max-lg:font-normal max-lg:normal-case max-lg:tracking-normal max-lg:text-[17px] max-lg:leading-[22px]">
                     Alteração de Senha
                   </h2>
-                  <p className="text-xs text-[#717171]">
+                  <p className="text-xs text-[#717171] max-lg:text-b-ink-secondary">
                     Atualize sua senha de acesso com segurança
                   </p>
                 </div>
@@ -489,7 +491,7 @@ export default function SegurancaContaPage() {
                     <div>
                       <label
                         htmlFor="new-password"
-                        className="block text-xs font-semibold text-[#1A1A1A] mb-1"
+                        className="block text-xs font-semibold text-[#1A1A1A] mb-1 max-lg:text-b-ink"
                       >
                         Nova senha
                       </label>
@@ -500,12 +502,12 @@ export default function SegurancaContaPage() {
                           value={newPassword}
                           onChange={(e) => setNewPassword(e.target.value)}
                           placeholder="Mínimo de 8 caracteres (letras e números)"
-                          className="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-[#E5E7EB] bg-white text-sm text-[#1A1A1A] placeholder:text-[#717171]/60 focus:outline-none focus:ring-2 focus:ring-[#E3A008]"
+                          className="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-[#E5E7EB] bg-white text-sm text-[#1A1A1A] placeholder:text-[#717171]/60 focus:outline-none focus:ring-2 focus:ring-[#E3A008] max-lg:rounded-[14px] max-lg:border-(--b-border) max-lg:text-b-ink max-lg:placeholder:text-b-ink-muted max-lg:focus:ring-b-red"
                         />
                         <button
                           type="button"
                           onClick={() => setShowPassword(!showPassword)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-[#717171] hover:text-[#1A1A1A] cursor-pointer"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-[#717171] hover:text-[#1A1A1A] cursor-pointer max-lg:text-b-ink-secondary"
                         >
                           {showPassword ? (
                             <EyeOff className="h-4 w-4" />
@@ -519,7 +521,7 @@ export default function SegurancaContaPage() {
                     <div>
                       <label
                         htmlFor="confirm-password"
-                        className="block text-xs font-semibold text-[#1A1A1A] mb-1"
+                        className="block text-xs font-semibold text-[#1A1A1A] mb-1 max-lg:text-b-ink"
                       >
                         Confirmar nova senha
                       </label>
@@ -529,23 +531,23 @@ export default function SegurancaContaPage() {
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
                         placeholder="Repita a nova senha"
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] bg-white text-sm text-[#1A1A1A] placeholder:text-[#717171]/60 focus:outline-none focus:ring-2 focus:ring-[#E3A008]"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] bg-white text-sm text-[#1A1A1A] placeholder:text-[#717171]/60 focus:outline-none focus:ring-2 focus:ring-[#E3A008] max-lg:rounded-[14px] max-lg:border-(--b-border) max-lg:text-b-ink max-lg:placeholder:text-b-ink-muted max-lg:focus:ring-b-red"
                       />
                     </div>
                   </div>
 
                   {passwordFeedback && (
                     <div
-                      className={`p-3 rounded-xl text-xs font-medium flex items-center gap-2 ${
+                      className={`p-3 rounded-xl text-xs font-medium flex items-center gap-2 max-lg:rounded-[14px] ${
                         passwordFeedback.type === "success"
                           ? "bg-green-50 text-green-800 border border-green-200"
-                          : "bg-red-50 text-[#E63535] border border-red-200"
+                          : "bg-red-50 text-[#E63535] border border-red-200 max-lg:text-b-red"
                       }`}
                     >
                       {passwordFeedback.type === "success" ? (
-                        <CheckCircle2 className="h-4 w-4 text-[#22C55E] shrink-0" />
+                        <CheckCircle2 className="h-4 w-4 text-[#22C55E] shrink-0 max-lg:text-b-green" />
                       ) : (
-                        <AlertTriangle className="h-4 w-4 text-[#E63535] shrink-0" />
+                        <AlertTriangle className="h-4 w-4 text-[#E63535] shrink-0 max-lg:text-b-red" />
                       )}
                       <span>{passwordFeedback.message}</span>
                     </div>
@@ -554,7 +556,7 @@ export default function SegurancaContaPage() {
                   <button
                     type="submit"
                     disabled={isUpdatingPassword || !newPassword || !confirmPassword}
-                    className="px-5 py-2.5 rounded-xl bg-[#E3A008] hover:bg-[#CA8A04] active:bg-[#A16207] text-[#1F1B16] text-xs sm:text-sm font-semibold active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-2"
+                    className="px-5 py-2.5 rounded-xl bg-[#E3A008] hover:bg-[#CA8A04] active:bg-[#A16207] text-[#1F1B16] text-xs sm:text-sm font-semibold active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-2 max-lg:rounded-[32px] max-lg:min-h-11 max-lg:bg-b-red max-lg:text-white max-lg:hover:bg-b-red-dark max-lg:active:bg-b-red-dark"
                   >
                     {isUpdatingPassword ? (
                       <>
@@ -570,9 +572,9 @@ export default function SegurancaContaPage() {
                   </button>
                 </form>
               ) : (
-                <p className="text-xs text-[#717171] leading-relaxed">
+                <p className="text-xs text-[#717171] leading-relaxed max-lg:text-b-ink-secondary">
                   Você não precisa de senha para acessar sua conta: entre com código único por e-mail ou Google na{" "}
-                  <Link href="/login" className="text-[#C1440E] font-semibold underline">
+                  <Link href="/login" className="text-[#C1440E] font-semibold underline max-lg:text-b-red">
                     tela de login
                   </Link>{" "}
                   e, após entrar, defina ou altere sua senha por aqui.
@@ -582,17 +584,17 @@ export default function SegurancaContaPage() {
           </section>
 
           {/* Section 2: Exportação de Dados (Portabilidade LGPD) */}
-          <section className="bg-white rounded-2xl border border-[#ECE7E0] p-5 sm:p-6 shadow-xs space-y-4">
+          <section className="bg-white rounded-2xl border border-[#ECE7E0] p-5 sm:p-6 shadow-xs space-y-4 max-lg:rounded-[20px] max-lg:border-(--b-border) max-lg:shadow-b-card max-lg:border-transparent">
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-start gap-3">
-                <div className="h-9 w-9 rounded-xl bg-[#FEF8EC] border border-[#E3A008]/30 flex items-center justify-center text-[#E3A008] shrink-0 mt-0.5">
+                <div className="h-9 w-9 rounded-xl bg-[#FEF8EC] border border-[#E3A008]/30 flex items-center justify-center text-[#E3A008] shrink-0 mt-0.5 max-lg:rounded-[14px] max-lg:bg-[#FFF1C2] max-lg:border-transparent max-lg:text-b-red">
                   <Download className="h-4 w-4" />
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-[#1A1A1A]">
+                  <h2 className="text-base font-bold text-[#1A1A1A] max-lg:text-b-ink max-lg:font-b-display max-lg:font-normal max-lg:normal-case max-lg:tracking-normal max-lg:text-[17px] max-lg:leading-[22px]">
                     Exportação de Dados (Portabilidade LGPD)
                   </h2>
-                  <p className="text-xs text-[#717171] mt-0.5 leading-relaxed">
+                  <p className="text-xs text-[#717171] mt-0.5 leading-relaxed max-lg:text-b-ink-secondary">
                     Baixe uma cópia estruturada em formato JSON com seus dados cadastrais, endereços salvos e histórico de pedidos (Art. 18, V da Lei 13.709/2018).
                   </p>
                 </div>
@@ -601,16 +603,16 @@ export default function SegurancaContaPage() {
 
             {exportFeedback && (
               <div
-                className={`p-3 rounded-xl text-xs font-medium flex items-center gap-2 ${
+                className={`p-3 rounded-xl text-xs font-medium flex items-center gap-2 max-lg:rounded-[14px] ${
                   exportFeedback.type === "success"
                     ? "bg-green-50 text-green-800 border border-green-200"
-                    : "bg-red-50 text-[#E63535] border border-red-200"
+                    : "bg-red-50 text-[#E63535] border border-red-200 max-lg:text-b-red"
                 }`}
               >
                 {exportFeedback.type === "success" ? (
-                  <CheckCircle2 className="h-4 w-4 text-[#22C55E] shrink-0" />
+                  <CheckCircle2 className="h-4 w-4 text-[#22C55E] shrink-0 max-lg:text-b-green" />
                 ) : (
-                  <AlertTriangle className="h-4 w-4 text-[#E63535] shrink-0" />
+                  <AlertTriangle className="h-4 w-4 text-[#E63535] shrink-0 max-lg:text-b-red" />
                 )}
                 <span>{exportFeedback.message}</span>
               </div>
@@ -621,16 +623,16 @@ export default function SegurancaContaPage() {
                 type="button"
                 onClick={handleExportData}
                 disabled={isExporting || !user}
-                className="px-4 py-2.5 rounded-xl border border-[#ECE7E0] bg-[#F7F5F0] hover:bg-[#F3F0EB] text-[#1A1A1A] text-xs sm:text-sm font-semibold inline-flex items-center gap-2 active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-4 py-2.5 rounded-xl border border-[#ECE7E0] bg-[#F7F5F0] hover:bg-[#F3F0EB] text-[#1A1A1A] text-xs sm:text-sm font-semibold inline-flex items-center gap-2 active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed max-lg:rounded-[14px] max-lg:border-(--b-border) max-lg:bg-b-cream max-lg:hover:bg-b-cream-dark max-lg:text-b-ink max-lg:bg-white max-lg:shadow-b-card max-lg:rounded-[32px] max-lg:min-h-11"
               >
                 {isExporting ? (
                   <>
-                    <Loader2 className="h-4 w-4 animate-spin text-[#E3A008]" />
+                    <Loader2 className="h-4 w-4 animate-spin text-[#E3A008] max-lg:text-b-red" />
                     <span>Gerando arquivo JSON...</span>
                   </>
                 ) : (
                   <>
-                    <Download className="h-4 w-4 text-[#E3A008]" />
+                    <Download className="h-4 w-4 text-[#E3A008] max-lg:text-b-red" />
                     <span>Exportar meus dados (.JSON)</span>
                   </>
                 )}
@@ -639,7 +641,7 @@ export default function SegurancaContaPage() {
                 <a
                   href="/api/user/export-data"
                   download
-                  className="text-xs font-semibold text-[#717171] hover:text-[#1A1A1A] underline"
+                  className="text-xs font-semibold text-[#717171] hover:text-[#1A1A1A] underline max-lg:text-b-ink-secondary"
                 >
                   Link direto para download
                 </a>
@@ -650,64 +652,64 @@ export default function SegurancaContaPage() {
           {/* Section 3: Exclusão de Conta (Conformidade LGPD) */}
           <section
             id="excluir-conta"
-            className="bg-white rounded-2xl border border-[#ECE7E0] p-5 sm:p-6 shadow-xs space-y-5"
+            className="bg-white rounded-2xl border border-[#ECE7E0] p-5 sm:p-6 shadow-xs space-y-5 max-lg:rounded-[20px] max-lg:border-(--b-border) max-lg:shadow-b-card max-lg:border-transparent"
           >
             <div className="flex items-start gap-3">
-              <div className="h-10 w-10 rounded-xl bg-red-50 border border-red-100 flex items-center justify-center text-[#E63535] shrink-0 mt-0.5">
+              <div className="h-10 w-10 rounded-xl bg-red-50 border border-red-100 flex items-center justify-center text-[#E63535] shrink-0 mt-0.5 max-lg:rounded-[14px] max-lg:text-b-red">
                 <Trash2 className="h-5 w-5" />
               </div>
               <div>
-                <span className="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-red-50 text-[#E63535] border border-red-200 mb-1">
+                <span className="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-red-50 text-[#E63535] border border-red-200 mb-1 max-lg:text-b-red">
                   Zona de Exclusão • LGPD
                 </span>
-                <h2 className="text-base sm:text-lg font-bold text-[#1A1A1A]">
+                <h2 className="text-base sm:text-lg font-bold text-[#1A1A1A] max-lg:text-b-ink max-lg:font-b-display max-lg:font-normal max-lg:normal-case max-lg:tracking-normal max-lg:text-[17px] max-lg:leading-[22px]">
                   Excluir minha conta permanentemente
                 </h2>
-                <p className="text-xs text-[#717171] mt-0.5">
+                <p className="text-xs text-[#717171] mt-0.5 max-lg:text-b-ink-secondary">
                   Revise atentamente o que acontece com seus dados antes de confirmar a exclusão.
                 </p>
               </div>
             </div>
 
             {/* Avisos Claros sobre Dados e Irreversibilidade */}
-            <div className="p-4 rounded-xl bg-[#F7F5F0] border border-[#ECE7E0] text-xs sm:text-sm leading-relaxed space-y-3.5">
+            <div className="p-4 rounded-xl bg-[#F7F5F0] border border-[#ECE7E0] text-xs sm:text-sm leading-relaxed space-y-3.5 max-lg:rounded-[14px] max-lg:bg-b-cream max-lg:border-(--b-border)">
               <div className="flex items-start gap-3">
-                <div className="p-1.5 bg-red-50 text-[#E63535] rounded-lg shrink-0 mt-0.5">
+                <div className="p-1.5 bg-red-50 text-[#E63535] rounded-lg shrink-0 mt-0.5 max-lg:text-b-red">
                   <Trash2 className="w-4 h-4" />
                 </div>
                 <div>
-                  <strong className="font-bold text-[#1A1A1A] block">
+                  <strong className="font-bold text-[#1A1A1A] block max-lg:text-b-ink">
                     Dados vinculados que serão permanentemente excluídos:
                   </strong>
-                  <p className="text-[#717171] mt-0.5">
+                  <p className="text-[#717171] mt-0.5 max-lg:text-b-ink-secondary">
                     Perfil completo (nome, CPF, e-mail, telefone), todos os endereços salvos, preferências de notificações, cupons individuais e credenciais de acesso.
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-start gap-3 pt-3 border-t border-[#ECE7E0]">
-                <div className="p-1.5 bg-amber-50 text-[#C1440E] rounded-lg shrink-0 mt-0.5">
+              <div className="flex items-start gap-3 pt-3 border-t border-[#ECE7E0] max-lg:border-(--b-border)">
+                <div className="p-1.5 bg-amber-50 text-[#C1440E] rounded-lg shrink-0 mt-0.5 max-lg:text-b-red">
                   <FileText className="w-4 h-4" />
                 </div>
                 <div>
-                  <strong className="font-bold text-[#1A1A1A] block">
+                  <strong className="font-bold text-[#1A1A1A] block max-lg:text-b-ink">
                     Histórico de pedidos e retenção legal obrigatória:
                   </strong>
-                  <p className="text-[#717171] mt-0.5">
+                  <p className="text-[#717171] mt-0.5 max-lg:text-b-ink-secondary">
                     Seus dados pessoais serão anonimizados, porém registros fiscais e notas de pedidos faturados são mantidos de forma desvinculada pelo prazo legal de 5 anos (Marco Civil da Internet Art. 15 e Código Tributário Nacional).
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-start gap-3 pt-3 border-t border-[#ECE7E0]">
-                <div className="p-1.5 bg-red-100 text-[#E63535] rounded-lg shrink-0 mt-0.5">
+              <div className="flex items-start gap-3 pt-3 border-t border-[#ECE7E0] max-lg:border-(--b-border)">
+                <div className="p-1.5 bg-red-100 text-[#E63535] rounded-lg shrink-0 mt-0.5 max-lg:text-b-red">
                   <AlertTriangle className="w-4 h-4" />
                 </div>
                 <div>
-                  <strong className="font-bold text-[#E63535] block">
+                  <strong className="font-bold text-[#E63535] block max-lg:text-b-red">
                     Aviso de irreversibilidade da exclusão:
                   </strong>
-                  <p className="text-[#1A1A1A] font-medium mt-0.5">
+                  <p className="text-[#1A1A1A] font-medium mt-0.5 max-lg:text-b-ink">
                     Esta ação é definitiva e irreversível. Uma vez processada, não será possível recuperar sua conta, histórico de fidelidade ou benefícios acumulados.
                   </p>
                 </div>
@@ -719,7 +721,7 @@ export default function SegurancaContaPage() {
                 <div>
                   <label
                     htmlFor="delete-identifier"
-                    className="block text-xs sm:text-sm font-semibold text-[#1A1A1A] mb-1.5"
+                    className="block text-xs sm:text-sm font-semibold text-[#1A1A1A] mb-1.5 max-lg:text-b-ink"
                   >
                     E-mail ou WhatsApp vinculado à conta
                   </label>
@@ -730,36 +732,36 @@ export default function SegurancaContaPage() {
                     onChange={(e) => setIdentifier(e.target.value)}
                     required
                     placeholder="exemplo@email.com ou (14) 99999-9999"
-                    className="w-full px-4 py-3 rounded-xl border border-[#E5E7EB] text-[#1A1A1A] bg-white placeholder:text-[#717171]/60 focus:outline-none focus:ring-2 focus:ring-[#E3A008] text-sm font-medium"
+                    className="w-full px-4 py-3 rounded-xl border border-[#E5E7EB] text-[#1A1A1A] bg-white placeholder:text-[#717171]/60 focus:outline-none focus:ring-2 focus:ring-[#E3A008] text-sm font-medium max-lg:rounded-[14px] max-lg:border-(--b-border) max-lg:text-b-ink max-lg:placeholder:text-b-ink-muted max-lg:focus:ring-b-red"
                   />
                 </div>
 
                 {/* Seletor de Motivo Opcional */}
                 <div className="relative" ref={selectRef}>
-                  <label className="block text-xs sm:text-sm font-semibold text-[#1A1A1A] mb-1.5">
-                    Motivo da saída <span className="font-normal text-[#717171]">(opcional)</span>
+                  <label className="block text-xs sm:text-sm font-semibold text-[#1A1A1A] mb-1.5 max-lg:text-b-ink">
+                    Motivo da saída <span className="font-normal text-[#717171] max-lg:text-b-ink-secondary">(opcional)</span>
                   </label>
                   <button
                     type="button"
                     onClick={() => setIsOpenSelect(!isOpenSelect)}
-                    className={`w-full px-4 py-3 rounded-xl border bg-white text-left text-sm font-medium flex items-center justify-between transition-all cursor-pointer ${
+                    className={`w-full px-4 py-3 rounded-xl border bg-white text-left text-sm font-medium flex items-center justify-between transition-all cursor-pointer max-lg:rounded-[14px] ${
                       isOpenSelect
                         ? "border-[#E3A008] ring-2 ring-[#E3A008]/20"
-                        : "border-[#E5E7EB] hover:border-[#ECE7E0]"
+                        : "border-[#E5E7EB] hover:border-[#ECE7E0] max-lg:border-(--b-border)"
                     }`}
                   >
-                    <span className={selectedReasonObj ? "text-[#1A1A1A] font-semibold" : "text-[#717171]"}>
+                    <span className={selectedReasonObj ? "text-[#1A1A1A] font-semibold max-lg:text-b-ink" : "text-[#717171] max-lg:text-b-ink-secondary"}>
                       {selectedReasonObj ? selectedReasonObj.label : "Selecione um motivo..."}
                     </span>
                     <ChevronDown
-                      className={`w-4 h-4 text-[#717171] transition-transform duration-200 ${
-                        isOpenSelect ? "rotate-180 text-[#E3A008]" : ""
+                      className={`w-4 h-4 text-[#717171] transition-transform duration-200 max-lg:text-b-ink-secondary ${
+                        isOpenSelect ? "rotate-180 text-[#E3A008] max-lg:text-b-red" : ""
                       }`}
                     />
                   </button>
 
                   {isOpenSelect && (
-                    <div className="absolute z-30 left-0 right-0 mt-2 bg-white border border-[#ECE7E0] rounded-2xl shadow-xl overflow-hidden py-1.5">
+                    <div className="absolute z-30 left-0 right-0 mt-2 bg-white border border-[#ECE7E0] rounded-2xl shadow-xl overflow-hidden py-1.5 max-lg:border-(--b-border) max-lg:rounded-[20px]">
                       {REASON_OPTIONS.map((opt) => {
                         const isSelected = reason === opt.value
                         return (
@@ -770,14 +772,14 @@ export default function SegurancaContaPage() {
                               setReason(opt.value)
                               setIsOpenSelect(false)
                             }}
-                            className={`w-full px-4 py-2.5 text-left text-xs sm:text-sm flex items-center justify-between transition-colors cursor-pointer ${
+                            className={`w-full px-4 py-2.5 text-left text-xs sm:text-sm flex items-center justify-between transition-colors cursor-pointer  ${
                               isSelected
-                                ? "bg-[#FEF8EC] text-[#C1440E] font-bold"
-                                : "text-[#1A1A1A] hover:bg-[#F7F5F0]"
+                                ? "bg-[#FEF8EC] text-[#C1440E] font-bold max-lg:bg-[#FFF1C2] max-lg:text-b-red"
+                                : "text-[#1A1A1A] hover:bg-[#F7F5F0] max-lg:text-b-ink"
                             }`}
                           >
                             <span>{opt.label}</span>
-                            {isSelected && <Check className="w-4 h-4 text-[#C1440E] shrink-0" />}
+                            {isSelected && <Check className="w-4 h-4 text-[#C1440E] shrink-0 max-lg:text-b-red" />}
                           </button>
                         )
                       })}
@@ -786,12 +788,12 @@ export default function SegurancaContaPage() {
                 </div>
 
                 {/* Confirmação por digitação "EXCLUIR" */}
-                <div className="p-4 rounded-xl bg-red-50/60 border border-red-200 space-y-2">
+                <div className="p-4 rounded-xl bg-red-50/60 border border-red-200 space-y-2 max-lg:rounded-[14px]">
                   <label
                     htmlFor="confirm-word-input"
-                    className="block text-xs sm:text-sm font-semibold text-[#1A1A1A]"
+                    className="block text-xs sm:text-sm font-semibold text-[#1A1A1A] max-lg:text-b-ink"
                   >
-                    Para confirmar, digite <span className="font-mono font-bold text-[#E63535] bg-white px-1.5 py-0.5 rounded border border-red-200">EXCLUIR</span> no campo abaixo:
+                    Para confirmar, digite <span className="font-mono font-bold text-[#E63535] bg-white px-1.5 py-0.5 rounded border border-red-200 max-lg:text-b-red">EXCLUIR</span> no campo abaixo:
                   </label>
                   <input
                     id="confirm-word-input"
@@ -800,12 +802,12 @@ export default function SegurancaContaPage() {
                     onChange={(e) => setConfirmWord(e.target.value)}
                     placeholder='Digite "EXCLUIR" para liberar o botão'
                     autoComplete="off"
-                    className="w-full px-4 py-2.5 rounded-xl border border-red-200 bg-white text-sm font-bold tracking-wider uppercase text-[#1A1A1A] placeholder:normal-case placeholder:font-normal placeholder:tracking-normal placeholder:text-[#717171]/70 focus:outline-none focus:ring-2 focus:ring-[#E63535]"
+                    className="w-full px-4 py-2.5 rounded-xl border border-red-200 bg-white text-sm font-bold tracking-wider uppercase text-[#1A1A1A] placeholder:normal-case placeholder:font-normal placeholder:tracking-normal placeholder:text-[#717171]/70 focus:outline-none focus:ring-2 focus:ring-[#E63535] max-lg:rounded-[14px] max-lg:text-b-ink max-lg:placeholder:text-b-ink-muted"
                   />
                 </div>
 
                 {deleteError && (
-                  <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-[#E63535] text-xs sm:text-sm font-medium flex items-center gap-2">
+                  <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-[#E63535] text-xs sm:text-sm font-medium flex items-center gap-2 max-lg:rounded-[14px] max-lg:text-b-red">
                     <AlertTriangle className="h-4 w-4 shrink-0" />
                     <span>{deleteError}</span>
                   </div>
@@ -814,7 +816,7 @@ export default function SegurancaContaPage() {
                 <button
                   type="submit"
                   disabled={!isConfirmWordValid || isDeleting || !effectiveIdentifier}
-                  className="w-full py-3.5 px-6 rounded-xl bg-[#E63535] hover:bg-[#C1440E] text-white font-bold text-sm sm:text-base shadow-sm transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed active:scale-[0.98]"
+                  className="w-full py-3.5 px-6 rounded-xl bg-[#E63535] hover:bg-[#C1440E] text-white font-bold text-sm sm:text-base shadow-sm transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed active:scale-[0.98] max-lg:rounded-[32px] max-lg:min-h-11 max-lg:bg-b-red max-lg:hover:bg-b-red-dark"
                 >
                   {isDeleting ? (
                     <>
@@ -830,9 +832,9 @@ export default function SegurancaContaPage() {
                 </button>
               </form>
             ) : (
-              <div className="p-5 rounded-2xl bg-green-50 border border-green-200 text-green-950 text-xs sm:text-sm space-y-3">
+              <div className="p-5 rounded-2xl bg-green-50 border border-green-200 text-green-950 text-xs sm:text-sm space-y-3 max-lg:rounded-[20px]">
                 <div className="flex items-center gap-2 font-bold text-green-800 text-sm sm:text-base">
-                  <CheckCircle2 className="w-5 h-5 text-[#22C55E] shrink-0" />
+                  <CheckCircle2 className="w-5 h-5 text-[#22C55E] shrink-0 max-lg:text-b-green" />
                   <span>Solicitação de exclusão registrada com sucesso!</span>
                 </div>
                 <p className="text-green-900 leading-relaxed">
@@ -850,7 +852,7 @@ export default function SegurancaContaPage() {
                     <button
                       type="button"
                       onClick={handleSignOutAfterDelete}
-                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1A1A1A] text-white text-xs font-semibold active:scale-[0.98] transition-transform cursor-pointer"
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1A1A1A] text-white text-xs font-semibold active:scale-[0.98] transition-transform cursor-pointer max-lg:rounded-[32px] max-lg:min-h-11 max-lg:bg-b-ink"
                     >
                       <LogOut className="h-4 w-4" />
                       <span>Encerrar sessão neste aparelho agora</span>
@@ -862,9 +864,9 @@ export default function SegurancaContaPage() {
           </section>
 
           {/* Rodapé informativo LGPD */}
-          <div className="text-center text-xs text-[#717171] py-2 space-y-1">
-            <div className="flex items-center justify-center gap-1.5 font-semibold text-[#1A1A1A]">
-              <ShieldCheck className="h-4 w-4 text-[#E3A008]" />
+          <div className="text-center text-xs text-[#717171] py-2 space-y-1 max-lg:text-b-ink-secondary">
+            <div className="flex items-center justify-center gap-1.5 font-semibold text-[#1A1A1A] max-lg:text-b-ink">
+              <ShieldCheck className="h-4 w-4 text-[#E3A008] max-lg:text-b-red" />
               <span>Central de Segurança e Privacidade • Batata Top Delivery</span>
             </div>
             <p>Dúvidas sobre seus dados? Entre em contato pelo suporte ou consulte nossa Política de Privacidade.</p>
