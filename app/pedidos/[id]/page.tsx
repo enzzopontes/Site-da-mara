@@ -71,15 +71,42 @@ function getCancelErrorMessage(rawMessage?: string): string {
 // ─── Header Minimalista Padrão (Estilo iFood) ─────────────────────────────────
 function MinimalHeader({
   orderNumber,
+  createdAt,
   onBack,
+  onHelp,
 }: {
   orderNumber?: string
+  /** Horário do pedido: no mobile vira "Realizado às hh:mm", igual ao app. */
+  createdAt?: Date | string | null
   onBack: () => void
+  /** Ajuda pelo WhatsApp (mesma ação do botão "Ajuda" do card). */
+  onHelp?: () => void
 }) {
+  const createdDate = createdAt ? new Date(createdAt) : null
+  const timeStr =
+    createdDate && !Number.isNaN(createdDate.getTime())
+      ? createdDate.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
+      : ""
   return (
     <>
     {/* Redesign B (< 1024px): topo vermelho com queijo (port de Batatop-app/components/orders/OrderHeaderB.js) */}
-    <BAccountHeader title="Acompanhar pedido" subtitle={orderNumber ? `#${orderNumber}` : undefined} onBack={onBack} />
+    <BAccountHeader
+      title={orderNumber ? `Pedido #${orderNumber}` : "Acompanhar pedido"}
+      subtitle={orderNumber && timeStr ? `Realizado às ${timeStr}` : undefined}
+      onBack={onBack}
+      right={
+        onHelp ? (
+          <button
+            type="button"
+            onClick={onHelp}
+            aria-label="Ajuda pelo WhatsApp"
+            className="b-press flex h-10 min-w-10 shrink-0 items-center justify-center rounded-full bg-white/16 px-3.5 text-sm font-extrabold text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+          >
+            Ajuda
+          </button>
+        ) : undefined
+      }
+    />
     <div className="max-lg:hidden sticky top-0 z-30 bg-white border-b border-[#ECE7E0]">
       <div className="container mx-auto px-4 max-w-2xl h-14 flex items-center justify-between">
         <button
@@ -726,7 +753,9 @@ export default function DetalhesPedidoPage() {
     <div className="min-h-screen flex flex-col max-lg:bg-b-cream max-lg:font-b-body lg:bg-[#F7F4EF]">
       <MinimalHeader
         orderNumber={num}
+        createdAt={order.createdAt}
         onBack={() => router.push("/pedidos")}
+        onHelp={handleHelp}
       />
 
       <main className="flex-1 pb-28 lg:pb-12">
@@ -839,7 +868,7 @@ export default function DetalhesPedidoPage() {
                       appToast.error("Não foi possível confirmar", "Tente novamente em alguns instantes.")
                     }
                   }}
-                  className="w-full py-3 px-4 max-lg:min-h-12 max-lg:rounded-b-pill max-lg:bg-b-red max-lg:text-[14.5px] lg:rounded-2xl lg:bg-[#E3A008] lg:hover:bg-[#C1440E] text-white font-extrabold text-xs sm:text-sm shadow-sm transition-all active:scale-[0.99] cursor-pointer"
+                  className="w-full py-3 px-4 max-lg:min-h-12 max-lg:rounded-b-pill max-lg:bg-b-red max-lg:text-[14.5px] lg:rounded-2xl lg:bg-[#E3A008] lg:hover:bg-[#C1440E] text-white font-extrabold text-xs lg:text-sm shadow-sm transition-all active:scale-[0.99] cursor-pointer"
                 >
                   Já recebi meu pedido
                 </button>

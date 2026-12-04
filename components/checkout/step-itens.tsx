@@ -155,7 +155,7 @@ export function StepItens({
                 <div className="flex-1 min-w-0 flex flex-col justify-between">
                   <div>
                     <div className="flex items-start justify-between gap-2">
-                      <h4 className="text-sm sm:text-base font-black text-[#1F1B16] leading-snug line-clamp-2 max-lg:text-[15px] max-lg:leading-5 max-lg:font-extrabold max-lg:text-b-ink">
+                      <h4 className="text-sm lg:text-base font-black text-[#1F1B16] leading-snug line-clamp-2 max-lg:text-[15px] max-lg:leading-5 max-lg:font-extrabold max-lg:text-b-ink">
                         {item.name}
                       </h4>
                       <div className="flex items-center gap-1.5 flex-shrink-0">
@@ -230,7 +230,7 @@ export function StepItens({
                         )}
                       </button>
 
-                      <span className="w-6 text-center font-black text-xs sm:text-sm text-[#1F1B16] max-lg:w-4 max-lg:text-[15px] max-lg:text-b-ink">
+                      <span className="w-6 text-center font-black text-xs lg:text-sm text-[#1F1B16] max-lg:w-4 max-lg:text-[15px] max-lg:text-b-ink">
                         {item.quantity}
                       </span>
 

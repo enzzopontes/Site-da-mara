@@ -6,6 +6,7 @@ import Image from "next/image"
 import { usePathname } from "next/navigation"
 import { useCart } from "@/lib/cart-context"
 import { useAuth } from "@/lib/auth-context"
+import { shouldShowMobileTabBar } from "@/lib/mobile-tab-routes"
 import { storeStatusManager, type StoreStatus } from "@/lib/store-status-manager"
 import { buildCartTagPath, CART_TAG_ROTATION_DEG, formatCartTagText } from "@/lib/b-home"
 
@@ -256,7 +257,8 @@ export function CartBar() {
 
   // Redesign B (< 1024px): vértice da etiqueta 14px sobre a navbar flutuante, igual ao app.
   const safeBottom = "max(env(safe-area-inset-bottom), 10px)"
-  const tagBottom = isMainTab ? `calc(70px + ${safeBottom})` : `calc(${safeBottom} + 8px)`
+  // A navbar agora também aparece em subpáginas (lib/mobile-tab-routes), então a etiqueta acompanha.
+  const tagBottom = shouldShowMobileTabBar(pathname) ? `calc(70px + ${safeBottom})` : `calc(${safeBottom} + 8px)`
 
   return (
     <>

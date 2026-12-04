@@ -323,7 +323,7 @@ export default function MeusDadosPage() {
                 Seus Direitos de Privacidade (LGPD)
               </h2>
             </div>
-            <p className="max-lg:text-[13px] max-lg:font-semibold max-lg:text-b-ink-secondary text-xs sm:text-sm lg:text-gray-700 leading-relaxed">
+            <p className="max-lg:text-[13px] max-lg:font-semibold max-lg:text-b-ink-secondary text-xs lg:text-sm lg:text-gray-700 leading-relaxed">
               Em conformidade com o Artigo 18 da Lei Federal nº 13.709/2018, você pode fazer o download dos seus dados pessoais em formato portável ou solicitar a eliminação definitiva de sua conta.
             </p>
 

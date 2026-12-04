@@ -440,7 +440,7 @@ export function AuthModal({ isOpen, onClose, initialEmail, returnUrl }: AuthModa
                   <span className="text-[11px] text-[#9C9188] font-normal leading-tight max-lg:text-[13px] max-lg:font-semibold max-lg:text-b-ink-secondary max-lg:mb-0.5">
                     Encontramos seu último login
                   </span>
-                  <span className="text-xs sm:text-sm font-semibold text-[#1F1B16] truncate max-lg:text-[15.5px] max-lg:font-extrabold max-lg:text-b-ink">
+                  <span className="text-xs lg:text-sm font-semibold text-[#1F1B16] truncate max-lg:text-[15.5px] max-lg:font-extrabold max-lg:text-b-ink">
                     {savedEmail}
                   </span>
                 </div>
@@ -451,7 +451,7 @@ export function AuthModal({ isOpen, onClose, initialEmail, returnUrl }: AuthModa
                 type="button"
                 disabled={continueLoading || isNavigatingToAuth}
                 onClick={handleContinueSavedAccount}
-                className="w-full h-13 bg-[#E3A008] hover:bg-[#C1440E] active:scale-[0.99] disabled:opacity-70 disabled:cursor-not-allowed text-white font-bold text-sm sm:text-base rounded-full shadow-xs flex items-center justify-center gap-2 transition-all cursor-pointer max-lg:h-[54px] max-lg:bg-b-red max-lg:hover:bg-b-red-dark max-lg:text-base max-lg:font-extrabold max-lg:shadow-none max-lg:active:scale-[0.96]"
+                className="w-full h-13 bg-[#E3A008] hover:bg-[#C1440E] active:scale-[0.99] disabled:opacity-70 disabled:cursor-not-allowed text-white font-bold text-sm lg:text-base rounded-full shadow-xs flex items-center justify-center gap-2 transition-all cursor-pointer max-lg:h-[54px] max-lg:bg-b-red max-lg:hover:bg-b-red-dark max-lg:text-base max-lg:font-extrabold max-lg:shadow-none max-lg:active:scale-[0.96]"
               >
                 {continueLoading ? (
                   <>
@@ -478,7 +478,7 @@ export function AuthModal({ isOpen, onClose, initialEmail, returnUrl }: AuthModa
                 type="button"
                 disabled={continueLoading}
                 onClick={() => setView("welcome")}
-                className="w-full text-center text-xs sm:text-sm font-bold text-[#E3A008] hover:text-[#C1440E] transition-colors py-1 cursor-pointer disabled:opacity-50 max-lg:min-h-11 max-lg:text-[15px] max-lg:font-extrabold max-lg:text-b-red max-lg:hover:text-b-red-dark"
+                className="w-full text-center text-xs lg:text-sm font-bold text-[#E3A008] hover:text-[#C1440E] transition-colors py-1 cursor-pointer disabled:opacity-50 max-lg:min-h-11 max-lg:text-[15px] max-lg:font-extrabold max-lg:text-b-red max-lg:hover:text-b-red-dark"
               >
                 Acessar de outra forma
               </button>
@@ -492,7 +492,7 @@ export function AuthModal({ isOpen, onClose, initialEmail, returnUrl }: AuthModa
               <button
                 type="button"
                 onClick={() => handleGoToLogin()}
-                className="w-full h-13 bg-[#E3A008] hover:bg-[#C1440E] active:scale-[0.99] text-white font-bold text-sm sm:text-base rounded-full shadow-xs flex items-center justify-center transition-all cursor-pointer max-lg:h-[54px] max-lg:bg-b-red max-lg:hover:bg-b-red-dark max-lg:text-base max-lg:font-extrabold max-lg:shadow-none max-lg:active:scale-[0.96]"
+                className="w-full h-13 bg-[#E3A008] hover:bg-[#C1440E] active:scale-[0.99] text-white font-bold text-sm lg:text-base rounded-full shadow-xs flex items-center justify-center transition-all cursor-pointer max-lg:h-[54px] max-lg:bg-b-red max-lg:hover:bg-b-red-dark max-lg:text-base max-lg:font-extrabold max-lg:shadow-none max-lg:active:scale-[0.96]"
               >
                 Já tenho uma conta
               </button>
@@ -501,7 +501,7 @@ export function AuthModal({ isOpen, onClose, initialEmail, returnUrl }: AuthModa
               <button
                 type="button"
                 onClick={handleGoToRegister}
-                className="w-full h-13 bg-white hover:bg-[#FFFDF7] border-2 border-[#E3A008] active:scale-[0.99] text-[#E3A008] hover:text-[#C1440E] font-bold text-sm sm:text-base rounded-full flex items-center justify-center transition-all cursor-pointer max-lg:h-[54px] max-lg:border-[1.5px] max-lg:border-b-red max-lg:text-b-red max-lg:hover:bg-white max-lg:hover:text-b-red-dark max-lg:text-base max-lg:font-extrabold max-lg:active:scale-[0.96]"
+                className="w-full h-13 bg-white hover:bg-[#FFFDF7] border-2 border-[#E3A008] active:scale-[0.99] text-[#E3A008] hover:text-[#C1440E] font-bold text-sm lg:text-base rounded-full flex items-center justify-center transition-all cursor-pointer max-lg:h-[54px] max-lg:border-[1.5px] max-lg:border-b-red max-lg:text-b-red max-lg:hover:bg-white max-lg:hover:text-b-red-dark max-lg:text-base max-lg:font-extrabold max-lg:active:scale-[0.96]"
               >
                 Criar nova conta
               </button>

@@ -376,7 +376,7 @@ export default function SegurancaContaPage() {
               </span>
               <span>Voltar ao Perfil</span>
             </button>
-            <h1 className="text-sm sm:text-base font-bold uppercase tracking-wide text-[#1A1A1A] max-lg:text-b-ink max-lg:font-b-display max-lg:font-normal max-lg:normal-case max-lg:tracking-normal max-lg:text-[17px] max-lg:leading-[22px]">
+            <h1 className="text-sm lg:text-base font-bold uppercase tracking-wide text-[#1A1A1A] max-lg:text-b-ink max-lg:font-b-display max-lg:font-normal max-lg:normal-case max-lg:tracking-normal max-lg:text-[17px] max-lg:leading-[22px]">
               Segurança da Conta
             </h1>
             <div className="w-8" />
@@ -662,7 +662,7 @@ export default function SegurancaContaPage() {
                 <span className="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-red-50 text-[#E63535] border border-red-200 mb-1 max-lg:text-b-red">
                   Zona de Exclusão • LGPD
                 </span>
-                <h2 className="text-base sm:text-lg font-bold text-[#1A1A1A] max-lg:text-b-ink max-lg:font-b-display max-lg:font-normal max-lg:normal-case max-lg:tracking-normal max-lg:text-[17px] max-lg:leading-[22px]">
+                <h2 className="text-base lg:text-lg font-bold text-[#1A1A1A] max-lg:text-b-ink max-lg:font-b-display max-lg:font-normal max-lg:normal-case max-lg:tracking-normal max-lg:text-[17px] max-lg:leading-[22px]">
                   Excluir minha conta permanentemente
                 </h2>
                 <p className="text-xs text-[#717171] mt-0.5 max-lg:text-b-ink-secondary">

@@ -363,7 +363,10 @@ export function CategoryBarB({ items = DEFAULT_HOME_BAR_ITEMS }: { items?: Categ
       if (!el) return
       const rect = el.getBoundingClientRect()
       const visible = rect.height > 0
-      setShowChips(visible && rect.bottom < B_HEADER_HEIGHT + B_STRIP_HEIGHT)
+      // A faixa sai quando o rodapé chega na altura dela.
+      const footer = document.querySelector('footer[role="contentinfo"]')
+      const footerReached = Boolean(footer && footer.getBoundingClientRect().top < B_HEADER_HEIGHT + B_STRIP_HEIGHT)
+      setShowChips(visible && !footerReached && rect.bottom < B_HEADER_HEIGHT + B_STRIP_HEIGHT)
       const line = B_HEADER_HEIGHT + B_STRIP_HEIGHT + 12
       let current: string | null = null
       document.querySelectorAll<HTMLElement>("[data-b-section-slug]").forEach((sec) => {

@@ -56,14 +56,21 @@ export function CartHeader({ step, onBack, onClear, canClear = true }: CartHeade
             <ChevronLeft className="w-5 h-5 max-lg:w-[22px] max-lg:h-[22px]" />
           </button>
 
-          <h1 className="text-sm font-bold text-[#1F1B16] tracking-tight text-center max-lg:flex-1 max-lg:min-w-0 max-lg:truncate max-lg:text-left max-lg:font-b-display max-lg:font-black max-lg:text-base max-lg:leading-6 max-lg:tracking-normal min-[400px]:max-lg:text-lg max-lg:text-white">
-            {getStepTitle()}
-          </h1>
+          {/* Redesign B (< 1024px): título "SACOLA" do app; a etapa segue visível logo abaixo.
+              No desktop o wrapper é "contents" e o h1 fica igual ao original. */}
+          <div className="max-lg:flex-1 max-lg:min-w-0 lg:contents">
+            <p className="lg:hidden truncate font-b-display text-2xl leading-[30px] tracking-[0.4px] text-white">
+              SACOLA
+            </p>
+            <h1 className="text-sm font-bold text-[#1F1B16] tracking-tight text-center max-lg:truncate max-lg:text-left max-lg:text-[12.5px] max-lg:leading-4 max-lg:font-extrabold max-lg:tracking-normal max-lg:text-white/90">
+              {getStepTitle()}
+            </h1>
+          </div>
 
           {step === "itens" && canClear ? (
             <button
               onClick={() => setShowClearConfirm(true)}
-              className="text-xs sm:text-sm font-bold text-[#C1440E] hover:text-[#9c3609] px-2 py-1.5 rounded-lg hover:bg-orange-50 transition-colors max-lg:shrink-0 max-lg:min-h-11 max-lg:inline-flex max-lg:items-center max-lg:gap-1.5 max-lg:px-1.5 max-lg:text-sm max-lg:font-extrabold max-lg:text-white max-lg:hover:text-white max-lg:hover:bg-white/10 max-lg:rounded-full"
+              className="text-xs lg:text-sm font-bold text-[#C1440E] hover:text-[#9c3609] px-2 py-1.5 rounded-lg hover:bg-orange-50 transition-colors max-lg:shrink-0 max-lg:min-h-11 max-lg:inline-flex max-lg:items-center max-lg:gap-1.5 max-lg:px-1.5 max-lg:text-sm max-lg:font-extrabold max-lg:text-white max-lg:hover:text-white max-lg:hover:bg-white/10 max-lg:rounded-full"
             >
               <Trash2 className="lg:hidden w-[18px] h-[18px]" aria-hidden="true" />
               Limpar

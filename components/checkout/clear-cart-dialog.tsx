@@ -39,11 +39,11 @@ export function ClearCartDialog({
             </div>
 
             <div className="space-y-1">
-              <AlertDialogPrimitive.Title className="text-lg sm:text-xl font-black text-[#1F1B16] tracking-tight max-lg:font-b-display max-lg:text-2xl max-lg:leading-[30px] max-lg:tracking-[-0.3px] max-lg:text-b-ink">
+              <AlertDialogPrimitive.Title className="text-lg lg:text-xl font-black text-[#1F1B16] tracking-tight max-lg:font-b-display max-lg:text-2xl max-lg:leading-[30px] max-lg:tracking-[-0.3px] max-lg:text-b-ink">
                 Deseja esvaziar sua sacola?
               </AlertDialogPrimitive.Title>
 
-              <AlertDialogPrimitive.Description className="text-xs sm:text-sm text-[#6B6157] leading-relaxed max-w-xs mx-auto max-lg:text-sm max-lg:font-semibold max-lg:text-b-ink-secondary">
+              <AlertDialogPrimitive.Description className="text-xs lg:text-sm text-[#6B6157] leading-relaxed max-w-xs mx-auto max-lg:text-sm max-lg:font-semibold max-lg:text-b-ink-secondary">
                 Todos os itens e cupons aplicados serão removidos da sua sacola.
               </AlertDialogPrimitive.Description>
             </div>

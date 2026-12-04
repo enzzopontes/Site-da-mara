@@ -1342,7 +1342,7 @@ export default function CheckoutPage() {
       <main className="flex-1 max-w-xl w-full mx-auto px-4 py-5 max-lg:px-5 max-lg:pt-[68px]">
         {/* Banner de Erro Global se houver */}
         {errorMessage && (
-          <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-2xl flex items-center gap-3 text-xs sm:text-sm font-bold text-red-600 animate-in fade-in max-lg:bg-[#FDE3E1] max-lg:border-[#F2A7A3] max-lg:rounded-[14px] max-lg:text-b-red-dark max-lg:text-[13px] max-lg:font-extrabold">
+          <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-2xl flex items-center gap-3 text-xs lg:text-sm font-bold text-red-600 animate-in fade-in max-lg:bg-[#FDE3E1] max-lg:border-[#F2A7A3] max-lg:rounded-[14px] max-lg:text-b-red-dark max-lg:text-[13px] max-lg:font-extrabold">
             <AlertCircle className="w-5 h-5 flex-shrink-0" />
             <span>{errorMessage}</span>
           </div>

@@ -48,7 +48,8 @@ test.describe("exclusao de conta (usuario OTP, sem senha)", () => {
     await expect(page).toHaveURL(/\/login\?returnUrl=\/excluir-conta/)
     await loginWithOtpUi(page, EMAIL)
 
-    await expect(page).toHaveURL(/\/excluir-conta/)
+    // pathname exato: "/login?returnUrl=/excluir-conta" também casaria com uma regex de URL.
+    await expect(page).toHaveURL((url) => url.pathname === "/excluir-conta")
     await fillAndSubmit(page)
     await expect(page.getByText("Solicitação recebida com sucesso!")).toBeVisible()
     expect(net.deleteDataCalls).toHaveLength(2)

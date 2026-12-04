@@ -38,6 +38,20 @@ function getAdicionalLabel(a: any): string {
     : ""
 }
 
+// ─── Título do grupo de data do histórico (mesmo formato do app) ──────────────
+function formatOrderDateGroup(date?: Date | string | null): string {
+  if (!date) return ""
+  const d = new Date(date)
+  if (Number.isNaN(d.getTime())) return ""
+  const opts = { timeZone: "America/Sao_Paulo" } as const
+  const weekday = d.toLocaleDateString("pt-BR", { ...opts, weekday: "short" })
+  const capitalizedWeekday = weekday.charAt(0).toUpperCase() + weekday.slice(1)
+  const day = d.toLocaleDateString("pt-BR", { ...opts, day: "numeric" })
+  const month = d.toLocaleDateString("pt-BR", { ...opts, month: "long" })
+  const year = d.toLocaleDateString("pt-BR", { ...opts, year: "numeric" })
+  return `${capitalizedWeekday}, ${day} de ${month} de ${year}`
+}
+
 // ─── Header Minimalista Padrão (Estilo iFood) ─────────────────────────────────
 function MinimalHeader({ title = "Pedidos" }: { title?: string }) {
   const router = useRouter()
@@ -723,6 +737,19 @@ export default function PedidosPage() {
     return orders.filter((o) => ["delivered", "cancelled"].includes(o.status))
   }, [orders])
 
+  // Redesign B (< 1024px): histórico agrupado por data, igual ao app (formatOrderDate).
+  // No desktop os títulos de data ficam ocultos e os grupos mantêm o mesmo espaçamento da lista.
+  const completedGroups = useMemo(() => {
+    const groups: { key: string; orders: Order[] }[] = []
+    for (const order of completedOrders) {
+      const key = formatOrderDateGroup(order.createdAt)
+      const last = groups[groups.length - 1]
+      if (last && last.key === key) last.orders.push(order)
+      else groups.push({ key, orders: [order] })
+    }
+    return groups
+  }, [completedOrders])
+
   if (authLoading || initialLoading) {
     return <PedidosSkeleton />
   }
@@ -784,7 +811,7 @@ export default function PedidosPage() {
               {activeOrders.length > 0 && (
                 <div className="space-y-3">
                   <h2 className="max-lg:font-b-display max-lg:text-[21px] max-lg:leading-[26px] max-lg:tracking-[-0.2px] max-lg:text-b-ink lg:text-xs font-black lg:text-[#6B6157] lg:uppercase lg:tracking-wider px-1">
-                    Em andamento ({activeOrders.length})
+                    Em andamento<span className="max-lg:hidden"> ({activeOrders.length})</span>
                   </h2>
                   <div className="space-y-3.5">
                     {activeOrders.map((order) => (
@@ -800,20 +827,28 @@ export default function PedidosPage() {
               {completedOrders.length > 0 && (
                 <div className="space-y-3">
                   <h2 className="max-lg:font-b-display max-lg:text-[21px] max-lg:leading-[26px] max-lg:tracking-[-0.2px] max-lg:text-b-ink lg:text-xs font-black lg:text-[#6B6157] lg:uppercase lg:tracking-wider px-1">
-                    Anteriores ({completedOrders.length})
+                    <span className="lg:hidden">Histórico</span>
+                    <span className="max-lg:hidden">Anteriores ({completedOrders.length})</span>
                   </h2>
-                  <div className="space-y-3.5">
-                    {completedOrders.map((order) => (
-                      <ScrollReveal key={order.id}>
-                      <CompletedOrderCard
-                        order={order}
-                        onDetails={handleDetails}
-                        onOpenFeedback={handleOpenFeedback}
-                        feedbackRating={feedbackMap[order.id]}
-                        onReorder={handleReorder}
-                        onHelp={handleHelp}
-                      />
-                      </ScrollReveal>
+                  <div className="space-y-3.5 max-lg:space-y-4">
+                    {completedGroups.map((group) => (
+                      <div key={group.key} className="space-y-3.5 max-lg:space-y-3">
+                        {group.key && (
+                          <h3 className="lg:hidden ml-1 text-[13px] leading-[18px] font-bold text-b-ink-secondary">{group.key}</h3>
+                        )}
+                        {group.orders.map((order) => (
+                          <ScrollReveal key={order.id}>
+                          <CompletedOrderCard
+                            order={order}
+                            onDetails={handleDetails}
+                            onOpenFeedback={handleOpenFeedback}
+                            feedbackRating={feedbackMap[order.id]}
+                            onReorder={handleReorder}
+                            onHelp={handleHelp}
+                          />
+                          </ScrollReveal>
+                        ))}
+                      </div>
                     ))}
                   </div>
                 </div>

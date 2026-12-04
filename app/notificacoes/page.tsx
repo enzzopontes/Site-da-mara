@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation"
 import { Bell, CheckCheck, ChevronLeft, Megaphone, RefreshCw } from "lucide-react"
 import { useAuth } from "@/lib/auth-context"
 import { getSupabaseBrowserClient } from "@/lib/supabase/client"
-import { BAccountHeader } from "@/components/b-account-header"
+import { HelpHeaderB } from "@/components/help-header-b"
 
 interface NotificationReadRecord {
   read_at: string | null
@@ -352,7 +352,7 @@ export default function NotificacoesPage() {
       <div className="max-w-2xl mx-auto lg:py-8 lg:px-4">
         <div className="lg:bg-white lg:rounded-2xl lg:shadow-sm lg:border lg:border-[#ECE7E0] min-h-screen lg:min-h-[calc(100vh-4rem)] flex flex-col lg:overflow-hidden">
           {/* Redesign B (< 1024px): topo vermelho com queijo (port de Batatop-app/app/notifications.js) */}
-          <BAccountHeader title="Notificações" onBack={handleBack} />
+          <HelpHeaderB title="Notificações" eyebrow="Notificações" onBack={handleBack} />
           {/* Header fiel ao App (app/notifications.js) */}
           <header className="lg:sticky lg:top-0 lg:z-20 lg:bg-white lg:border-b lg:border-[#F5F2ED]">
             <div className="max-lg:hidden flex items-center justify-between px-4 py-3">
@@ -393,7 +393,7 @@ export default function NotificacoesPage() {
           </header>
 
           {/* Corpo principal */}
-          <main className="flex-1 flex flex-col pb-24 lg:pb-8">
+          <main className="flex-1 flex flex-col pb-24 lg:pb-8 max-lg:pb-[calc(120px+env(safe-area-inset-bottom))]">
             {showSkeleton ? (
               <NotificationsListSkeleton />
             ) : isGuest ? (
@@ -430,6 +430,13 @@ export default function NotificacoesPage() {
                 <p className="mt-3 text-sm max-lg:text-[14.5px] max-lg:font-bold max-lg:text-b-ink-secondary lg:text-[#9C9188]">
                   Você ainda não tem notificações
                 </p>
+                {/* Redesign B (< 1024px): próximo passo do app no estado vazio */}
+                <Link
+                  href="/cardapio"
+                  className="lg:hidden b-press mt-5 inline-flex min-h-12 items-center justify-center rounded-b-pill bg-b-yellow px-6 text-[15px] font-black text-b-ink shadow-b-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-b-red focus-visible:ring-offset-2"
+                >
+                  Explorar cardápio
+                </Link>
               </div>
             ) : (
               <ul className="divide-y max-lg:divide-y-0 max-lg:px-5 max-lg:pt-2 max-lg:space-y-3 lg:divide-[#ECE7E0]/70" role="list">

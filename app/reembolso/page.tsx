@@ -35,7 +35,7 @@ export default function ReembolsoPage() {
       </div>
 
       <main className="w-full max-w-3xl mx-auto my-auto max-lg:px-5 max-lg:pt-1.5 max-lg:my-0" role="main">
-        <div className="bg-white rounded-2xl shadow-lg border border-[#E8E2D9] p-6 sm:p-12 transition-all max-lg:rounded-[20px] max-lg:border-0 max-lg:shadow-b-card max-lg:p-5">
+        <div className="bg-white rounded-2xl shadow-lg border border-[#E8E2D9] p-6 lg:p-12 transition-all max-lg:rounded-[20px] max-lg:border-0 max-lg:shadow-b-card max-lg:p-5">
           
           {/* Cabeçalho */}
           <header className="text-center mb-10 pb-8 border-b border-[#E8E2D9] max-lg:mb-8 max-lg:pb-6 max-lg:border-(--b-border)">
@@ -52,7 +52,7 @@ export default function ReembolsoPage() {
                 priority
               />
             </Link>
-            <h1 className="text-2xl sm:text-4xl font-extrabold text-[#1F1B16] tracking-tight max-lg:font-b-display max-lg:font-black max-lg:text-[24px] max-lg:leading-[30px] max-lg:tracking-[-0.3px] max-lg:text-b-ink">
+            <h1 className="text-2xl lg:text-4xl font-extrabold text-[#1F1B16] tracking-tight max-lg:font-b-display max-lg:font-black max-lg:text-[24px] max-lg:leading-[30px] max-lg:tracking-[-0.3px] max-lg:text-b-ink">
               Política de Cancelamento, Troca e Reembolso
             </h1>
             <p className="text-xs font-bold text-[#B45309] uppercase tracking-wider mt-1.5 max-lg:font-black max-lg:text-b-red max-lg:leading-4">
@@ -225,7 +225,7 @@ export default function ReembolsoPage() {
       </main>
 
       {/* Rodapé e Identificação Legal */}
-      <footer className="text-center text-xs text-[#4B453F] py-6 space-y-2 max-w-3xl mx-auto w-full max-lg:px-5 max-lg:pb-10 max-lg:font-semibold max-lg:text-b-ink-secondary" role="contentinfo">
+      <footer className="text-center text-xs text-[#4B453F] py-6 space-y-2 max-w-3xl mx-auto w-full max-lg:px-5 max-lg:pb-[calc(240px+env(safe-area-inset-bottom))] max-lg:font-semibold max-lg:text-b-ink-secondary" role="contentinfo">
         <div className="flex justify-center items-center gap-4 font-semibold flex-wrap">
           <Link href="/privacidade" className="hover:text-[#1F1B16] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#B45309] rounded px-1">
             Política de Privacidade

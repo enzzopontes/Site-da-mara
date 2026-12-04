@@ -3,12 +3,21 @@
 import Link from "next/link"
 import { Phone, Instagram, MapPin, Clock, Heart, ShieldCheck, Mail, Cookie } from "lucide-react"
 import Image from "next/image"
+import { usePathname } from "next/navigation"
 import { openCookiePreferences } from "@/components/cookie-consent"
+import { FooterMobileB } from "@/components/footer-mobile-b"
+import { shouldShowMobileTabBar } from "@/lib/mobile-tab-routes"
+import { useAuth } from "@/lib/auth-context"
 
 export function Footer() {
+  const pathname = usePathname()
+  const { user } = useAuth()
   return (
-    <footer className="bg-white border-t border-gray-200 pt-16 pb-8" role="contentinfo" aria-label="Rodapé do site">
-      <div className="container mx-auto px-4">
+    // Desktop (lg+) segue idêntico; < 1024px usa o rodapé "queijo derretido" do redesign B.
+    <footer className="lg:bg-white lg:border-t lg:border-gray-200 lg:pt-16 lg:pb-8" role="contentinfo" aria-label="Rodapé do site">
+      {/* Convidado vê o aviso flutuante mesmo sem navbar: precisa da mesma folga. */}
+      <FooterMobileB withTabBar={shouldShowMobileTabBar(pathname) || !user} />
+      <div className="container mx-auto px-4 max-lg:hidden">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
 
           {/* Logo e Descrição */}

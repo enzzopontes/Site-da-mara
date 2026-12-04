@@ -200,6 +200,9 @@ interface ProfileAccordionItemProps {
   icon: React.ReactNode
   title: string
   subtitle?: string
+  /** Redesign B (< 1024px): textos do app (Batatop-app/app/profile/index.js); desktop usa title/subtitle. */
+  mobileTitle?: string
+  mobileSubtitle?: string
   items: AccordionSubItem[]
   expanded?: boolean
   onToggle?: () => void
@@ -209,6 +212,8 @@ function ProfileAccordionItem({
   icon,
   title,
   subtitle,
+  mobileTitle,
+  mobileSubtitle,
   items,
   expanded: controlledExpanded,
   onToggle,
@@ -242,10 +247,26 @@ function ProfileAccordionItem({
                 isExpanded ? "font-bold max-lg:font-black" : "font-medium max-lg:font-extrabold"
               }`}
             >
-              {title}
+              {mobileTitle ? (
+                <>
+                  <span className="lg:hidden">{mobileTitle}</span>
+                  <span className="max-lg:hidden">{title}</span>
+                </>
+              ) : (
+                title
+              )}
             </p>
             {!isExpanded && subtitle && (
-              <p className="max-lg:text-[13px] max-lg:font-semibold max-lg:text-b-ink-secondary lg:text-xs lg:text-[#717171] truncate mt-0.5">{subtitle}</p>
+              <p className="max-lg:text-[13px] max-lg:font-semibold max-lg:text-b-ink-secondary lg:text-xs lg:text-[#717171] truncate mt-0.5">
+                {mobileSubtitle ? (
+                  <>
+                    <span className="lg:hidden">{mobileSubtitle}</span>
+                    <span className="max-lg:hidden">{subtitle}</span>
+                  </>
+                ) : (
+                  subtitle
+                )}
+              </p>
             )}
           </div>
         </div>
@@ -855,6 +876,7 @@ export default function PerfilPage() {
                     icon={<HelpCircle className="h-5 w-5" />}
                     title="Ajuda e Termos"
                     subtitle="Dúvidas frequentes, termos de uso e políticas"
+                    mobileSubtitle="Central de ajuda, termos de uso e políticas"
                     expanded={openAccordion === "guest-help"}
                     onToggle={() =>
                       setOpenAccordion(
@@ -904,7 +926,7 @@ export default function PerfilPage() {
                  ========================================================= */
               <div>
                 {/* 1. Cabeçalho de Perfil */}
-                <ScrollReveal className="flex max-lg:items-center items-start sm:items-center gap-4 max-lg:-mx-5 max-lg:px-5 max-lg:pt-4 max-lg:pb-6 max-lg:bg-b-red lg:p-4 lg:rounded-2xl lg:bg-white lg:border lg:border-[#ECE7E0] lg:mb-6">
+                <ScrollReveal className="flex max-lg:items-center items-start lg:items-center gap-4 max-lg:-mx-5 max-lg:px-5 max-lg:pt-4 max-lg:pb-6 max-lg:bg-b-red lg:p-4 lg:rounded-2xl lg:bg-white lg:border lg:border-[#ECE7E0] lg:mb-6">
                   <div className="max-lg:h-[72px] max-lg:w-[72px] lg:h-16 lg:w-16 rounded-full lg:border-2 lg:border-[#E3A008]/40 max-lg:bg-b-yellow lg:bg-[#FEF8EC] flex items-center justify-center max-lg:text-b-red lg:text-[#A16207] max-lg:font-b-display max-lg:text-[28px] max-lg:font-black lg:font-bold lg:text-lg overflow-hidden shrink-0 shadow-xs">
                     {customAvatarUrl ? (
                       <img
@@ -1044,6 +1066,8 @@ export default function PerfilPage() {
                     icon={<Gift className="h-5 w-5" />}
                     title="Recompensas"
                     subtitle="Cupons de desconto e fidelidade"
+                    mobileTitle="Recompensas e Benefícios"
+                    mobileSubtitle="Cupons de desconto"
                     expanded={openAccordion === "recompensas"}
                     onToggle={() =>
                       setOpenAccordion(
@@ -1069,6 +1093,8 @@ export default function PerfilPage() {
                     icon={<User className="h-5 w-5" />}
                     title="Minha Conta"
                     subtitle="Meus endereços e dados pessoais"
+                    mobileTitle="Conta"
+                    mobileSubtitle="Endereços e dados da conta"
                     expanded={openAccordion === "conta"}
                     onToggle={() =>
                       setOpenAccordion(openAccordion === "conta" ? null : "conta")
@@ -1367,6 +1393,8 @@ export default function PerfilPage() {
                     icon={<Settings className="h-5 w-5" />}
                     title="Configurações & Segurança"
                     subtitle="Notificações e segurança da conta"
+                    mobileTitle="Configurações"
+                    mobileSubtitle="Segurança, notificações e mais"
                     expanded={openAccordion === "seguranca"}
                     onToggle={() =>
                       setOpenAccordion(
@@ -1511,6 +1539,7 @@ export default function PerfilPage() {
                     icon={<HelpCircle className="h-5 w-5" />}
                     title="Ajuda e Termos"
                     subtitle="Dúvidas frequentes, termos e suporte"
+                    mobileSubtitle="Central de ajuda, termos de uso e políticas"
                     expanded={openAccordion === "ajuda"}
                     onToggle={() =>
                       setOpenAccordion(openAccordion === "ajuda" ? null : "ajuda")

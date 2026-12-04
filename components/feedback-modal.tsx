@@ -130,7 +130,7 @@ export function FeedbackModal({ orderId, orderNumber, initialRating = 0, onClose
           >
             <X className="h-6 w-6 max-lg:h-5 max-lg:w-5" />
           </button>
-          <ResponsiveModalTitle className="text-2xl sm:text-3xl font-black text-white mb-1 text-center sm:text-left max-lg:font-b-display max-lg:font-normal max-lg:text-[23px] max-lg:leading-7 max-lg:tracking-[-0.3px] max-lg:text-b-ink max-lg:px-12">
+          <ResponsiveModalTitle className="text-2xl lg:text-3xl font-black text-white mb-1 text-center sm:text-left max-lg:font-b-display max-lg:font-normal max-lg:text-[23px] max-lg:leading-7 max-lg:tracking-[-0.3px] max-lg:text-b-ink max-lg:px-12">
             Avalie seu pedido
           </ResponsiveModalTitle>
           <ResponsiveModalDescription className="text-yellow-50 text-sm font-bold text-center sm:text-left opacity-90 max-lg:opacity-100 max-lg:text-[13px] max-lg:text-b-ink-secondary">

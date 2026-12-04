@@ -215,7 +215,7 @@ export default function ExcluirContaPage() {
                   <ShieldAlert className="w-5 h-5" />
                 </div>
                 <div className="space-y-1">
-                  <h2 className="max-lg:font-b-display max-lg:text-[17px] max-lg:font-black max-lg:text-b-ink text-sm sm:text-base lg:font-extrabold lg:text-[#1F1B16]">
+                  <h2 className="max-lg:font-b-display max-lg:text-[17px] max-lg:font-black max-lg:text-b-ink text-sm lg:text-base lg:font-extrabold lg:text-[#1F1B16]">
                     Confirmação de identidade obrigatória
                   </h2>
                   <p className="text-xs sm:text-sm max-lg:text-b-ink-secondary lg:text-[#6B635B] leading-relaxed">

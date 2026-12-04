@@ -3,7 +3,8 @@
 import { memo, useState, useEffect, useRef, useCallback, useMemo } from "react"
 import type React from "react"
 import Link from "next/link"
-import { Search, X, ShoppingCart } from "lucide-react"
+import { Search, X, ShoppingCart, ChevronLeft } from "lucide-react"
+import { useRouter } from "next/navigation"
 import { AnimatedSearchBar } from "./animated-search-bar"
 import { CategoryIcon } from "@/components/category-icon"
 import { MeltDrips } from "@/components/melt-drips"
@@ -151,6 +152,14 @@ export const MenuStickyNav = memo(function MenuStickyNav({
     }
   }, [])
 
+  const router = useRouter()
+  const handleBack = () => {
+    // Navigation API only counts same-origin entries, so "Voltar" never leaves the site.
+    const nav = (window as { navigation?: { canGoBack?: boolean } }).navigation
+    if (nav?.canGoBack ?? window.history.length > 1) router.back()
+    else router.push("/")
+  }
+
   const handleSearchChange = (val: string) => {
     onSearchChange(val)
     window.dispatchEvent(new CustomEvent("catalog-search", { detail: { query: val } }))
@@ -173,6 +182,16 @@ export const MenuStickyNav = memo(function MenuStickyNav({
       {/* Redesign B (< 1024px): topo vermelho do Cardápio (port de Batatop-app/app/cardapio.js) */}
       <div className="lg:hidden bg-b-red">
         <div className="flex min-h-[62px] items-center gap-3 px-5 pt-2 pb-3.5">
+          {/* Voltar igual ao app (router.back); sem histórico do site, cai no início */}
+          <button
+            type="button"
+            onClick={handleBack}
+            aria-label="Voltar"
+            title="Voltar"
+            className="b-press flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/16 text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+          >
+            <ChevronLeft className="h-[22px] w-[22px]" aria-hidden="true" />
+          </button>
           <h1 className="min-w-0 flex-1 truncate font-b-display text-[26px] leading-8 tracking-[-0.3px] text-white">
             Cardápio
           </h1>
@@ -361,9 +380,6 @@ export const MenuStickyNav = memo(function MenuStickyNav({
                         {cat.category.badge_text}
                       </span>
                     )}
-                    <span className={`text-[11px] leading-[14px] font-extrabold ${isActive ? "text-white/70" : "text-b-ink-secondary"}`}>
-                      {cat.count}
-                    </span>
                   </span>
                   <span className="max-lg:hidden lg:contents">
                   <span

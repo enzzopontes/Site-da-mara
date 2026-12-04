@@ -910,7 +910,9 @@ export function AuthContainer({
             </div>
 
             <h2 className="text-[15px] font-bold text-[#1F1B16] mb-3 max-lg:mb-2.5 max-lg:mt-2 max-lg:font-extrabold max-lg:text-b-ink">
-              CPF (opcional)
+              {/* Redesign B (< 1024px): pergunta do app; o campo continua opcional */}
+              <span className="lg:hidden">Qual seu CPF? (opcional)</span>
+              <span className="max-lg:hidden">CPF (opcional)</span>
             </h2>
 
             {/* Input CPF com máscara */}
@@ -1005,6 +1007,12 @@ export function AuthContainer({
               <ThreeDotsLoader color="currentColor" />
             ) : step === "name" ? (
               "Criar conta"
+            ) : step === "code" ? (
+              <>
+                {/* Redesign B (< 1024px): rótulo do app; a ação continua a mesma (verifyCode) */}
+                <span className="lg:hidden">Verificar código</span>
+                <span className="max-lg:hidden">Continuar</span>
+              </>
             ) : (
               "Continuar"
             )}

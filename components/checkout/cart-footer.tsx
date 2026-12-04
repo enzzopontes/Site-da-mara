@@ -54,7 +54,7 @@ export function CartFooter({
               : `Total • ${deliveryStatusText}`}
           </span>
           <div className="flex items-baseline gap-1.5">
-            <span className="text-lg sm:text-xl font-black text-[#1F1B16] tracking-tight max-lg:text-lg max-lg:tracking-normal max-lg:text-b-ink">
+            <span className="text-lg lg:text-xl font-black text-[#1F1B16] tracking-tight max-lg:text-lg max-lg:tracking-normal max-lg:text-b-ink">
               {formattedTotal}
             </span>
             <span className="text-xs text-[#9C9188] font-bold max-lg:text-sm max-lg:text-b-ink-secondary">
@@ -67,7 +67,7 @@ export function CartFooter({
         <button
           onClick={onContinue}
           disabled={isSubmitting || itemCount === 0}
-          className="flex-1 max-w-[240px] h-14 bg-[#E3A008] hover:bg-[#C1440E] active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none text-white font-black text-sm sm:text-base rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer max-lg:max-w-[260px] max-lg:h-[52px] max-lg:rounded-[26px] max-lg:bg-b-red max-lg:hover:bg-b-red-dark max-lg:text-[15px] max-lg:font-extrabold max-lg:shadow-b-card max-lg:active:scale-[0.96] max-lg:focus-visible:outline-none max-lg:focus-visible:ring-2 max-lg:focus-visible:ring-b-red max-lg:focus-visible:ring-offset-2"
+          className="flex-1 max-w-[240px] h-14 bg-[#E3A008] hover:bg-[#C1440E] active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none text-white font-black text-sm lg:text-base rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer max-lg:max-w-[260px] max-lg:h-[52px] max-lg:rounded-[26px] max-lg:bg-b-red max-lg:hover:bg-b-red-dark max-lg:text-[15px] max-lg:font-extrabold max-lg:shadow-b-card max-lg:active:scale-[0.96] max-lg:focus-visible:outline-none max-lg:focus-visible:ring-2 max-lg:focus-visible:ring-b-red max-lg:focus-visible:ring-offset-2"
         >
           {isSubmitting ? (
             <>

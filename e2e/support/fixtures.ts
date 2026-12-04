@@ -176,8 +176,10 @@ export { expect }
 export async function loginWithOtpUi(page: Page, email: string, code = "123456") {
   const input = page.getByLabel("E-mail", { exact: true })
   await expect(async () => {
+    // O valor no DOM não prova hidratação; o botão "Limpar e-mail" só existe com o estado do React preenchido.
+    await input.fill("")
     await input.fill(email)
-    await expect(input).toHaveValue(email, { timeout: 1000 })
+    await expect(page.getByRole("button", { name: "Limpar e-mail" })).toBeVisible({ timeout: 1000 })
   }).toPass({ timeout: 15_000 })
   await input.press("Enter")
   await expect(page.getByText("Digite o código de 6 dígitos")).toBeVisible()

@@ -167,7 +167,7 @@ export function CouponModal({ open, onOpenChange, onCouponApplied }: CouponModal
               onClick={handleApply}
               disabled={!code.trim() || applying}
               data-vaul-no-drag
-              className={`h-11 px-4 rounded-2xl font-black text-xs sm:text-sm transition-all flex items-center justify-center max-lg:h-12 max-lg:px-[18px] max-lg:rounded-[14px] max-lg:text-sm ${
+              className={`h-11 px-4 rounded-2xl font-black text-xs lg:text-sm transition-all flex items-center justify-center max-lg:h-12 max-lg:px-[18px] max-lg:rounded-[14px] max-lg:text-sm ${
                 code.trim() && !applying
                   ? "bg-[#E3A008] hover:bg-[#C68A07] active:scale-95 text-[#1F1B16] shadow-sm cursor-pointer max-lg:bg-b-red max-lg:hover:bg-b-red-dark max-lg:text-white"
                   : "bg-gray-200 text-gray-400 cursor-not-allowed max-lg:bg-b-cream-dark max-lg:text-b-ink-muted"

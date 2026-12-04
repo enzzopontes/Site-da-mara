@@ -4,6 +4,7 @@ import { useState, useEffect } from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { useAuth } from "@/lib/auth-context"
+import { shouldShowMobileTabBar } from "@/lib/mobile-tab-routes"
 
 type TabIconName = "index" | "cardapio" | "pedidos" | "profile"
 
@@ -99,21 +100,25 @@ export function MobileNavbar() {
   // REGRAS ESTRITAS DE VISIBILIDADE:
   // EXIBIR APENAS: Nas abas principais ("/", "/cardapio", "/pedidos", "/profile" ou "/perfil").
   // OCULTAR ESTRITAMENTE: /checkout, /carrinho, /produto/[id], /auth/*, /login, /cadastro, /enderecos, /cupons, /payments, /pedidos/[id], /admin.
-  const isMainTab =
-    pathname === "/" ||
-    pathname === "/cardapio" ||
-    pathname === "/pedidos" ||
-    pathname === "/perfil" ||
-    pathname === "/profile"
+  // Redesign B: agora segue o app e também aparece em /pedidos/[id], /ajuda, /notificacoes,
+  // /meus-dados e /perfil/* (exceto pagamentos). A navbar já é lg:hidden, então o desktop não muda.
+  if (!shouldShowMobileTabBar(pathname)) return null
 
-  if (!isMainTab) return null
-
+  // Aba ativa pelo 1º segmento, igual ao app (pedidos/[id] acende Pedidos; perfil/* acende Perfil).
   const isActive = (path: string) => {
     if (!pathname) return false
     if (path === "/" && pathname === "/") return true
     if (path === "/cardapio" && pathname === "/cardapio") return true
-    if (path === "/pedidos" && pathname === "/pedidos") return true
-    if (path === "/perfil" && (pathname === "/perfil" || pathname === "/profile")) return true
+    if (path === "/pedidos" && (pathname === "/pedidos" || pathname.startsWith("/pedidos/"))) return true
+    if (
+      path === "/perfil" &&
+      (pathname === "/perfil" ||
+        pathname === "/profile" ||
+        pathname === "/meus-dados" ||
+        pathname.startsWith("/perfil/") ||
+        pathname.startsWith("/profile/"))
+    )
+      return true
     return false
   }
 

@@ -9,7 +9,8 @@ test.describe("login por codigo (OTP) com Supabase mockado", () => {
     await loginWithOtpUi(page, EMAIL)
     expect((await mockLog()).some((e) => e.method === "POST" && e.path === "/auth/v1/otp")).toBe(true)
 
-    await expect(page).toHaveURL(/\/cardapio/)
+    // pathname exato: "/login?returnUrl=/cardapio" também casaria com uma regex de URL.
+    await expect(page).toHaveURL((url) => url.pathname === "/cardapio")
     const cookies = await context.cookies()
     expect(cookies.some((c) => c.name === AUTH_COOKIE), "cookie de sessao Supabase").toBe(true)
     expect((await mockLog()).some((e) => e.path === "/auth/v1/verify")).toBe(true)

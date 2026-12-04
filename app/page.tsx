@@ -133,7 +133,9 @@ export default async function Home() {
   const mobileHomeBarItems = homeBarItems.filter((c) => c.show_on_home_bar_mobile)
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F5F0] max-lg:bg-b-cream max-lg:pb-[calc(162px+env(safe-area-inset-bottom))] text-[#1A1A1A] antialiased">
+    <div className="min-h-screen flex flex-col bg-[#F7F5F0] max-lg:bg-b-cream text-[#1A1A1A] antialiased">
+      {/* < 1024px: o header sticky fica contido aqui e sai antes do rodapé. No desktop o wrapper não gera caixa. */}
+      <div className="flex-1 flex flex-col lg:contents">
       <HeaderWrapper />
 
       <main className="flex-1 flex flex-col">
@@ -213,6 +215,7 @@ export default async function Home() {
           }
         />
       </main>
+      </div>
 
       <Footer />
       <OrderSummary />

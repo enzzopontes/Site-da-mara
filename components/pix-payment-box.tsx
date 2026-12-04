@@ -462,7 +462,7 @@ export function PixPaymentBox({
     : null
 
   return (
-    <div className="bg-white border-2 border-amber-400 rounded-3xl p-5 sm:p-6 shadow-xl shadow-amber-500/10 mb-6 transition-all max-lg:font-b-body max-lg:border-0 max-lg:rounded-[20px] max-lg:p-4 max-lg:shadow-b-card">
+    <div className="bg-white border-2 border-amber-400 rounded-3xl p-5 lg:p-6 shadow-xl shadow-amber-500/10 mb-6 transition-all max-lg:font-b-body max-lg:border-0 max-lg:rounded-[20px] max-lg:p-4 max-lg:shadow-b-card">
       <div className="flex items-center justify-between border-b border-amber-100 pb-4 mb-4 max-lg:border-(--b-border)">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-2xl bg-amber-500 text-white flex items-center justify-center font-black shadow-md shadow-amber-200 max-lg:rounded-[14px] max-lg:bg-b-red max-lg:shadow-none">

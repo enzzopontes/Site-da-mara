@@ -3,16 +3,24 @@
 import { HeaderWrapper } from "@/components/header-wrapper"
 import { Footer } from "@/components/footer"
 import { Button } from "@/components/ui/button"
-import { MessageCircle, Phone, Clock, ArrowLeft, ChevronRight, Package, AlertCircle } from "lucide-react"
+import { MessageCircle, Phone, Clock, ArrowLeft, ChevronRight, Package, AlertCircle, Headset } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { OrderSummary } from "@/components/order-summary"
 import Link from "next/link"
-import { HelpHeaderB } from "@/components/help-header-b"
+import { HelpHeaderB, HelpHeaderIconButton } from "@/components/help-header-b"
+import { useAuth } from "@/lib/auth-context"
+import Image from "next/image"
+
+// Mesmo canal de suporte do app (WhatsApp oficial), com a mensagem pronta do app.
+const SUPPORT_WHATSAPP_URL = `https://wa.me/5514997361015?text=${encodeURIComponent(
+  "Oi! Preciso de ajuda com o site Batata Top, pode me auxiliar?",
+)}`
 
 export default function AjudaPage() {
   const router = useRouter()
   const [expandedFaq, setExpandedFaq] = useState<number | null>(null)
+  const { user, loading: authLoading, openAuthModal } = useAuth()
 
   const faqItems: Array<{
     question: string
@@ -97,7 +105,16 @@ export default function AjudaPage() {
       <div className="max-lg:hidden lg:contents">
         <HeaderWrapper />
       </div>
-      <HelpHeaderB title="Ajuda" onBack={() => router.back()} />
+      <HelpHeaderB
+        title="Ajuda"
+        eyebrow="Central de Ajuda"
+        onBack={() => router.back()}
+        right={
+          <HelpHeaderIconButton href={SUPPORT_WHATSAPP_URL} label="Falar com o suporte no WhatsApp">
+            <Headset className="h-5 w-5" aria-hidden="true" />
+          </HelpHeaderIconButton>
+        }
+      />
       <main className="flex-1 py-8 pb-24 lg:pb-8 max-lg:pt-1.5 max-lg:pb-28">
         <div className="container mx-auto px-4 max-w-2xl max-lg:px-5">
           <div className="flex items-center gap-4 mb-6 max-lg:hidden">
@@ -106,6 +123,33 @@ export default function AjudaPage() {
             </Button>
             <h1 className="text-2xl font-black text-gray-800">Ajuda</h1>
           </div>
+
+          {/* Redesign B (< 1024px): banner do app + entrar para quem está deslogado */}
+          <div className="lg:hidden mb-5 flex items-center justify-between rounded-[20px] bg-[#FFF0C2] py-2 pl-[18px] pr-2">
+            <div className="min-w-0 flex-1 pr-2">
+              <p className="mb-1.5 font-b-display text-[19px] leading-6 text-b-ink">Falta pouco pra matar sua fome!</p>
+              <p className="text-[13px] leading-[18px] font-semibold text-b-ink-secondary">
+                Tire suas dúvidas ou entre em contato com nossa equipe.
+              </p>
+            </div>
+            <Image
+              src="/images/imageajuda.png"
+              alt=""
+              width={120}
+              height={120}
+              className="h-[120px] w-[120px] shrink-0 object-contain"
+            />
+          </div>
+          {!authLoading && !user && (
+            <button
+              type="button"
+              onClick={openAuthModal}
+              aria-haspopup="dialog"
+              className="lg:hidden b-press mb-6 flex min-h-[50px] w-full items-center justify-center rounded-full bg-b-yellow px-5 text-[15px] font-black text-b-ink shadow-b-card cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-b-red focus-visible:ring-offset-2"
+            >
+              Entrar ou cadastrar-se
+            </button>
+          )}
 
           <div className="grid grid-cols-2 gap-3 mb-6 max-lg:mb-5">
             {quickLinks.map((link, index) => (
