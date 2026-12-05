@@ -2,6 +2,7 @@
 
 import { useState, useEffect, type ReactNode } from "react"
 import Link from "next/link"
+import * as DialogPrimitive from "@radix-ui/react-dialog"
 import {
   Star,
   Clock,
@@ -294,6 +295,19 @@ export function RestaurantHeaderCard({
             </span>
             <span className="mt-0.5 block text-[11px] leading-[14px] font-semibold text-b-ink-muted underline truncate">
               {formatReviewsCount(realReviewsCount)}
+            </span>
+          </button>
+        )}
+        {!ratingLabel && (
+          /* Sem amostra mínima para a nota: mantém o acesso às avaliações (como no main) */
+          <button
+            type="button"
+            onClick={handleOpenReviewsModal}
+            className="min-w-0 shrink-0 text-left active:opacity-60 transition-opacity cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-b-red rounded"
+          >
+            <span className="block font-b-display text-xl leading-6 text-b-ink" aria-hidden="true">★</span>
+            <span className="mt-0.5 block text-[11px] leading-[14px] font-semibold text-b-ink-muted underline">
+              Ver avaliações
             </span>
           </button>
         )}
@@ -796,32 +810,36 @@ export function RestaurantHeaderCard({
       )}
 
       {/* MODAL DE AVALIAÇÕES DOS CLIENTES (COM DADOS REAIS DO SUPABASE) */}
-      {showReviewsModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-neutral-200 relative max-h-[90vh] flex flex-col">
+      <DialogPrimitive.Root open={showReviewsModal} onOpenChange={setShowReviewsModal}>
+        <DialogPrimitive.Portal>
+        {/* z-[80]: acima da MobileNavbar (z-50) e da etiqueta da sacola (z-51) */}
+        <DialogPrimitive.Overlay className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200 lg:bg-[rgba(36,18,10,0.5)]">
+          <DialogPrimitive.Content aria-modal="true" className="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-neutral-200 relative max-h-[90vh] flex flex-col lg:max-w-[440px] lg:rounded-[28px] lg:border-0 lg:p-8 lg:font-b-body">
             <button
+              type="button"
+              aria-label="Fechar avaliações"
               onClick={() => setShowReviewsModal(false)}
-              className="absolute top-4 right-4 text-neutral-400 hover:text-neutral-700 p-1 rounded-full hover:bg-neutral-100 transition-colors"
+              className="absolute top-4 right-4 text-neutral-500 hover:text-neutral-700 p-1 rounded-full hover:bg-neutral-100 transition-colors lg:top-6 lg:right-6 lg:p-2 lg:bg-b-cream lg:text-b-ink lg:hover:bg-b-cream-dark"
             >
               <X className="w-5 h-5" />
             </button>
 
             {/* Cabeçalho do Modal */}
             <div className="flex items-center gap-3 mb-4 shrink-0">
-              <div className="w-12 h-12 rounded-full bg-[#FEF8EC] border border-[#FCE8C3] flex items-center justify-center">
+              <div className="w-12 h-12 rounded-full bg-[#FEF8EC] border border-[#FCE8C3] flex items-center justify-center lg:hidden">
                 <Star className="w-6 h-6 fill-[#FCBB00] text-[#FCBB00]" />
               </div>
               <div>
-                <h3 className="text-lg font-black text-[#1F1B16]">Avaliações dos Clientes</h3>
-                <p className="text-xs text-neutral-500">Batata Top • Sincronizado em tempo real</p>
+                <DialogPrimitive.Title className="text-lg font-black text-[#1F1B16] pr-8 lg:pr-12 lg:font-b-display lg:text-[28px] lg:leading-8 lg:text-b-ink">Avaliações dos Clientes</DialogPrimitive.Title>
+                <DialogPrimitive.Description className="text-xs text-neutral-500 lg:mt-2 lg:text-b-ink-secondary lg:font-semibold">Batata Top • Sincronizado em tempo real</DialogPrimitive.Description>
               </div>
             </div>
 
             {/* Estatísticas Consolidadas */}
             {realReviewsCount > 0 && realRating !== null && (
-              <div className="bg-[#FAF8F5] p-3.5 sm:p-4 rounded-2xl border border-[#ECE7E0] flex items-center justify-around mb-4 shrink-0">
+              <div className="bg-[#FAF8F5] p-3.5 sm:p-4 rounded-2xl border border-[#ECE7E0] flex items-center justify-around mb-4 shrink-0 lg:justify-start lg:gap-3 lg:p-0 lg:bg-transparent lg:border-0 lg:rounded-none lg:[&>div.h-10]:hidden lg:[&>div.text-center]:flex-1 lg:[&>div.text-center]:rounded-[20px] lg:[&>div.text-center]:px-3 lg:[&>div.text-center]:py-4 lg:[&>div.text-center]:bg-b-cream lg:[&>div.text-center:first-child]:bg-b-yellow lg:[&>div:nth-child(5)]:bg-[#E3F4E8]">
                 <div className="text-center">
-                  <span className="text-2xl sm:text-3xl font-black text-[#1F1B16]">{realRating.toFixed(1)}</span>
+                  <span className="text-2xl sm:text-3xl font-black text-[#1F1B16] lg:font-b-display lg:text-[32px] lg:text-b-ink">{realRating.toFixed(1)}</span>
                   <div className="flex items-center justify-center gap-0.5 my-1">
                     {[...Array(5)].map((_, i) => (
                       <Star
@@ -832,12 +850,12 @@ export function RestaurantHeaderCard({
                       />
                     ))}
                   </div>
-                  <span className="text-[11px] text-neutral-500">Média geral</span>
+                  <span className="text-[11px] text-neutral-600 lg:text-b-ink">Média geral</span>
                 </div>
                 <div className="h-10 w-px bg-neutral-200" />
                 <div className="text-center">
-                  <span className="text-2xl sm:text-3xl font-black text-[#1F1B16]">{realReviewsCount}</span>
-                  <p className="text-[11px] text-neutral-500 mt-1">
+                  <span className="text-2xl sm:text-3xl font-black text-[#1F1B16] lg:font-b-display lg:text-[32px] lg:text-b-ink">{realReviewsCount}</span>
+                  <p className="text-[11px] text-neutral-600 mt-1 lg:text-b-ink-secondary">
                     {realReviewsCount === 1 ? "Avaliação" : "Avaliações"}
                   </p>
                 </div>
@@ -845,10 +863,10 @@ export function RestaurantHeaderCard({
                   <>
                     <div className="h-10 w-px bg-neutral-200" />
                     <div className="text-center">
-                      <span className="text-2xl sm:text-3xl font-black text-[#27AE60]">
+                      <span className="text-2xl sm:text-3xl font-black text-[#1F7A3C] lg:font-b-display lg:text-[32px] lg:text-b-green">
                         {recommendedPercent}%
                       </span>
-                      <p className="text-[11px] text-neutral-500 mt-1">Recomendam</p>
+                      <p className="text-[11px] text-neutral-600 mt-1 lg:text-b-ink-secondary">Recomendam</p>
                     </div>
                   </>
                 )}
@@ -856,23 +874,23 @@ export function RestaurantHeaderCard({
             )}
 
             {/* Lista Real de Feedbacks dos Clientes */}
-            <div className="space-y-2.5 overflow-y-auto pr-1 flex-1 text-xs">
+            <div className="space-y-2.5 overflow-y-auto pr-1 flex-1 text-xs lg:space-y-3 lg:text-[13px]">
               {isLoadingReviews ? (
-                <div className="py-8 flex flex-col items-center justify-center gap-2 text-neutral-400">
-                  <Loader2 className="w-6 h-6 animate-spin text-[#E3A008]" />
+                <div className="py-8 flex flex-col items-center justify-center gap-2 text-neutral-500">
+                  <Loader2 className="w-6 h-6 animate-spin text-[#E3A008] lg:text-b-red" />
                   <span>Carregando avaliações...</span>
                 </div>
               ) : reviewsError ? (
-                <div className="py-8 px-4 text-center text-neutral-500 bg-neutral-50 rounded-2xl border border-dashed border-neutral-200">
-                  <MessageSquare className="w-8 h-8 text-neutral-300 mx-auto mb-2" />
-                  <p className="font-semibold text-neutral-700">Não foi possível carregar as avaliações</p>
-                  <p className="text-[11px] text-neutral-400 mt-0.5">
+                <div className="py-8 px-4 text-center text-neutral-500 bg-neutral-50 rounded-2xl border border-dashed border-neutral-200 lg:bg-transparent lg:border-0 lg:text-b-ink-secondary">
+                  <MessageSquare className="w-8 h-8 text-neutral-300 mx-auto mb-2 lg:box-content lg:p-4 lg:rounded-full lg:bg-[#FDE3E1] lg:text-b-red lg:mb-3" />
+                  <p className="font-semibold text-neutral-700 lg:font-extrabold lg:text-[15px] lg:text-b-ink">Não foi possível carregar as avaliações</p>
+                  <p className="text-[11px] text-neutral-500 mt-0.5 lg:text-b-ink-secondary">
                     Verifique sua conexão e tente novamente.
                   </p>
                   <button
                     type="button"
                     onClick={fetchPublicReviews}
-                    className="mt-3 px-4 py-2 bg-[#E3A008] hover:opacity-95 text-[#1F1B16] font-bold text-xs rounded-xl transition-colors"
+                    className="mt-3 px-4 py-2 bg-[#E3A008] hover:opacity-95 text-[#1F1B16] font-bold text-xs rounded-xl transition-colors lg:mt-4 lg:min-h-11 lg:px-6 lg:rounded-full lg:bg-b-red lg:hover:bg-b-red-dark lg:text-white lg:text-sm lg:font-extrabold"
                   >
                     Tentar novamente
                   </button>
@@ -881,17 +899,17 @@ export function RestaurantHeaderCard({
                 reviewsList.map((review) => (
                   <div
                     key={review.id}
-                    className="p-3 rounded-xl bg-neutral-50 border border-neutral-100 hover:border-neutral-200 transition-colors"
+                    className="p-3 rounded-xl bg-neutral-50 border border-neutral-100 hover:border-neutral-200 transition-colors lg:p-4 lg:rounded-[18px] lg:bg-white lg:border-(--b-border)"
                   >
                     <div className="flex items-center justify-between mb-1.5">
-                      <span className="font-bold text-[#1F1B16] truncate max-w-[200px]">
+                      <span className="font-bold text-[#1F1B16] truncate max-w-[200px] lg:font-extrabold lg:text-b-ink">
                         {review.customer_name || "Cliente"}
                       </span>
                       <div className="flex gap-0.5">
                         {[...Array(5)].map((_, i) => (
                           <Star
                             key={i}
-                            className={`w-3 h-3 ${
+                            className={`w-3 h-3 lg:w-4 lg:h-4 ${
                               i < (review.rating || 5)
                                 ? "fill-[#FCBB00] text-[#FCBB00]"
                                 : "text-neutral-300"
@@ -901,11 +919,11 @@ export function RestaurantHeaderCard({
                       </div>
                     </div>
                     {review.comment ? (
-                      <p className="text-neutral-600 leading-relaxed">&ldquo;{review.comment}&rdquo;</p>
+                      <p className="text-neutral-600 leading-relaxed lg:text-b-ink-secondary">&ldquo;{review.comment}&rdquo;</p>
                     ) : (
-                      <p className="text-neutral-400 italic">Avaliou com {review.rating} estrelas</p>
+                      <p className="text-neutral-500 italic lg:text-b-ink-secondary">Avaliou com {review.rating} estrelas</p>
                     )}
-                    <span className="text-[10px] text-neutral-400 mt-1.5 block">
+                    <span className="text-[10px] text-neutral-500 mt-1.5 block lg:text-b-ink-secondary">
                       {new Date(review.created_at).toLocaleDateString("pt-BR", {
                         day: "2-digit",
                         month: "short",
@@ -915,10 +933,10 @@ export function RestaurantHeaderCard({
                   </div>
                 ))
               ) : (
-                <div className="py-8 text-center text-neutral-500 bg-neutral-50 rounded-2xl border border-dashed border-neutral-200">
+                <div className="py-8 text-center text-neutral-500 bg-neutral-50 rounded-2xl border border-dashed border-neutral-200 lg:bg-transparent lg:border-0 lg:text-b-ink-secondary lg:[&>svg]:box-content lg:[&>svg]:p-4 lg:[&>svg]:rounded-full lg:[&>svg]:bg-b-yellow lg:[&>svg]:text-b-ink lg:[&>svg]:mb-3">
                   <MessageSquare className="w-8 h-8 text-neutral-300 mx-auto mb-2" />
-                  <p className="font-semibold text-neutral-700">Ainda não há avaliações registradas</p>
-                  <p className="text-[11px] text-neutral-400 mt-0.5">
+                  <p className="font-semibold text-neutral-700 lg:font-extrabold lg:text-[15px] lg:text-b-ink">Ainda não há avaliações registradas</p>
+                  <p className="text-[11px] text-neutral-500 mt-0.5 lg:text-b-ink-secondary">
                     Faça seu pedido e seja o primeiro a avaliar!
                   </p>
                 </div>
@@ -926,14 +944,16 @@ export function RestaurantHeaderCard({
             </div>
 
             <button
+              type="button"
               onClick={() => setShowReviewsModal(false)}
-              className="mt-4 w-full py-2.5 bg-neutral-100 hover:bg-neutral-200 text-neutral-800 font-bold text-xs rounded-xl transition-colors shrink-0"
+              className="mt-4 w-full py-2.5 bg-neutral-100 hover:bg-neutral-200 text-neutral-800 font-bold text-xs rounded-xl transition-colors shrink-0 lg:mt-5 lg:min-h-12 lg:rounded-full lg:bg-white lg:border lg:border-(--b-border) lg:hover:bg-b-cream lg:text-b-ink lg:text-sm lg:font-extrabold"
             >
               Fechar
             </button>
-          </div>
-        </div>
-      )}
+          </DialogPrimitive.Content>
+        </DialogPrimitive.Overlay>
+        </DialogPrimitive.Portal>
+      </DialogPrimitive.Root>
     </>
   )
 }

@@ -260,14 +260,19 @@ export function CartBar() {
   // A navbar agora também aparece em subpáginas (lib/mobile-tab-routes), então a etiqueta acompanha.
   const tagBottom = shouldShowMobileTabBar(pathname) ? `calc(70px + ${safeBottom})` : `calc(${safeBottom} + 8px)`
 
+  // No detalhe do pedido a etiqueta cobriria o botão "Copiar Código Pix" no mobile
+  const isOrderDetail = pathname.startsWith("/pedidos/")
+
   return (
     <>
-    <CartTagB
-      text={formatCartTagText(totalItems, totalPrice)}
-      bottom={tagBottom}
-      busy={isCheckingAuth}
-      onClick={handleCheckoutClick}
-    />
+    {!isOrderDetail && (
+      <CartTagB
+        text={formatCartTagText(totalItems, totalPrice)}
+        bottom={tagBottom}
+        busy={isCheckingAuth}
+        onClick={handleCheckoutClick}
+      />
+    )}
     <aside
       aria-label="Resumo da sacola flutuante"
       className={`max-lg:hidden fixed ${bottomPositionClass} left-0 right-0 z-50 bg-white border-t border-[#ECE7E0] shadow-[0_-4px_12px_-1px_rgba(0,0,0,0.06)] rounded-none transition-all duration-300 ease-out animate-in slide-in-from-bottom-4`}

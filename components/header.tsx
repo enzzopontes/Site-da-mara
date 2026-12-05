@@ -393,6 +393,9 @@ export function Header({ variant = "default" }: HeaderProps) {
         </header>
       )}
 
+      {/* Aviso de convidado no desktop: fora do bloco fixo, rola com a página e não altera a altura do header */}
+      <GuestTopbar onOpenAuth={openAuthModal} desktopOnly={true} />
+
       {/* ── Header do redesign B no desktop (>= 1024px): faixa vermelha + queijo escorrendo ──
           A faixa do queijo é transparente entre as gotas e não captura cliques. */}
       <div className="max-lg:hidden sticky top-0 z-40 pointer-events-none font-b-body">
@@ -401,7 +404,7 @@ export function Header({ variant = "default" }: HeaderProps) {
             <Link
               href="/"
               aria-label="Batata Top - Página Inicial"
-              className="relative block h-[66px] w-[175px] shrink-0 rounded-[14px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-b-yellow xl:h-[83px] xl:w-[220px]"
+              className="relative block h-[66px] w-[140px] shrink-0 rounded-[14px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-b-yellow xl:h-[83px] xl:w-[220px]"
             >
               <Image
                 src="/images/batata-top-estendida.png"
@@ -509,13 +512,13 @@ export function Header({ variant = "default" }: HeaderProps) {
                 onClick={() => setIsAddressModalOpen(true)}
                 title="Alterar endereço de entrega"
                 aria-label={`Endereço de entrega: ${defaultAddress}. Alterar`}
-                className="flex h-[42px] shrink-0 items-center gap-2 rounded-full bg-white/14 px-3.5 xl:px-4 text-white transition-colors hover:bg-white/20 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-b-yellow"
+                className="flex h-[42px] min-w-[132px] shrink items-center gap-2 rounded-full bg-white/14 px-3.5 xl:px-4 text-white transition-colors hover:bg-white/20 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-b-yellow"
               >
                 <MapPin className="h-[18px] w-[18px] shrink-0 text-b-yellow" aria-hidden="true" />
                 {isInitialLoading ? (
                   <span className="block h-3.5 w-28 rounded bg-white/25 animate-pulse" />
                 ) : (
-                  <span className="max-w-[150px] truncate text-sm leading-[19px] font-extrabold xl:max-w-[220px]">
+                  <span className="min-w-0 max-w-[150px] truncate text-sm leading-[19px] font-extrabold xl:max-w-[220px]">
                     {defaultAddress}
                   </span>
                 )}
@@ -535,9 +538,15 @@ export function Header({ variant = "default" }: HeaderProps) {
               >
                 <ShoppingBag className="h-[18px] w-[18px]" aria-hidden="true" />
                 <span className="text-sm leading-[19px] font-black tabular-nums whitespace-nowrap">
-                  {totalItems > 0
-                    ? `${totalItems} ${totalItems === 1 ? "item" : "itens"} · ${formatMoneyBR(subtotal)}`
-                    : "Sacola"}
+                  {totalItems > 0 ? (
+                    <>
+                      {/* Abaixo de xl só o valor, para o header caber em 1024px (o aria-label mantém a contagem) */}
+                      <span className="max-xl:hidden">{`${totalItems} ${totalItems === 1 ? "item" : "itens"} · `}</span>
+                      {formatMoneyBR(subtotal)}
+                    </>
+                  ) : (
+                    "Sacola"
+                  )}
                 </span>
               </Link>
 
@@ -585,7 +594,6 @@ export function Header({ variant = "default" }: HeaderProps) {
             : "translate-y-0 opacity-100 pointer-events-auto"
         }`}
       >
-        <GuestTopbar onOpenAuth={openAuthModal} desktopOnly={true} />
         <header className="w-full h-16 bg-[#FFFFFF] border-b border-[#ECE7E0]">
           <div className="max-w-7xl mx-auto h-16 px-4 sm:px-8 flex items-center justify-between gap-3">
           {/* Left: Dynamic Greeting + Address Selector */}

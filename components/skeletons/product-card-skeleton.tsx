@@ -1,24 +1,20 @@
 import { Skeleton } from "@/components/ui/skeleton"
 
+// Card de produto em carregamento (só desktop >= 1024px): mesmo card branco do redesign B (Figma 92:4202).
 export function ProductCardSkeleton() {
   return (
     <div
       aria-hidden="true"
-      className="bg-white rounded-2xl overflow-hidden border border-[#ECE7E0] flex flex-col justify-between shadow-2xs select-none"
+      className="flex flex-col rounded-[20px] border border-(--b-border) bg-white p-3 shadow-b-card select-none"
     >
-      <div>
-        <div className="relative aspect-[16/10] overflow-hidden bg-[#F7F4EF]">
-          <Skeleton className="w-full h-full rounded-none" />
+      <Skeleton className="h-[144px] w-full rounded-[14px] bg-[#F1E6D2]" />
+      <div className="flex flex-col gap-2 px-0.5 pt-3">
+        <Skeleton className="h-3.5 w-1/2 rounded-full bg-[#F1E6D2]" />
+        <Skeleton className="h-3 w-1/3 rounded-full bg-[#F1E6D2]" />
+        <div className="flex items-center justify-between pt-2">
+          <Skeleton className="h-3.5 w-1/4 rounded-full bg-[#F1E6D2]" />
+          <Skeleton variant="circle" className="h-9 w-9 bg-[#F1E6D2]" />
         </div>
-        <div className="p-2.5 sm:p-4 space-y-2">
-          <Skeleton className="h-4 w-3/4 rounded-md" />
-          <Skeleton className="h-3 w-full rounded-md" />
-          <Skeleton className="h-3 w-2/3 rounded-md" />
-        </div>
-      </div>
-      <div className="p-2.5 sm:p-4 pt-2.5 sm:pt-3 flex items-center justify-between gap-2 border-t border-[#ECE7E0]/70 mt-auto">
-        <Skeleton className="h-5 w-16 rounded-md" />
-        <Skeleton className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl shrink-0" />
       </div>
     </div>
   )

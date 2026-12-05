@@ -3,7 +3,7 @@ import type { Metadata, Viewport } from "next"
 import { headers } from "next/headers"
 import { Geist, Fraunces, Nunito } from "next/font/google"
 import { ThemedAlertHost } from "@/components/notifications/themed-alert-host"
-import { Toaster } from "sonner"
+import { AppToaster } from "@/components/app-toaster"
 import { CartProvider } from "@/lib/cart-context"
 import { AuthProvider } from "@/lib/auth-context"
 import { OfflineDetector } from "@/components/offline-detector"
@@ -78,19 +78,7 @@ export default async function RootLayout({
               <CookieConsent />
             </OfflineDetector>
             <ThemedAlertHost />
-            <Toaster
-              position="top-right"
-              richColors
-              closeButton
-              // Redesign B desktop (>= 1024px): card branco, texto escuro em negrito e ícone colorido (Figma 92:3408).
-              toastOptions={{
-                classNames: {
-                  toast: "lg:!rounded-[20px] lg:!border-(--b-border) lg:!bg-white lg:!text-b-ink lg:!shadow-b-card lg:!font-b-body lg:!py-4 lg:!px-5",
-                  title: "lg:!text-sm lg:!font-extrabold lg:!text-b-ink",
-                  description: "lg:!text-b-ink-secondary",
-                },
-              }}
-            />
+            <AppToaster />
           </CartProvider>
         </AuthProvider>
       </body>

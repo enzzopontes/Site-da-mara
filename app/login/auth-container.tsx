@@ -269,7 +269,11 @@ export function AuthContainer({
     if (step === "email") {
       scheduleFocus(() => emailInputRef.current?.focus(), 250)
     } else if (step === "code") {
-      scheduleFocus(() => codeRefs.current[0]?.focus(), 150)
+      scheduleFocus(() => {
+        // Não rouba o foco de quem já está digitando o código (evita embaralhar os dígitos)
+        if (codeRefs.current.includes(document.activeElement as HTMLInputElement)) return
+        codeRefs.current[0]?.focus()
+      }, 150)
     } else if (step === "name") {
       scheduleFocus(() => firstNameInputRef.current?.focus(), 250)
     }

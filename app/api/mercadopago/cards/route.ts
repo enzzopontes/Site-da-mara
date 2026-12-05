@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { authenticateRequestUser, isValidCpfDigits } from '@/lib/supabase/route-auth';
 import { assertSameOriginForCookieAuth } from '@/lib/security-csrf';
 import { paymentErrorResponse } from '@/lib/api-errors';
+import { checkRateLimitDistributed, RATE_LIMIT_UNAVAILABLE_CODE } from '@/lib/rate-limit';
 
 const createCardSchema = z.object({
   token: z.string().trim().min(1, 'Token do cartão obrigatório'),
@@ -29,6 +30,26 @@ async function authenticateUser(req: NextRequest, supabase: any) {
   return authenticateRequestUser(req, supabase);
 }
 
+// Limite por usuário para salvar e apagar cartão (contador compartilhado, 5 por hora).
+// Falha fechado: sem o contador distribuído, responde 503 em vez de liberar.
+async function enforceCardRateLimit(userId: string) {
+  const rl = await checkRateLimitDistributed(`cards:${userId}`, 5, 60 * 60 * 1000, { failClosed: true });
+  if (rl.success) return null;
+
+  if (rl.source === 'unavailable') {
+    return NextResponse.json(
+      { success: false, code: RATE_LIMIT_UNAVAILABLE_CODE, error: 'Serviço temporariamente indisponível. Tente novamente em instantes.' },
+      { status: 503, headers: { 'Retry-After': '5' } }
+    );
+  }
+
+  const retryAfter = Math.max(1, Math.ceil((rl.resetTime - Date.now()) / 1000));
+  return NextResponse.json(
+    { success: false, code: 'rate_limited', error: 'Muitas alterações de cartão em pouco tempo. Tente novamente mais tarde.' },
+    { status: 429, headers: { 'Retry-After': String(retryAfter) } }
+  );
+}
+
 // POST: Salvar cartão no Mercado Pago e registrar no banco
 export async function POST(req: NextRequest) {
   try {
@@ -52,6 +73,9 @@ export async function POST(req: NextRequest) {
     if (!user) {
       return NextResponse.json({ success: false, error: 'Não autorizado' }, { status: 401 });
     }
+
+    const limited = await enforceCardRateLimit(user.id);
+    if (limited) return limited;
 
     let rawBody: unknown;
     try {
@@ -309,6 +333,9 @@ export async function DELETE(req: NextRequest) {
 
     const user = await authenticateUser(req, supabase);
     if (!user) return NextResponse.json({ success: false, error: 'Não autorizado' }, { status: 401 });
+
+    const limited = await enforceCardRateLimit(user.id);
+    if (limited) return limited;
 
     const cardId = req.nextUrl.searchParams.get('cardId');
     if (!cardId) return NextResponse.json({ success: false, error: 'cardId obrigatório' }, { status: 400 });

@@ -7,6 +7,7 @@ import {
   ResponsiveModal,
   ResponsiveModalContent,
   ResponsiveModalTitle,
+  ResponsiveModalDescription,
 } from "@/components/ui/responsive-modal"
 
 export type PaymentMethod =
@@ -97,6 +98,11 @@ export function PaymentModal({
         showHandle={true}
         className="p-0 border-none sm:border sm:border-[#E4E4E7] flex flex-col sm:max-w-lg sm:rounded-3xl rounded-t-[28px] max-h-[90vh] px-4 pt-3 pb-6 bg-b-cream max-lg:px-5 font-b-body"
       >
+        <ResponsiveModalTitle className="sr-only">Formas de pagamento</ResponsiveModalTitle>
+        <ResponsiveModalDescription className="sr-only">
+          Escolha como pagar o seu pedido, pelo app ou na entrega.
+        </ResponsiveModalDescription>
+
         {/* Header: back button + logo centered */}
         <div className="flex items-center justify-between mb-3">
           <button
@@ -118,31 +124,25 @@ export function PaymentModal({
         </div>
 
         {/* Tabs: Pagar pelo app | Pagar na entrega */}
-        <div className="flex border-[#E4E4E7] mb-3 border-b-0 max-lg:p-1 max-lg:gap-1 rounded-full bg-b-cream-dark">
+        <div className="flex border-[#E4E4E7] mb-3 border-b-0 p-1 gap-1 rounded-full bg-b-cream-dark">
           <button
             type="button"
             onClick={() => setTab("app")}
-            className={`flex-1 py-3 text-center text-[14px] relative transition-colors max-lg:py-0 max-lg:min-h-11 rounded-full font-extrabold ${
+            className={`flex-1 min-h-11 text-center text-[14px] relative transition-colors rounded-full font-extrabold ${
               tab === "app" ? "bg-b-red text-white shadow-b-card" : "text-b-ink-secondary"
             }`}
           >
             Pagar pelo app
-            {tab === "app" && (
-              <span className="absolute -bottom-[1px] left-0 right-0 h-[2.5px] bg-[#E3A008] max-lg:hidden" />
-            )}
           </button>
 
           <button
             type="button"
             onClick={() => setTab("entrega")}
-            className={`flex-1 py-3 text-center text-[14px] relative transition-colors max-lg:py-0 max-lg:min-h-11 rounded-full font-extrabold ${
+            className={`flex-1 min-h-11 text-center text-[14px] relative transition-colors rounded-full font-extrabold ${
               tab === "entrega" ? "bg-b-red text-white shadow-b-card" : "text-b-ink-secondary"
             }`}
           >
             Pagar na entrega
-            {tab === "entrega" && (
-              <span className="absolute -bottom-[1px] left-0 right-0 h-[2.5px] bg-[#E3A008] max-lg:hidden" />
-            )}
           </button>
         </div>
 

@@ -193,7 +193,45 @@ export async function POST(req: NextRequest) {
       ),
     ] as string[];
 
-    // Marcar como notificado via rpc merge_order_metadata ANTES do envio para travar concorrência
+    // Reserva atômica ANTES do envio para travar concorrência (mesma RPC da Edge Function
+    // notify-admin-order; somente service_role). Também limita claims por usuário.
+    const { data: claim, error: claimError } = await supabase.rpc('claim_admin_push', {
+      p_order_id: order.id,
+      p_user_id: user.id,
+      p_is_admin: isAdmin,
+    });
+
+    // PGRST202/42883: RPC ainda não existe neste banco; segue só com a marcação abaixo.
+    const isClaimMissing = claimError?.code === 'PGRST202' || claimError?.code === '42883';
+
+    if (claimError && !isClaimMissing) {
+      console.error('[notify-new-order] claim_admin_push falhou:', claimError.message);
+      return NextResponse.json(
+        { success: false, error: 'Erro interno ao processar notificação' },
+        { status: 500, headers: corsHeaders },
+      );
+    }
+
+    if (!claimError && !claim?.claimed) {
+      if (claim?.reason === 'already_sent') {
+        return NextResponse.json(
+          { success: true, message: 'Notificação já enviada anteriormente', skipped: true },
+          { status: 200, headers: corsHeaders },
+        );
+      }
+      if (claim?.reason === 'rate_limited') {
+        return NextResponse.json(
+          { success: false, skipped: true, error: 'Muitas notificações em pouco tempo' },
+          { status: 429, headers: corsHeaders },
+        );
+      }
+      return NextResponse.json(
+        { success: false, skipped: true, error: 'Pedido não elegível para notificação' },
+        { status: 409, headers: corsHeaders },
+      );
+    }
+
+    // Registrar horário do envio via rpc merge_order_metadata
     await supabase.rpc('merge_order_metadata', {
       order_id: order.id,
       patch: {
@@ -256,6 +294,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    let barkDelivered = false;
+
     // NEW-08 FIX: Aguarda envio do Bark antes de encerrar a função serverless (evita corte por freeze da Vercel)
     try {
       const barkRes = await sendBarkNotification({
@@ -266,6 +306,7 @@ export async function POST(req: NextRequest) {
         payment_method: order.payment_method,
       });
       if (barkRes.success) {
+        barkDelivered = true;
         await supabase.rpc('merge_order_metadata', {
           order_id: order.id,
           patch: {
@@ -276,6 +317,22 @@ export async function POST(req: NextRequest) {
       }
     } catch (err: any) {
       console.warn('[notify-new-order] Bark push fail-safe:', err?.message || err);
+    }
+
+    // Admin não foi avisado (sem push entregue ao admin e sem Bark): libera a reserva para nova tentativa
+    if ((!adminMessages.length || !pushResult?.ok) && !barkDelivered) {
+      await supabase.rpc('merge_order_metadata', {
+        order_id: order.id,
+        patch: {
+          admin_push_sent: false,
+          admin_push_failed_at: new Date().toISOString(),
+        },
+      });
+    }
+
+    // Cliente comum não recebe tickets/erros do Expo nem contagem de aparelhos
+    if (!isAdmin) {
+      return NextResponse.json({ success: true }, { headers: corsHeaders });
     }
 
     return NextResponse.json(

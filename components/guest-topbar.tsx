@@ -17,7 +17,8 @@ export function GuestTopbar({ onOpenAuth, desktopOnly = false }: GuestTopbarProp
   const pathname = usePathname()
   const [isMapActive, setIsMapActive] = useState(false)
   const [isExiting, setIsExiting] = useState(false)
-  const prevUserRef = useRef(user)
+  // undefined = sessão ainda não resolvida (não conta como visitante)
+  const prevUserRef = useRef<typeof user | undefined>(undefined)
 
   // Monitora alterações do estado do mapa e modal de endereço
   useEffect(() => {
@@ -57,7 +58,8 @@ export function GuestTopbar({ onOpenAuth, desktopOnly = false }: GuestTopbarProp
 
   // Gerencia a animação elástica de saída ao autenticar (spring exit com antecipação)
   useEffect(() => {
-    if (!prevUserRef.current && user) {
+    if (loading) return
+    if (prevUserRef.current === null && user) {
       setIsExiting(true)
       const timer = setTimeout(() => {
         setIsExiting(false)
@@ -66,7 +68,7 @@ export function GuestTopbar({ onOpenAuth, desktopOnly = false }: GuestTopbarProp
       return () => clearTimeout(timer)
     }
     prevUserRef.current = user
-  }, [user])
+  }, [user, loading])
 
   // Se carregando inicial ou se já logado (e não estiver no meio da saída elástica)
   if (loading || (user && !isExiting)) {
@@ -81,42 +83,7 @@ export function GuestTopbar({ onOpenAuth, desktopOnly = false }: GuestTopbarProp
     }
   }
 
-  // 1. MODO DESKTOP TOPBAR (Renderizado no topo do Header caso desktopOnly=true)
-  if (desktopOnly) {
-    if (user) return null
-
-    return (
-      <aside
-        aria-label="Aviso para clientes convidados"
-        className="hidden lg:block w-full bg-[#1F1B16] text-[#F7F5F0] border-b border-[#2E2820] py-2 px-4 text-xs font-semibold relative z-30 transition-all duration-300"
-      >
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-          <p className="truncate text-xs text-[#E8E2D9]">
-            Explore mais com sua conta Batata Top.{" "}
-            <button
-              type="button"
-              onClick={handleAction}
-              className="text-[#E3A008] hover:text-[#C1440E] font-bold underline transition-colors cursor-pointer ml-1"
-            >
-              Entrar ou cadastrar-se
-            </button>
-          </p>
-
-          <button
-            type="button"
-            onClick={handleAction}
-            className="flex items-center gap-1.5 px-4 py-1.5 bg-[#E3A008] hover:bg-[#C1440E] active:scale-95 text-white text-xs font-black rounded-full shadow-sm transition-all duration-150 cursor-pointer"
-          >
-            <span>Entrar ou cadastrar-se</span>
-          </button>
-        </div>
-      </aside>
-    )
-  }
-
-  // 2. MODO BANNER FLUTUANTE INFERIOR (Idêntico ao App Móvel com Física Elástica)
-  if (isMapActive) return null
-
+  // Rotas sem aviso, iguais no desktop e no mobile
   const isHiddenRoute =
     !pathname ||
     pathname === "/checkout" ||
@@ -129,10 +96,55 @@ export function GuestTopbar({ onOpenAuth, desktopOnly = false }: GuestTopbarProp
     pathname.startsWith("/selecionar-endereco") ||
     pathname.startsWith("/cupons") ||
     pathname.startsWith("/admin") ||
-    pathname.startsWith("/payments") ||
+    pathname.startsWith("/perfil/pagamentos") ||
     pathname.startsWith("/reset-password")
 
   if (isHiddenRoute) return null
+
+  // 1. MODO DESKTOP TOPBAR (Renderizado no topo do Header caso desktopOnly=true)
+  if (desktopOnly) {
+    if (user) return null
+
+    return (
+      <aside
+        aria-label="Aviso para clientes convidados"
+        className="hidden lg:block w-full bg-b-yellow text-b-ink font-b-body py-3 px-8 xl:px-20 relative z-30 transition-all duration-300"
+      >
+        {/* Redesign B desktop: faixa amarela com ícone, título e botão vermelho (Figma 92:3417) */}
+        <div className="max-w-[1440px] mx-auto flex items-center justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white" aria-hidden="true">
+              <User className="h-5 w-5 text-b-ink" />
+            </span>
+            <div className="min-w-0">
+              <button
+                type="button"
+                onClick={handleAction}
+                className="block text-left text-[15px] font-black leading-5 text-b-ink hover:text-b-red-dark transition-colors cursor-pointer"
+              >
+                Entrar ou cadastrar-se
+              </button>
+              <p className="truncate text-[13px] font-semibold text-b-ink-secondary">
+                Explore mais com sua conta Batata Top.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleAction}
+            className="flex min-h-11 shrink-0 items-center gap-1.5 px-6 bg-b-red hover:bg-b-red-dark active:scale-95 text-white text-sm font-extrabold rounded-full transition-all duration-150 cursor-pointer"
+          >
+            <span>Entrar ou cadastrar-se</span>
+          </button>
+        </div>
+      </aside>
+    )
+  }
+
+  // 2. MODO BANNER FLUTUANTE INFERIOR (Idêntico ao App Móvel com Física Elástica)
+  // /contato: no mobile o banner flutuante cobre botões (no desktop ele fica no fluxo da página)
+  if (isMapActive || pathname.startsWith("/contato")) return null
 
   const totalCartItems = items.reduce((sum, item) => sum + item.quantity, 0)
   const hasCartItems = totalCartItems > 0
