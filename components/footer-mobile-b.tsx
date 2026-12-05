@@ -54,7 +54,28 @@ function ShortcutLabel({ title, hint }: { title: string; hint: string }) {
   )
 }
 
-const CHIP_CLASS = `b-press inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-white px-3.5 text-[13px] leading-4 font-extrabold text-b-ink shadow-b-card ${RING}`
+// Atalho de conta: cartão branco (mesma grade 2x2 dos atalhos acima), ícone em gota vermelha clara.
+const ACCOUNT_CARD_CLASS = `b-press flex h-full min-h-[56px] items-center gap-2 rounded-[18px] bg-white px-2.5 py-2.5 text-left text-b-ink shadow-b-card ${RING}`
+
+function AccountIcon({ children }: { children: ReactNode }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[13px_13px_13px_5px] bg-b-red/10 text-b-red"
+    >
+      {children}
+    </span>
+  )
+}
+
+function AccountLabel({ title, hint }: { title: string; hint: string }) {
+  return (
+    <span className="min-w-0 flex-1">
+      <span className="block text-[13.5px] leading-[17px] font-black">{title}</span>
+      <span className="block truncate text-[11.5px] leading-[15px] font-bold text-b-ink/70">{hint}</span>
+    </span>
+  )
+}
 
 const LEGAL_LINK_CLASS = `inline-flex min-h-[36px] items-center rounded-full px-2 text-[12px] leading-4 font-black uppercase tracking-[0.3px] text-white underline-offset-4 hover:underline ${RING}`
 
@@ -176,29 +197,32 @@ export function FooterMobileB({ withTabBar }: FooterMobileBProps) {
           <h2 className="text-[13px] leading-4 font-black uppercase tracking-[0.6px] text-white">
             Sua Conta
           </h2>
-          <ul className="mt-2.5 flex flex-wrap gap-2">
+          <p className="mt-1 text-[12.5px] leading-[17px] font-bold text-white/95">
+            Entre, cadastre-se ou finalize seu pedido.
+          </p>
+          <ul className="mt-2.5 grid grid-cols-2 gap-2.5">
             <li>
-              <Link href="/cadastro" prefetch={false} className={CHIP_CLASS}>
-                <UserPlus className="h-4 w-4 text-b-red" aria-hidden="true" />
-                Criar Conta
+              <Link href="/cadastro" prefetch={false} className={ACCOUNT_CARD_CLASS}>
+                <AccountIcon><UserPlus className="h-[18px] w-[18px]" /></AccountIcon>
+                <AccountLabel title="Criar Conta" hint="Novo por aqui" />
               </Link>
             </li>
             <li>
-              <Link href="/login" prefetch={false} className={CHIP_CLASS}>
-                <LogIn className="h-4 w-4 text-b-red" aria-hidden="true" />
-                Fazer Login
+              <Link href="/login" prefetch={false} className={ACCOUNT_CARD_CLASS}>
+                <AccountIcon><LogIn className="h-[18px] w-[18px]" /></AccountIcon>
+                <AccountLabel title="Fazer Login" hint="Já sou cliente" />
               </Link>
             </li>
             <li>
-              <Link href="/meus-dados" prefetch={false} className={CHIP_CLASS}>
-                <UserCog className="h-4 w-4 text-b-red" aria-hidden="true" />
-                Meus Dados &amp; Privacidade
+              <Link href="/meus-dados" prefetch={false} className={ACCOUNT_CARD_CLASS}>
+                <AccountIcon><UserCog className="h-[18px] w-[18px]" /></AccountIcon>
+                <AccountLabel title="Meus Dados" hint="Privacidade" />
               </Link>
             </li>
             <li>
-              <Link href="/checkout" prefetch={false} className={CHIP_CLASS}>
-                <ShoppingBag className="h-4 w-4 text-b-red" aria-hidden="true" />
-                Sacola / Checkout
+              <Link href="/checkout" prefetch={false} className={ACCOUNT_CARD_CLASS}>
+                <AccountIcon><ShoppingBag className="h-[18px] w-[18px]" /></AccountIcon>
+                <AccountLabel title="Sacola" hint="Finalizar pedido" />
               </Link>
             </li>
           </ul>

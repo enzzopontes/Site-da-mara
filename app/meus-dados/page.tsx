@@ -184,34 +184,35 @@ export default function MeusDadosPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col max-lg:bg-b-cream max-lg:font-b-body lg:bg-gray-50">
+    <div className="min-h-screen flex flex-col max-lg:bg-b-cream max-lg:font-b-body lg:bg-b-cream">
       <HeaderWrapper />
       {/* Redesign B (< 1024px): topo vermelho com queijo (port de Batatop-app/components/profile/ProfileBKit.js) */}
       <BAccountHeader title="Meus Dados" subtitle="Gerencie suas informações pessoais" onBack={() => router.back()} />
-      <main className="flex-1 max-lg:pt-2 lg:py-8 pb-24 lg:pb-8">
-        <div className="container mx-auto px-4 max-w-2xl">
+      <main className="flex-1 max-lg:pt-2 lg:pt-10 pb-24 lg:pb-20">
+        <div className="container mx-auto px-4 max-w-2xl lg:max-w-[1440px] lg:px-8 xl:px-16 lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-x-6">
           {/* Cabeçalho */}
-          <div className="max-lg:hidden flex items-center gap-4 mb-6">
-            <Button 
-              variant="ghost" 
-              size="icon" 
+          <div className="max-lg:hidden lg:col-span-2 flex flex-col items-start gap-5 mb-7">
+            {/* Redesign B desktop: voltar em texto vermelho acima do título */}
+            <button
+              type="button"
               onClick={() => router.back()}
-              className="h-10 w-10 rounded-full hover:bg-gray-100"
+              className="inline-flex items-center gap-1 text-[13px] font-extrabold text-b-red hover:underline cursor-pointer"
             >
-              <ArrowLeft className="h-5 w-5" />
-            </Button>
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              Voltar
+            </button>
             <div>
-              <h1 className="text-2xl font-black text-gray-800">Meus Dados</h1>
-              <p className="text-sm text-gray-500">Gerencie suas informações pessoais</p>
+              <h1 className="font-b-display text-5xl leading-[56px] tracking-[-0.5px] text-b-ink">Meus Dados</h1>
+              <p className="mt-1 text-sm font-semibold text-b-ink-secondary">Gerencie suas informações pessoais</p>
             </div>
           </div>
 
           {/* Formulário */}
-          <div className="bg-white max-lg:rounded-[20px] max-lg:shadow-b-card max-lg:p-4 max-lg:space-y-5 lg:rounded-2xl lg:shadow-sm p-6 space-y-6">
+          <div className="bg-white max-lg:rounded-[20px] max-lg:shadow-b-card max-lg:p-4 max-lg:space-y-5 lg:col-start-1 lg:row-start-2 lg:row-span-2 lg:rounded-[28px] lg:shadow-b-card lg:p-7 p-6 space-y-6">
             {/* Nome Completo */}
             <div className="space-y-2">
-              <Label className="text-sm max-lg:font-extrabold max-lg:text-b-ink lg:font-bold lg:text-gray-700 flex items-center gap-2">
-                <User className="h-4 w-4 max-lg:text-b-red lg:text-yellow-500" />
+              <Label className="text-sm max-lg:font-extrabold max-lg:text-b-ink lg:font-extrabold lg:text-b-ink flex items-center gap-2">
+                <User className="h-4 w-4 max-lg:text-b-red lg:text-b-red" />
                 Nome Completo
               </Label>
               <Input
@@ -219,29 +220,30 @@ export default function MeusDadosPage() {
                 value={formData.full_name}
                 onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
                 placeholder="Digite seu nome completo"
-                className="h-12 rounded-xl border-gray-200 focus:border-yellow-300 max-lg:rounded-[14px] max-lg:border-(--b-border) max-lg:bg-white max-lg:focus:border-b-red"
+                className="h-12 rounded-xl border-gray-200 lg:border-(--b-border) focus:border-yellow-300 max-lg:rounded-[14px] max-lg:border-(--b-border) max-lg:bg-white max-lg:focus:border-b-red"
               />
             </div>
 
             {/* Email (Somente leitura) */}
             <div className="space-y-2">
-              <Label className="text-sm max-lg:font-extrabold max-lg:text-b-ink lg:font-bold lg:text-gray-700 flex items-center gap-2">
-                <Mail className="h-4 w-4 max-lg:text-b-red lg:text-yellow-500" />
+              <Label className="text-sm max-lg:font-extrabold max-lg:text-b-ink lg:font-extrabold lg:text-b-ink flex items-center gap-2">
+                <Mail className="h-4 w-4 max-lg:text-b-red lg:text-b-red" />
                 Email
               </Label>
               <Input
                 type="email"
                 value={user.email || ""}
                 disabled
-                className="h-12 rounded-xl border-gray-200 bg-gray-50 text-gray-500 max-lg:rounded-[14px] max-lg:border-(--b-border) max-lg:bg-b-cream max-lg:text-b-ink-muted"
+                className="h-12 rounded-xl border-gray-200 lg:border-(--b-border) bg-gray-50 lg:bg-b-cream text-gray-500 lg:text-b-ink-secondary max-lg:rounded-[14px] max-lg:border-(--b-border) max-lg:bg-b-cream max-lg:text-b-ink-muted"
               />
-              <p className="text-xs max-lg:font-semibold max-lg:text-b-ink-muted lg:text-gray-400">O email não pode ser alterado</p>
+              <p className="text-xs max-lg:font-semibold max-lg:text-b-ink-muted lg:text-b-ink-muted">O email não pode ser alterado</p>
             </div>
 
+            <div className="max-lg:contents lg:grid lg:grid-cols-2 lg:gap-4">
             {/* Telefone */}
-            <div className="space-y-2">
-              <Label className="text-sm max-lg:font-extrabold max-lg:text-b-ink lg:font-bold lg:text-gray-700 flex items-center gap-2">
-                <Phone className="h-4 w-4 max-lg:text-b-red lg:text-yellow-500" />
+            <div className="space-y-2 max-lg:mb-5">
+              <Label className="text-sm max-lg:font-extrabold max-lg:text-b-ink lg:font-extrabold lg:text-b-ink flex items-center gap-2">
+                <Phone className="h-4 w-4 max-lg:text-b-red lg:text-b-red" />
                 Telefone
               </Label>
               <Input
@@ -250,14 +252,14 @@ export default function MeusDadosPage() {
                 onChange={(e) => handlePhoneChange(e.target.value)}
                 placeholder="(00) 00000-0000"
                 maxLength={15}
-                className="h-12 rounded-xl border-gray-200 focus:border-yellow-300 max-lg:rounded-[14px] max-lg:border-(--b-border) max-lg:bg-white max-lg:focus:border-b-red"
+                className="h-12 rounded-xl border-gray-200 lg:border-(--b-border) focus:border-yellow-300 max-lg:rounded-[14px] max-lg:border-(--b-border) max-lg:bg-white max-lg:focus:border-b-red"
               />
             </div>
 
             {/* CPF */}
-            <div className="space-y-2">
-              <Label className="text-sm max-lg:font-extrabold max-lg:text-b-ink lg:font-bold lg:text-gray-700 flex items-center gap-2">
-                <FileText className="h-4 w-4 max-lg:text-b-red lg:text-yellow-500" />
+            <div className="space-y-2 max-lg:mb-5">
+              <Label className="text-sm max-lg:font-extrabold max-lg:text-b-ink lg:font-extrabold lg:text-b-ink flex items-center gap-2">
+                <FileText className="h-4 w-4 max-lg:text-b-red lg:text-b-red" />
                 CPF (opcional)
               </Label>
               <Input
@@ -271,27 +273,28 @@ export default function MeusDadosPage() {
                 className={`h-12 rounded-xl max-lg:rounded-[14px] max-lg:bg-white ${
                   cpfError
                     ? "border-red-500 focus:border-red-500 max-lg:border-b-red"
-                    : "border-gray-200 focus:border-yellow-300 max-lg:border-(--b-border) max-lg:focus:border-b-red"
+                    : "border-gray-200 lg:border-(--b-border) focus:border-yellow-300 max-lg:border-(--b-border) max-lg:focus:border-b-red"
                 }`}
               />
               {cpfError && (
-                <p className="text-xs font-semibold max-lg:text-b-red lg:text-red-600">
+                <p className="text-xs font-semibold max-lg:text-b-red lg:text-b-red">
                   Insira um número de CPF válido.
                 </p>
               )}
             </div>
+            </div>
 
             {/* Data de Nascimento */}
             <div className="space-y-2">
-              <Label className="text-sm max-lg:font-extrabold max-lg:text-b-ink lg:font-bold lg:text-gray-700 flex items-center gap-2">
-                <Calendar className="h-4 w-4 max-lg:text-b-red lg:text-yellow-500" />
+              <Label className="text-sm max-lg:font-extrabold max-lg:text-b-ink lg:font-extrabold lg:text-b-ink flex items-center gap-2">
+                <Calendar className="h-4 w-4 max-lg:text-b-red lg:text-b-red" />
                 Data de Nascimento
               </Label>
               <Input
                 type="date"
                 value={formData.birth_date}
                 onChange={(e) => setFormData({ ...formData, birth_date: e.target.value })}
-                className="h-12 rounded-xl border-gray-200 focus:border-yellow-300 max-lg:rounded-[14px] max-lg:border-(--b-border) max-lg:bg-white max-lg:focus:border-b-red"
+                className="h-12 rounded-xl border-gray-200 lg:border-(--b-border) focus:border-yellow-300 max-lg:rounded-[14px] max-lg:border-(--b-border) max-lg:bg-white max-lg:focus:border-b-red"
               />
             </div>
 
@@ -299,7 +302,7 @@ export default function MeusDadosPage() {
             <Button 
               onClick={handleSave}
               disabled={saving}
-              className="w-full h-12 max-lg:min-h-[52px] max-lg:bg-b-red max-lg:rounded-b-pill max-lg:shadow-b-card max-lg:font-extrabold max-lg:focus-visible:ring-b-red lg:bg-amber-600 lg:hover:bg-amber-700 text-white lg:font-black lg:rounded-xl text-base lg:shadow-lg lg:shadow-amber-200 transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 lg:focus-visible:ring-amber-600"
+              className="w-full h-12 max-lg:min-h-[52px] max-lg:bg-b-red max-lg:rounded-b-pill max-lg:shadow-b-card max-lg:font-extrabold max-lg:focus-visible:ring-b-red lg:bg-b-red lg:hover:bg-b-red-dark lg:w-auto lg:px-7 text-white lg:font-extrabold lg:rounded-full text-base lg:shadow-b-card transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 lg:focus-visible:ring-b-red"
             >
               {saving ? (
                 <div className="flex items-center gap-2">
@@ -316,18 +319,18 @@ export default function MeusDadosPage() {
           </div>
 
           {/* Seção LGPD & Direitos do Titular */}
-          <div className="max-lg:mt-4 lg:mt-6 bg-white border max-lg:border-(--b-border) lg:border-gray-200 max-lg:rounded-[20px] max-lg:p-4 max-lg:shadow-b-card lg:rounded-2xl p-6 lg:shadow-sm space-y-4">
+          <div className="max-lg:mt-4 lg:mt-0 lg:col-start-2 lg:row-start-2 bg-white border max-lg:border-(--b-border) lg:border-0 max-lg:rounded-[20px] max-lg:p-4 max-lg:shadow-b-card lg:rounded-[28px] p-6 lg:shadow-b-card space-y-4">
             <div className="flex items-center gap-2">
-              <ShieldCheck className="h-5 w-5 max-lg:text-b-red lg:text-amber-700" aria-hidden="true" />
-              <h2 className="max-lg:font-b-display max-lg:text-[17px] max-lg:leading-[22px] max-lg:font-black max-lg:text-b-ink text-base lg:font-extrabold lg:text-gray-900">
+              <ShieldCheck className="h-5 w-5 max-lg:text-b-red lg:hidden" aria-hidden="true" />
+              <h2 className="max-lg:font-b-display max-lg:text-[17px] max-lg:leading-[22px] max-lg:font-black max-lg:text-b-ink text-base lg:font-b-display lg:text-[22px] lg:leading-7 lg:text-b-ink">
                 Seus Direitos de Privacidade (LGPD)
               </h2>
             </div>
-            <p className="max-lg:text-[13px] max-lg:font-semibold max-lg:text-b-ink-secondary text-xs lg:text-sm lg:text-gray-700 leading-relaxed">
+            <p className="max-lg:text-[13px] max-lg:font-semibold max-lg:text-b-ink-secondary text-xs lg:text-sm lg:text-b-ink-secondary leading-relaxed">
               Em conformidade com o Artigo 18 da Lei Federal nº 13.709/2018, você pode fazer o download dos seus dados pessoais em formato portável ou solicitar a eliminação definitiva de sua conta.
             </p>
 
-            <div className="flex flex-col sm:flex-row gap-3 pt-2">
+            <div className="flex flex-col sm:flex-row lg:flex-col gap-3 pt-2">
               <button
                 type="button"
                 onClick={async () => {
@@ -350,16 +353,16 @@ export default function MeusDadosPage() {
                     appToast.error("Erro ao exportar", err?.message || "Tente novamente em instantes.")
                   }
                 }}
-                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 max-lg:min-h-12 max-lg:rounded-b-pill max-lg:bg-b-ink max-lg:text-b-yellow max-lg:border-transparent max-lg:font-extrabold lg:bg-[#FAF8F5] lg:hover:bg-amber-50 lg:text-[#1F1B16] lg:font-bold lg:rounded-xl text-xs sm:text-sm transition-colors border lg:border-[#E8E2D9] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E3A008]"
+                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 max-lg:min-h-12 max-lg:rounded-b-pill max-lg:bg-b-ink max-lg:text-b-yellow max-lg:border-transparent max-lg:font-extrabold lg:bg-b-yellow lg:hover:brightness-95 lg:text-b-ink lg:font-extrabold lg:rounded-full lg:min-h-12 lg:text-sm text-xs sm:text-sm transition-colors border lg:border-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E3A008] lg:focus-visible:ring-b-yellow"
               >
-                <Download className="h-4 w-4 max-lg:text-b-yellow lg:text-[#C1440E]" aria-hidden="true" />
+                <Download className="h-4 w-4 max-lg:text-b-yellow lg:text-b-ink" aria-hidden="true" />
                 Exportar Meus Dados (JSON)
               </button>
 
               <Button
                 variant="outline"
                 onClick={() => router.push("/excluir-conta")}
-                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 max-lg:min-h-12 max-lg:h-auto max-lg:rounded-b-pill max-lg:bg-white max-lg:border-[1.5px] max-lg:border-b-red/40 max-lg:text-b-red max-lg:font-extrabold border lg:border-red-200 lg:text-red-700 lg:hover:bg-red-50 lg:hover:text-red-800 lg:font-bold lg:rounded-xl text-xs sm:text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
+                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 max-lg:min-h-12 max-lg:h-auto max-lg:rounded-b-pill max-lg:bg-white max-lg:border-[1.5px] max-lg:border-b-red/40 max-lg:text-b-red max-lg:font-extrabold border lg:border-[1.5px] lg:border-b-red lg:text-b-red lg:bg-white lg:hover:bg-red-50 lg:hover:text-b-red-dark lg:font-extrabold lg:rounded-full lg:min-h-12 lg:h-auto lg:text-sm text-xs sm:text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
               >
                 <Trash2 className="h-4 w-4" aria-hidden="true" />
                 Solicitar Exclusão de Conta
@@ -368,9 +371,9 @@ export default function MeusDadosPage() {
           </div>
 
           {/* Informações Adicionais */}
-          <div className="max-lg:mt-4 lg:mt-6 max-lg:bg-[#FFF0C2] lg:bg-amber-50/70 border max-lg:border-transparent lg:border-amber-200 max-lg:rounded-[20px] lg:rounded-2xl p-4">
-            <p className="text-sm max-lg:text-b-ink max-lg:font-extrabold lg:text-amber-900 lg:font-bold">💡 Informação</p>
-            <p className="max-lg:text-[13px] max-lg:font-semibold max-lg:text-b-ink-secondary lg:text-xs lg:text-amber-800 mt-1">
+          <div className="max-lg:mt-4 lg:mt-5 lg:col-start-2 lg:row-start-3 max-lg:bg-[#FFF0C2] lg:bg-b-yellow border max-lg:border-transparent lg:border-0 max-lg:rounded-[20px] lg:rounded-[24px] p-4 lg:p-5">
+            <p className="text-sm max-lg:text-b-ink max-lg:font-extrabold lg:text-b-ink lg:font-extrabold"><span className="lg:hidden">💡 </span>Informação</p>
+            <p className="max-lg:text-[13px] max-lg:font-semibold max-lg:text-b-ink-secondary lg:text-[13px] lg:font-semibold lg:text-b-ink mt-1">
               Seus dados de entrega e telefone são utilizados exclusivamente para o preparo e despacho dos seus pedidos em Iacanga-SP.
             </p>
           </div>

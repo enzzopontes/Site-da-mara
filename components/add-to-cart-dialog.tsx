@@ -269,11 +269,11 @@ function normalizePastaType(value?: string): "penne" | "parafuso" | "espaguete" 
 // Redesign B (< 1024px): cada seção vira um card branco sobre o creme, igual a
 // Batatop-app/app/produto/[id].js (SectionCard). Desktop segue no visual atual.
 const B_SECTION_CARD =
-  "max-lg:bg-white max-lg:rounded-[20px] max-lg:px-4 max-lg:pt-4 max-lg:pb-1.5 max-lg:shadow-b-card"
+  "bg-white rounded-[20px] max-lg:px-4 max-lg:pt-4 max-lg:pb-1.5 lg:px-5 lg:pt-5 lg:pb-2 shadow-b-card"
 const B_SECTION_TITLE =
-  "max-lg:font-b-display max-lg:text-xl max-lg:leading-[25px] max-lg:tracking-[-0.2px] max-lg:text-b-ink"
+  "font-b-display text-xl leading-[25px] tracking-[-0.2px] text-b-ink"
 const B_BADGE_OPTIONAL =
-  "max-lg:bg-b-cream max-lg:text-b-ink max-lg:font-black max-lg:tracking-[0.4px] max-lg:px-2.5 max-lg:py-[5px] max-lg:leading-[13px]"
+  "bg-b-cream text-b-ink font-black tracking-[0.4px] max-lg:px-2.5 max-lg:py-[5px] leading-[13px]"
 
 export function AddToCartDialog({
   product,
@@ -854,21 +854,24 @@ export function AddToCartDialog({
       <ResponsiveModalContent
         showCloseButton={false}
         showHandle={true}
-        className="p-0 border-none sm:border sm:border-gray-100 bg-white max-lg:bg-b-red max-lg:font-b-body flex flex-col overflow-hidden sm:max-w-xl sm:rounded-3xl rounded-t-[28px] max-h-[92vh]"
+        className="p-0 border-none sm:border sm:border-gray-100 bg-b-red font-b-body flex flex-col overflow-hidden sm:max-w-xl sm:rounded-3xl rounded-t-[28px] max-h-[92vh] lg:max-w-[1080px] lg:w-[calc(100vw-64px)] lg:h-[min(900px,92vh)] lg:rounded-[32px] lg:border-0 lg:bg-white lg:pl-[400px] xl:pl-[440px]"
       >
         {/* CORPO COM SCROLL FLUIDO (SEM BARRA DE ROLAGEM VISÍVEL) */}
-        <div className="flex-1 overflow-y-auto overscroll-contain bg-white max-lg:bg-b-cream no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex-1 overflow-y-auto overscroll-contain bg-b-cream lg:rounded-tr-[32px] no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {/* HERO IMAGE & BOTÃO VOLTAR */}
-          <div className="@container relative lg:h-[380px] w-full lg:overflow-hidden shrink-0 lg:bg-[#F7F4EF] max-lg:flex max-lg:justify-center max-lg:pt-[60px]">
+          <div className="@container relative w-full shrink-0 max-lg:flex lg:absolute lg:inset-y-0 lg:left-0 lg:w-[400px] xl:w-[440px] lg:overflow-y-auto lg:bg-white lg:rounded-l-[32px] no-scrollbar max-lg:justify-center max-lg:pt-[60px] max-lg:pb-[60px]">
             {/* Redesign B: faixa vermelha + queijo escorrendo atrás da foto emoldurada */}
             <div
               aria-hidden="true"
-              className="lg:hidden pointer-events-none absolute inset-x-0 top-0 bg-b-red"
-              style={{ height: "calc(60px + 0.3375 * min(100cqw - 64px, 360px))" }}
+              className="pointer-events-none absolute inset-x-0 top-0 bg-b-red lg:!h-[236px]"
+              // A foto (3:2, altura = 2/3 da largura) fica inteira dentro do vermelho, que termina 14px
+              // abaixo dela. O queijo fica na borda de baixo da faixa e as gotas (até 55px) pendem sobre
+              // o creme; o pb-[60px] do hero + o pt-5 do conteúdo mantêm o nome do produto livre.
+              style={{ height: "calc(60px + min(100cqw - 64px, 360px) * 2 / 3 + 14px)" }}
             >
               <MeltDrips band={10} variant="hero" className="absolute left-0 top-full" />
             </div>
-            <div className="lg:contents max-lg:relative max-lg:z-[1] max-lg:w-[min(calc(100%-64px),360px)] max-lg:aspect-[4/3] max-lg:overflow-hidden max-lg:rounded-[28px] max-lg:border-4 max-lg:border-white max-lg:bg-b-cream-dark max-lg:shadow-b-tag">
+            <div className="max-lg:relative max-lg:z-[1] max-lg:w-[min(calc(100%-64px),360px)] max-lg:aspect-[3/2] max-lg:overflow-hidden rounded-[28px] border-4 border-white bg-b-cream-dark shadow-b-tag lg:absolute lg:z-[1] lg:left-1/2 lg:top-9 lg:-translate-x-1/2 lg:w-[176px] lg:h-[176px] lg:rounded-full lg:overflow-hidden">
             {!dialogImageLoaded && (
               <Skeleton className="absolute inset-0 w-full h-full rounded-none" />
             )}
@@ -885,14 +888,35 @@ export function AddToCartDialog({
               }`}
             />
             </div>
-            <div className="max-lg:hidden absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent pointer-events-none" />
+            {/* Redesign B desktop (>= 1024px): nome, preço e descrição no painel esquerdo, abaixo do queijo
+                (cópia visual; o título acessível do diálogo segue no bloco original, só para leitor de tela) */}
+            <div aria-hidden="true" className="hidden lg:block relative px-8 pt-[300px] pb-10">
+              <p className="font-b-display text-[36px] leading-[42px] tracking-[-0.5px] text-b-ink">{product.name}</p>
+              <p className="mt-3 text-2xl leading-[30px] font-black text-b-red">
+                R$ {(Number.isFinite(Number(basePrice)) ? Number(basePrice) : 0).toFixed(2).replace(".", ",")}
+              </p>
+              {hasActivePromo && !isUnavailable && (
+                <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-b-yellow px-2 py-0.5 text-[10px] font-black text-b-ink">
+                  <Tag className="h-3 w-3" />
+                  PROMO
+                </span>
+              )}
+              {isUnavailable && (
+                <span className="mt-2 inline-flex items-center rounded-full bg-b-cream-dark px-2 py-0.5 text-[10px] font-black uppercase text-b-ink-secondary">
+                  Indisponível
+                </span>
+              )}
+              {product.description && (
+                <p className="mt-4 text-[15px] leading-6 font-semibold text-b-ink-secondary">{product.description}</p>
+              )}
+            </div>
 
             {/* BOTÃO VOLTAR FLUTUANTE */}
             <button
               type="button"
               onClick={() => onOpenChange(false)}
               aria-label="Voltar"
-              className="absolute top-4 left-4 z-20 w-10 h-10 rounded-full bg-white/95 backdrop-blur-md shadow-md flex items-center justify-center hover:bg-white active:scale-95 transition-all text-[#1F1B16] hover:text-[#E3A008] max-lg:top-2 max-lg:w-11 max-lg:h-11 max-lg:bg-white/18 max-lg:backdrop-blur-none max-lg:shadow-none max-lg:text-white max-lg:hover:bg-white/25 max-lg:hover:text-white max-lg:focus-visible:outline-none max-lg:focus-visible:ring-2 max-lg:focus-visible:ring-white/70"
+              className="absolute top-4 left-4 z-20 w-10 h-10 rounded-full backdrop-blur-md flex items-center justify-center active:scale-95 transition-all max-lg:top-2 max-lg:w-11 max-lg:h-11 bg-white/18 max-lg:backdrop-blur-none shadow-none text-white hover:bg-white/25 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
             >
               <ArrowLeft className="h-5 w-5 max-lg:hidden" />
               <ChevronLeft className="h-[22px] w-[22px] lg:hidden" aria-hidden="true" />
@@ -900,34 +924,34 @@ export function AddToCartDialog({
           </div>
 
           {/* CONTEÚDO PRINCIPAL SOBREPONDO A FOTO */}
-          <div className="relative lg:-mt-6 lg:rounded-t-[28px] lg:bg-white px-5 lg:px-6 pt-5 pb-8 space-y-4 lg:space-y-6 lg:shadow-[0_-8px_20px_rgba(0,0,0,0.04)]">
+          <div className="relative px-5 lg:px-7 pt-5 lg:pt-20 pb-8 space-y-4">
             {/* CABEÇALHO DO PRODUTO: NOME E PREÇO */}
-            <div className="flex items-start max-lg:items-end max-lg:flex-wrap justify-between gap-2 max-lg:gap-x-3 max-lg:gap-y-0 lg:gap-4">
+            <div className="flex items-start max-lg:items-end max-lg:flex-wrap justify-between gap-2 max-lg:gap-x-3 max-lg:gap-y-0 lg:sr-only">
               <div className="flex-1 min-w-0 max-lg:contents">
-                <ResponsiveModalTitle className="text-[22px] font-black text-[#1F1B16] leading-tight tracking-tight max-lg:order-1 max-lg:flex-1 max-lg:min-w-0 max-lg:font-b-display max-lg:text-[28px] max-lg:leading-[33px] max-lg:tracking-[-0.4px] max-lg:text-b-ink">
+                <ResponsiveModalTitle className="font-black max-lg:order-1 max-lg:flex-1 max-lg:min-w-0 font-b-display text-[28px] leading-[33px] tracking-[-0.4px] text-b-ink">
                   {product.name}
                 </ResponsiveModalTitle>
-                <ResponsiveModalDescription className="text-[14px] text-gray-500 leading-relaxed mt-1.5 block max-lg:order-3 max-lg:basis-full max-lg:mt-2 max-lg:leading-5 max-lg:font-semibold max-lg:text-b-ink-secondary">
+                <ResponsiveModalDescription className="text-[14px] mt-1.5 block max-lg:order-3 max-lg:basis-full max-lg:mt-2 leading-5 font-semibold text-b-ink-secondary">
                   {product.description}
                 </ResponsiveModalDescription>
               </div>
 
               <div className="text-right shrink-0 pt-0.5 max-lg:order-2 max-lg:pt-0 max-lg:pb-0.5">
                 <div
-                  className={`text-[20px] font-black tracking-tight max-lg:tracking-normal max-lg:leading-[26px] ${
-                    hasActivePromo ? "text-red-600 max-lg:text-b-red" : "text-[#E3A008] max-lg:text-b-red"
+                  className={`text-[20px] font-black tracking-normal leading-[26px] ${
+                    hasActivePromo ? "text-b-red" : "text-b-red"
                   }`}
                 >
                   R$ {(Number.isFinite(Number(basePrice)) ? Number(basePrice) : 0).toFixed(2).replace(".", ",")}
                 </div>
                 {hasActivePromo && !isUnavailable && (
-                  <div className="bg-red-50 text-red-600 max-lg:bg-b-yellow max-lg:text-b-ink text-[10px] font-black px-2 py-0.5 rounded-full inline-flex items-center gap-1 mt-1">
+                  <div className="bg-b-yellow text-b-ink text-[10px] font-black px-2 py-0.5 rounded-full inline-flex items-center gap-1 mt-1">
                     <Tag className="h-3 w-3" />
                     <span>PROMO</span>
                   </div>
                 )}
                 {isUnavailable && (
-                  <div className="bg-gray-100 text-gray-600 max-lg:bg-b-cream-dark max-lg:text-b-ink-secondary text-[10px] font-black px-2 py-0.5 rounded-full inline-flex items-center gap-1 mt-1 uppercase">
+                  <div className="bg-b-cream-dark text-b-ink-secondary text-[10px] font-black px-2 py-0.5 rounded-full inline-flex items-center gap-1 mt-1 uppercase">
                     <span>Indisponível</span>
                   </div>
                 )}
@@ -942,9 +966,9 @@ export function AddToCartDialog({
                     <h4 className={`text-[16px] font-black text-[#1F1B16] ${B_SECTION_TITLE}`}>
                       Escolha o tipo de massa
                     </h4>
-                    <p className="text-[12px] text-gray-500 max-lg:mt-0.5 max-lg:leading-4 max-lg:font-semibold max-lg:text-b-ink-secondary">Selecione uma opção</p>
+                    <p className="text-[12px] max-lg:mt-0.5 leading-4 font-semibold text-b-ink-secondary">Selecione uma opção</p>
                   </div>
-                  <span className="text-[10px] font-bold bg-[#FEF8EC] text-[#8A6100] px-2.5 py-1 rounded-full uppercase tracking-wider max-lg:shrink-0 max-lg:mt-0.5 max-lg:bg-b-red max-lg:text-white max-lg:font-black max-lg:tracking-[0.4px] max-lg:py-[5px] max-lg:leading-[13px]">
+                  <span className="text-[10px] px-2.5 py-1 rounded-full uppercase max-lg:shrink-0 max-lg:mt-0.5 bg-b-red text-white font-black tracking-[0.4px] max-lg:py-[5px] leading-[13px]">
                     OBRIGATÓRIO
                   </span>
                 </div>
@@ -959,16 +983,16 @@ export function AddToCartDialog({
                       key={type.value}
                       type="button"
                       onClick={() => setPastaType(type.value)}
-                      className={`flex flex-col items-center justify-center p-3.5 rounded-2xl max-lg:rounded-[14px] border-2 transition-all ${
+                      className={`flex flex-col items-center justify-center p-3.5 rounded-[14px] border-2 transition-all ${
                         pastaType === type.value
-                          ? "border-[#E3A008] bg-[#FEF8EC] max-lg:border-b-yellow max-lg:bg-b-cream shadow-xs scale-[1.02]"
-                          : "border-gray-200 bg-white max-lg:border-(--b-border) hover:border-gray-300"
+                          ? "border-b-yellow bg-b-cream shadow-xs scale-[1.02]"
+                          : "bg-white border-(--b-border) hover:border-gray-300"
                       }`}
                     >
                       <span className="text-2xl mb-1.5">{type.emoji}</span>
                       <span
-                        className={`text-[13px] font-bold ${
-                          pastaType === type.value ? "text-[#8A6100] max-lg:text-b-ink max-lg:font-black" : "text-gray-700 max-lg:text-b-ink-secondary max-lg:font-extrabold"
+                        className={`text-[13px] ${
+                          pastaType === type.value ? "text-b-ink font-black" : "text-b-ink-secondary font-extrabold"
                         }`}
                       >
                         {type.label}
@@ -994,7 +1018,7 @@ export function AddToCartDialog({
                   </span>
                 </div>
 
-                <div className="divide-y divide-gray-100 max-lg:divide-b-border">
+                <div className="divide-y divide-b-border">
                   {[0, 1].map((row) => (
                     <div key={row} className="flex items-center justify-between gap-2 py-3">
                       <div className="flex-1 min-w-0 space-y-2">
@@ -1017,16 +1041,16 @@ export function AddToCartDialog({
 
                 <div
                   role="alert"
-                  className="bg-[#FEF8EC] border border-[#FCE8C3] rounded-2xl p-3.5 flex items-start gap-3 max-lg:bg-transparent max-lg:border-0 max-lg:rounded-none max-lg:px-0 max-lg:py-1 max-lg:gap-2"
+                  className="border-[#FCE8C3] p-3.5 flex items-start gap-3 bg-transparent border-0 rounded-none max-lg:px-0 max-lg:py-1 max-lg:gap-2"
                 >
-                  <AlertCircle className="w-5 h-5 text-[#C68A07] max-lg:text-b-red shrink-0 mt-0.5" aria-hidden="true" />
+                  <AlertCircle className="w-5 h-5 text-b-red shrink-0 mt-0.5" aria-hidden="true" />
                   <div className="flex-1 min-w-0 space-y-2">
                     <div className="space-y-0.5">
-                      <p className="text-sm font-semibold text-[#1F1B16] max-lg:text-[13px] max-lg:leading-[18px] max-lg:text-b-ink-secondary">
+                      <p className="font-semibold text-[13px] leading-[18px] text-b-ink-secondary">
                         Não foi possível carregar os adicionais agora.
                       </p>
                       {editMode && (
-                        <p className="text-xs text-[#8A6100] max-lg:text-b-ink-secondary max-lg:font-semibold">
+                        <p className="text-xs text-b-ink-secondary font-semibold">
                           Seus adicionais já selecionados serão mantidos ao salvar.
                         </p>
                       )}
@@ -1034,7 +1058,7 @@ export function AddToCartDialog({
                     <button
                       type="button"
                       onClick={handleRetryLoadAdicionais}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-[#8A6100] bg-white hover:bg-[#FFFDF8] border border-[#FCE8C3] px-3 py-1.5 rounded-xl transition-colors active:scale-95 max-lg:min-h-11 max-lg:px-[18px] max-lg:rounded-full max-lg:border-0 max-lg:bg-b-red max-lg:hover:bg-b-red-dark max-lg:text-white max-lg:text-[13px] max-lg:font-extrabold"
+                      className="inline-flex items-center gap-1.5 border-[#FCE8C3] px-3 py-1.5 transition-colors active:scale-95 max-lg:min-h-11 max-lg:px-[18px] rounded-full border-0 bg-b-red hover:bg-b-red-dark text-white text-[13px] font-extrabold leading-[calc(1/0.75)]"
                     >
                       <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Tentar novamente</span>
@@ -1059,15 +1083,15 @@ export function AddToCartDialog({
                     return (
                       <div key={catKey} className="space-y-1">
                         {/* BANNER DE CATEGORIA SANGRAMENTO HORIZONTAL */}
-                        <div className="lg:-mx-6 px-3 lg:px-6 py-2.5 lg:py-3 mt-2 lg:mt-0 bg-b-cream lg:bg-[#ECECEC] rounded-[14px] lg:rounded-none lg:border-y lg:border-gray-200 flex items-center justify-between">
+                        <div className="px-3 py-2.5 mt-2 bg-b-cream rounded-[14px] flex items-center justify-between">
                           <div>
-                            <h5 className="font-bold text-[15px] text-[#1F1B16] max-lg:font-extrabold max-lg:leading-5 max-lg:text-b-ink">{phrase}</h5>
-                            <p className="text-[12px] text-gray-500 max-lg:mt-px max-lg:leading-4 max-lg:font-semibold max-lg:text-b-ink-secondary">Escolha até 10 opções</p>
+                            <h5 className="text-[15px] font-extrabold leading-5 text-b-ink">{phrase}</h5>
+                            <p className="text-[12px] max-lg:mt-px leading-4 font-semibold text-b-ink-secondary">Escolha até 10 opções</p>
                           </div>
                         </div>
 
                         {/* LISTA DE ITENS SOLTOS COM DIVISOR SUTIL */}
-                        <div className="divide-y divide-gray-100 max-lg:divide-b-border">
+                        <div className="divide-y divide-b-border">
                           {items.map((adicional) => {
                             const qty = selectedAdicionais[adicional.id] || 0
                             return (
@@ -1076,10 +1100,10 @@ export function AddToCartDialog({
                                 className="flex items-center justify-between gap-2 py-3 max-lg:gap-3 max-lg:min-h-[60px] max-lg:py-2.5"
                               >
                                 <div className="flex-1 min-w-0">
-                                  <p className="text-[15px] font-semibold text-[#1F1B16] max-lg:font-extrabold max-lg:leading-5 max-lg:text-b-ink">
+                                  <p className="text-[15px] font-extrabold leading-5 text-b-ink">
                                     {adicional.name}
                                   </p>
-                                  <p className="text-sm font-bold text-[#E3A008] mt-0.5 max-lg:text-xs max-lg:leading-4 max-lg:font-semibold max-lg:text-b-ink-secondary">
+                                  <p className="mt-0.5 text-xs leading-4 font-semibold text-b-ink-secondary">
                                     + R$ {(Number.isFinite(Number(adicional.price)) ? Number(adicional.price) : 0).toFixed(2).replace(".", ",")}
                                   </p>
                                 </div>
@@ -1090,28 +1114,28 @@ export function AddToCartDialog({
                                     <button
                                       type="button"
                                       onClick={() => updateAdicionalQuantity(adicional.id, 1)}
-                                      className="w-8 h-8 rounded-full border border-[#E3A008] text-[#E3A008] hover:bg-[#FEF8EC] flex items-center justify-center transition-colors active:scale-95 max-lg:w-9 max-lg:h-9 max-lg:border-[1.5px] max-lg:border-b-ink-muted max-lg:bg-white max-lg:text-b-ink max-lg:hover:bg-b-cream"
+                                      className="w-8 h-8 rounded-full flex items-center justify-center transition-colors active:scale-95 max-lg:w-9 max-lg:h-9 border-[1.5px] border-b-ink-muted bg-white text-b-ink hover:bg-b-cream"
                                       aria-label={`Adicionar ${adicional.name}`}
                                     >
                                       <Plus className="w-4 h-4" />
                                     </button>
                                   ) : (
-                                    <div className="flex items-center gap-2 bg-white rounded-full p-1 shadow-sm border border-gray-200 max-lg:gap-1.5 max-lg:bg-b-cream max-lg:shadow-none max-lg:border-0">
+                                    <div className="flex items-center gap-2 rounded-full p-1 border-gray-200 max-lg:gap-1.5 bg-b-cream shadow-none border-0">
                                       <button
                                         type="button"
                                         onClick={() => updateAdicionalQuantity(adicional.id, -1)}
-                                        className="w-7 h-7 rounded-full text-gray-600 hover:bg-gray-100 flex items-center justify-center transition-colors active:scale-95 max-lg:w-8 max-lg:h-8 max-lg:bg-white max-lg:text-b-ink max-lg:hover:bg-white"
+                                        className="w-7 h-7 rounded-full flex items-center justify-center transition-colors active:scale-95 max-lg:w-8 max-lg:h-8 bg-white text-b-ink hover:bg-white"
                                         aria-label="Diminuir"
                                       >
                                         <Minus className="w-3.5 h-3.5" />
                                       </button>
-                                      <span className="font-bold text-sm text-[#1F1B16] min-w-[18px] text-center max-lg:font-black max-lg:text-[15px] max-lg:leading-5 max-lg:text-b-ink">
+                                      <span className="min-w-[18px] text-center font-black text-[15px] leading-5 text-b-ink">
                                         {qty}
                                       </span>
                                       <button
                                         type="button"
                                         onClick={() => updateAdicionalQuantity(adicional.id, 1)}
-                                        className="w-7 h-7 rounded-full bg-[#E3A008] text-[#1F1B16] hover:bg-[#C68A07] flex items-center justify-center transition-colors active:scale-95 max-lg:w-8 max-lg:h-8 max-lg:bg-b-red max-lg:text-white max-lg:hover:bg-b-red-dark"
+                                        className="w-7 h-7 rounded-full flex items-center justify-center transition-colors active:scale-95 max-lg:w-8 max-lg:h-8 bg-b-red text-white hover:bg-b-red-dark"
                                         aria-label="Aumentar"
                                       >
                                         <Plus className="w-3.5 h-3.5" />
@@ -1134,13 +1158,13 @@ export function AddToCartDialog({
             {allowsAddons && !editMode && bebidasDisponiveis.length > 0 && (
               <div className={`space-y-2 max-lg:space-y-1 pt-1 ${B_SECTION_CARD}`}>
                 {/* BANNER DE CABEÇALHO */}
-                <div className="lg:-mx-6 lg:px-6 lg:py-3 lg:bg-[#ECECEC] lg:border-y lg:border-gray-200">
+                <div className="">
                   <h5 className={`font-bold text-[15px] text-[#1F1B16] ${B_SECTION_TITLE}`}>{fraseBebida}</h5>
-                  <p className="text-[12px] text-gray-500 max-lg:mt-0.5 max-lg:leading-4 max-lg:font-semibold max-lg:text-b-ink-secondary">Escolha até 10 opções</p>
+                  <p className="text-[12px] max-lg:mt-0.5 leading-4 font-semibold text-b-ink-secondary">Escolha até 10 opções</p>
                 </div>
 
                 {/* LISTA DE BEBIDAS COM MINIATURA */}
-                <div className="divide-y divide-gray-100 max-lg:divide-b-border">
+                <div className="divide-y divide-b-border">
                   {bebidasDisponiveis.map((bebida) => {
                     const qty = selectedBebidas[bebida.id] || 0
                     return (
@@ -1149,7 +1173,7 @@ export function AddToCartDialog({
                         className="flex items-center justify-between gap-2 py-3 max-lg:gap-3 max-lg:min-h-[60px] max-lg:py-2.5"
                       >
                         <div className="flex items-center gap-3 min-w-0 flex-1">
-                          <div className="w-12 h-12 rounded-xl bg-gray-50 flex items-center justify-center overflow-hidden shrink-0 border border-gray-100 max-lg:w-11 max-lg:h-11 max-lg:bg-transparent max-lg:border-0">
+                          <div className="w-12 h-12 rounded-xl flex items-center justify-center overflow-hidden shrink-0 border-gray-100 max-lg:w-11 max-lg:h-11 bg-transparent border-0">
                             <img
                               src={bebida.image}
                               alt={bebida.name}
@@ -1162,10 +1186,10 @@ export function AddToCartDialog({
                             />
                           </div>
                           <div className="min-w-0 flex-1">
-                            <p className="text-[15px] font-semibold text-[#1F1B16] line-clamp-2 leading-snug max-lg:font-extrabold max-lg:leading-5 max-lg:text-b-ink">
+                            <p className="text-[15px] line-clamp-2 font-extrabold leading-5 text-b-ink">
                               {bebida.name}
                             </p>
-                            <p className="text-sm font-bold text-[#E3A008] mt-0.5 max-lg:text-xs max-lg:leading-4 max-lg:font-semibold max-lg:text-b-ink-secondary">
+                            <p className="mt-0.5 text-xs leading-4 font-semibold text-b-ink-secondary">
                               R$ {(Number.isFinite(Number(bebida.price)) ? Number(bebida.price) : 0).toFixed(2).replace(".", ",")}
                             </p>
                           </div>
@@ -1177,28 +1201,28 @@ export function AddToCartDialog({
                             <button
                               type="button"
                               onClick={() => updateBebidaQuantity(bebida.id, 1)}
-                              className="w-8 h-8 rounded-full border border-[#E3A008] text-[#E3A008] hover:bg-[#FEF8EC] flex items-center justify-center transition-colors active:scale-95 max-lg:w-9 max-lg:h-9 max-lg:border-[1.5px] max-lg:border-b-ink-muted max-lg:bg-white max-lg:text-b-ink max-lg:hover:bg-b-cream"
+                              className="w-8 h-8 rounded-full flex items-center justify-center transition-colors active:scale-95 max-lg:w-9 max-lg:h-9 border-[1.5px] border-b-ink-muted bg-white text-b-ink hover:bg-b-cream"
                               aria-label={`Adicionar ${bebida.name}`}
                             >
                               <Plus className="w-4 h-4" />
                             </button>
                           ) : (
-                            <div className="flex items-center gap-2 bg-white rounded-full p-1 shadow-sm border border-gray-200 max-lg:gap-1.5 max-lg:bg-b-cream max-lg:shadow-none max-lg:border-0">
+                            <div className="flex items-center gap-2 rounded-full p-1 border-gray-200 max-lg:gap-1.5 bg-b-cream shadow-none border-0">
                               <button
                                 type="button"
                                 onClick={() => updateBebidaQuantity(bebida.id, -1)}
-                                className="w-7 h-7 rounded-full text-gray-600 hover:bg-gray-100 flex items-center justify-center transition-colors active:scale-95 max-lg:w-8 max-lg:h-8 max-lg:bg-white max-lg:text-b-ink max-lg:hover:bg-white"
+                                className="w-7 h-7 rounded-full flex items-center justify-center transition-colors active:scale-95 max-lg:w-8 max-lg:h-8 bg-white text-b-ink hover:bg-white"
                                 aria-label="Diminuir bebida"
                               >
                                 <Minus className="w-3.5 h-3.5" />
                               </button>
-                              <span className="font-bold text-sm text-[#1F1B16] min-w-[18px] text-center max-lg:font-black max-lg:text-[15px] max-lg:leading-5 max-lg:text-b-ink">
+                              <span className="min-w-[18px] text-center font-black text-[15px] leading-5 text-b-ink">
                                 {qty}
                               </span>
                               <button
                                 type="button"
                                 onClick={() => updateBebidaQuantity(bebida.id, 1)}
-                                className="w-7 h-7 rounded-full bg-[#E3A008] text-[#1F1B16] hover:bg-[#C68A07] flex items-center justify-center transition-colors active:scale-95 max-lg:w-8 max-lg:h-8 max-lg:bg-b-red max-lg:text-white max-lg:hover:bg-b-red-dark"
+                                className="w-7 h-7 rounded-full flex items-center justify-center transition-colors active:scale-95 max-lg:w-8 max-lg:h-8 bg-b-red text-white hover:bg-b-red-dark"
                                 aria-label="Aumentar bebida"
                               >
                                 <Plus className="w-3.5 h-3.5" />
@@ -1224,7 +1248,7 @@ export function AddToCartDialog({
                   maxLength={300}
                   rows={3}
                   placeholder="Ex: sem cebola, maionese à parte..."
-                  className="w-full p-4 bg-[#F7F5F1]/70 border border-gray-200/80 rounded-2xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E3A008] focus:border-transparent transition-all text-sm text-[#1F1B16] placeholder:text-gray-400 resize-none max-lg:mb-2.5 max-lg:min-h-[88px] max-lg:p-3.5 max-lg:bg-b-cream max-lg:border-0 max-lg:rounded-[14px] max-lg:leading-5 max-lg:font-semibold max-lg:text-b-ink max-lg:placeholder:text-b-ink-muted max-lg:focus:bg-b-cream max-lg:focus:ring-b-red/30"
+                  className="w-full p-4 border-gray-200/80 focus:outline-none focus:ring-2 focus:border-transparent transition-all text-sm resize-none max-lg:mb-2.5 max-lg:min-h-[88px] max-lg:p-3.5 bg-b-cream border-0 rounded-[14px] leading-5 font-semibold text-b-ink placeholder:text-b-ink-muted focus:bg-b-cream focus:ring-b-red/30"
                 />
               </div>
             )}
@@ -1232,27 +1256,27 @@ export function AddToCartDialog({
         </div>
 
         {/* FOOTER FIXO PINNED COM ERGONOMIA */}
-        <div className="shrink-0 bg-white max-lg:bg-b-cream lg:border-t lg:border-gray-100 px-3 lg:px-6 pt-2 lg:pt-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:pb-[max(1.25rem,env(safe-area-inset-bottom))] lg:shadow-[0_-8px_20px_rgba(0,0,0,0.06)] z-20">
-          <div className="flex items-center gap-1.5 lg:gap-3 max-lg:h-16 max-lg:p-1.5 max-lg:bg-white max-lg:rounded-full max-lg:shadow-b-navbar">
+        <div className="shrink-0 bg-b-cream px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] z-20 lg:px-7 lg:pt-3 lg:pb-6">
+          <div className="flex items-center gap-1.5 lg:gap-3 max-lg:h-16 max-lg:p-1.5 lg:h-16 lg:p-1.5 bg-white rounded-full shadow-b-navbar">
             {/* SELETOR DE QUANTIDADE DO PRODUTO PRINCIPAL */}
-            <div className="flex items-center gap-0 lg:gap-1.5 lg:bg-[#F4F4F5] lg:rounded-2xl px-0.5 lg:p-1 shrink-0">
+            <div className="flex items-center gap-0 px-0.5 shrink-0">
               <button
                 type="button"
                 onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                 disabled={isUnavailable || quantity <= 1}
-                className="w-9 h-11 lg:w-10 lg:h-10 rounded-full lg:rounded-xl text-b-ink lg:text-gray-700 lg:hover:bg-white lg:hover:shadow-sm active:scale-95 disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:shadow-none flex items-center justify-center transition-all"
+                className="w-9 h-11 rounded-full text-b-ink active:scale-95 disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:shadow-none flex items-center justify-center transition-all"
                 aria-label="Diminuir quantidade"
               >
                 <Minus className="w-[22px] h-[22px] lg:w-5 lg:h-5" />
               </button>
-              <span className="text-lg leading-6 font-black text-b-ink lg:text-[#1F1B16] w-5 lg:w-7 text-center">
+              <span className="text-lg leading-6 font-black text-b-ink w-5 text-center">
                 {quantity}
               </span>
               <button
                 type="button"
                 onClick={() => setQuantity((q) => q + 1)}
                 disabled={isUnavailable}
-                className="w-9 h-11 lg:w-10 lg:h-10 rounded-full lg:rounded-xl text-b-ink lg:text-gray-700 lg:hover:bg-white lg:hover:shadow-sm active:scale-95 disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:shadow-none flex items-center justify-center transition-all"
+                className="w-9 h-11 rounded-full text-b-ink active:scale-95 disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:shadow-none flex items-center justify-center transition-all"
                 aria-label="Aumentar quantidade"
               >
                 <Plus className="w-[22px] h-[22px] lg:w-5 lg:h-5" />
@@ -1264,10 +1288,10 @@ export function AddToCartDialog({
               type="button"
               onClick={handleAddToCart}
               disabled={isUnavailable || (editMode && isLoadingAdicionais)}
-              className={`flex-1 min-w-0 font-black text-[15px] lg:text-sm h-[52px] lg:h-13 rounded-full lg:rounded-2xl transition-all flex items-center gap-2 px-[18px] lg:px-4 ${
+              className={`flex-1 min-w-0 font-black text-[15px] h-[52px] rounded-full transition-all flex items-center gap-2 px-[18px] ${
                 isUnavailable
-                  ? "bg-gray-200 text-gray-500 max-lg:bg-b-cream-dark max-lg:text-b-ink-secondary cursor-not-allowed justify-center shadow-none"
-                  : "bg-[#E3A008] hover:bg-[#C68A07] max-lg:bg-b-red max-lg:hover:bg-b-red-dark active:scale-[0.98] text-[#1F1B16] max-lg:text-white shadow-md max-lg:shadow-none justify-between disabled:opacity-60 disabled:cursor-not-allowed"
+                  ? "bg-b-cream-dark text-b-ink-secondary cursor-not-allowed justify-center shadow-none"
+                  : "bg-b-red hover:bg-b-red-dark active:scale-[0.98] text-white shadow-none justify-between disabled:opacity-60 disabled:cursor-not-allowed"
               }`}
             >
               {isUnavailable ? (
@@ -1287,7 +1311,7 @@ export function AddToCartDialog({
                       </>
                     )}
                   </span>
-                  <span className="font-black text-[15px] lg:text-sm shrink-0 whitespace-nowrap">
+                  <span className="font-black text-[15px] shrink-0 whitespace-nowrap">
                     R$ {(Number.isFinite(Number(calculateTotal)) ? Number(calculateTotal) : 0).toFixed(2).replace(".", ",")}
                   </span>
                 </>

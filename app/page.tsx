@@ -1,7 +1,7 @@
 import { HeaderWrapper } from "@/components/header-wrapper"
 import { Hero } from "@/components/hero"
 import { CampaignBanner } from "@/components/campaign-banner"
-import { CategoryBar, CategoryBarB } from "@/components/category-bar"
+import { CategoryBarB, CategoryChipsDesktopB } from "@/components/category-bar"
 import { HomeCouponBanner } from "@/components/home-coupon-banner"
 import { FeaturedProducts, type FeaturedCategorySection } from "@/components/featured-products"
 import { Footer } from "@/components/footer"
@@ -77,14 +77,6 @@ export default async function Home() {
   }
 
   const homeBarItems = getHomeBarCategories(categories, activeCountsBySlug)
-  const hasMobileHomeBar = homeBarItems.some((c) => c.show_on_home_bar_mobile)
-  const hasDesktopHomeBar = homeBarItems.some((c) => c.show_on_home_bar_desktop)
-  const homeBarWrapperVisibility =
-    hasMobileHomeBar && !hasDesktopHomeBar
-      ? "sm:hidden"
-      : !hasMobileHomeBar && hasDesktopHomeBar
-        ? "hidden sm:block"
-        : ""
   const featuredCategories = getHomeFeaturedCategories(categories, activeCountsBySlug)
 
   const rankIndexMap = new Map(rankingNames.map((n, i) => [n.toLowerCase().trim(), i]))
@@ -131,9 +123,11 @@ export default async function Home() {
   const mostRequested = mostRequestedData.product
 
   const mobileHomeBarItems = homeBarItems.filter((c) => c.show_on_home_bar_mobile)
+  const desktopHomeBarItems = homeBarItems.filter((c) => c.show_on_home_bar_desktop)
+  const heroProduct = mostRequested ?? availableProducts[0]
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F5F0] max-lg:bg-b-cream text-[#1A1A1A] antialiased">
+    <div className="min-h-screen flex flex-col bg-b-cream text-[#1A1A1A] antialiased">
       {/* < 1024px: o header sticky fica contido aqui e sai antes do rodapé. No desktop o wrapper não gera caixa. */}
       <div className="flex-1 flex flex-col lg:contents">
       <HeaderWrapper />
@@ -142,7 +136,7 @@ export default async function Home() {
         {/* Hero com dados reais, status da loja e chamada de alta conversão.
             < 1024px: topo vermelho do redesign B com categorias e banners dentro do card da loja. */}
         <Hero
-          mostRequestedProduct={mostRequested ?? availableProducts[0]}
+          mostRequestedProduct={heroProduct}
           totalOrders={mostRequestedData.totalOrders}
           customerPhotos={mostRequestedData.customerPhotos}
           totalCustomers={totalCustomers}
@@ -154,30 +148,24 @@ export default async function Home() {
               </ScrollReveal>
             </>
           }
+          /* >= 1024px (redesign B desktop): chips de categorias e campanhas ao lado da cartela */
+          desktopCategories={
+            desktopHomeBarItems.length > 0 ? <CategoryChipsDesktopB items={desktopHomeBarItems} /> : undefined
+          }
+          desktopPromo={<CampaignBanner variant="b-desktop" media="desktop" />}
+          isMostRequestedReal={Boolean(mostRequested)}
+          featuredCategoryRules={
+            heroProduct ? categoryRulesBySlug[normalizeLegacyCategorySlug(heroProduct.category)] : undefined
+          }
         />
-
-        {/* Banner de Campanhas Promocionais Sincronizado com App (desktop) */}
-        <div className="max-lg:hidden">
-          <ScrollReveal>
-            <CampaignBanner media="desktop" />
-          </ScrollReveal>
-        </div>
-
-        {/* Barra de Categorias Rápidas (Chips estilo iFood com espaço reservado CLS = 0) */}
-        {(hasMobileHomeBar || hasDesktopHomeBar) && (
-          <div
-            className={`w-full min-h-[60px] bg-white max-lg:hidden ${homeBarWrapperVisibility}`.trim()}
-          >
-            <CategoryBar items={homeBarItems} layout={homeGridLayout} />
-          </div>
-        )}
 
         {/* Só o ramo do breakpoint atual fica montado após a hidratação (sem #cupons duplicado). */}
         <ResponsiveBranch
           desktop={
-            /* Blocos de Produtos em Destaque divididos por categoria (desktop) */
-            <div className="max-lg:hidden">
+            /* Redesign B desktop (>= 1024px): Destaques, cupons e listas por categoria */
+            <div key="home-desktop" className="max-lg:hidden">
               <FeaturedProducts
+                variant="b-desktop"
                 products={homeShowcaseProducts}
                 featuredSections={featuredSections}
                 categoryRulesBySlug={categoryRulesBySlug}
@@ -185,9 +173,9 @@ export default async function Home() {
                 loadError={productsLoadError}
                 afterFeaturedSlot={
                   activeCoupons.length > 0 ? (
-                    /* Carrossel Rotativo de Cupons da Home (Estilo Mobile iFood) */
-                    <ScrollReveal>
-                      <HomeCouponBanner coupons={activeCoupons} />
+                    /* Cupons disponíveis em grade de 2 colunas (redesign B desktop) */
+                    <ScrollReveal key="coupons-desktop">
+                      <HomeCouponBanner variant="b-desktop" coupons={activeCoupons} />
                     </ScrollReveal>
                   ) : undefined
                 }
@@ -197,6 +185,7 @@ export default async function Home() {
           mobile={
             /* Redesign B (< 1024px): Destaques, cupons e listas por categoria */
             <FeaturedProducts
+              key="home-mobile"
               variant="b"
               className="lg:hidden"
               products={homeShowcaseProducts}
@@ -206,7 +195,7 @@ export default async function Home() {
               loadError={productsLoadError}
               afterFeaturedSlot={
                 activeCoupons.length > 0 ? (
-                  <ScrollReveal>
+                  <ScrollReveal key="coupons-mobile">
                     <HomeCouponBanner variant="b" coupons={activeCoupons} />
                   </ScrollReveal>
                 ) : undefined

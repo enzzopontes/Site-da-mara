@@ -25,7 +25,8 @@ function HeaderFallback({ variant = "default" }: HeaderProps) {
   const isCardapio = pathname === "/cardapio"
   // Redesign B (< 1024px): estas telas desenham o próprio topo vermelho.
   const hasOwnBTop =
-    pathname === "/pedidos" || pathname?.startsWith("/pedidos/") || pathname === "/notificacoes" || pathname === "/excluir-conta"
+    pathname === "/pedidos" || pathname?.startsWith("/pedidos/") || pathname === "/notificacoes" || pathname === "/excluir-conta" ||
+    pathname === "/cupons" || pathname === "/termos" || pathname === "/privacidade" || pathname === "/reembolso"
 
   return (
     <>
@@ -36,7 +37,15 @@ function HeaderFallback({ variant = "default" }: HeaderProps) {
         <div className="h-10 w-10 rounded-full bg-b-yellow" />
       </header>
     )}
-    <header className={`${isPerfil ? "hidden lg:block" : "block"} ${isHome || isCardapio || hasOwnBTop ? "max-lg:hidden" : ""} sticky top-0 z-40 w-full h-16 bg-[#FFFFFF] border-b border-[#ECE7E0]`}>
+    {/* Redesign B (>= 1024px): mesma faixa vermelha e altura do header desktop */}
+    <div aria-hidden="true" className="max-lg:hidden sticky top-0 z-40 w-full pointer-events-none">
+      <div className="h-[111px] bg-b-red" />
+      <div
+        className="h-[46px] w-full bg-repeat-x"
+        style={{ backgroundImage: "url(/images/b-desktop/queijo-topo.svg)", backgroundSize: "1440px 46px", backgroundPosition: "center top" }}
+      />
+    </div>
+    <header className={`${isPerfil ? "hidden" : "lg:hidden"} ${isHome || isCardapio || hasOwnBTop ? "max-lg:hidden" : ""} sticky top-0 z-40 w-full h-16 bg-[#FFFFFF] border-b border-[#ECE7E0]`}>
       <div className="max-w-7xl mx-auto h-16 px-4 sm:px-8 flex items-center justify-between gap-3">
         <div className="flex flex-col gap-1.5 py-0.5">
           <div className="h-3 w-24 bg-[#F3F0EB] rounded animate-pulse" />

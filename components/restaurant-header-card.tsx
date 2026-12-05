@@ -9,8 +9,6 @@ import {
   Bike,
   Sparkles,
   ChevronRight,
-  Gift,
-  CheckCircle2,
   X,
   CookingPot,
   MessageSquare,
@@ -30,6 +28,7 @@ import { useCart } from "@/lib/cart-context"
 import { loyaltyManager } from "@/lib/loyalty-manager"
 import { triggerPixConfettiCannons } from "@/lib/pix-confetti"
 import { appToast } from "@/lib/app-toast"
+import { ResponsiveBranch } from "@/components/responsive-branch"
 
 export interface CustomerReview {
   id: string
@@ -55,6 +54,9 @@ interface RestaurantHeaderCardProps {
   storeStatus?: StoreStatus | null
   /** Conteúdo entre os números e a cartela (categorias, banners) no redesign B. */
   children?: ReactNode
+  /** Redesign B desktop (>= 1024px): recebe os números da loja e a cartela já prontos
+   *  (mesmos dados, modais e resgate) e devolve o layout no lugar do card padrão. */
+  renderDesktopB?: (parts: { stats: ReactNode; loyalty: ReactNode }) => ReactNode
 }
 
 export function RestaurantHeaderCard({
@@ -68,6 +70,7 @@ export function RestaurantHeaderCard({
   variant = "default",
   storeStatus = null,
   children,
+  renderDesktopB,
 }: RestaurantHeaderCardProps) {
   const { user, openAuthModal, loading: authLoading } = useAuth()
   const cart = useCart()
@@ -362,7 +365,7 @@ export function RestaurantHeaderCard({
                     {isRedeeming ? (
                       <Loader2 className="w-[15px] h-[15px] animate-spin" aria-hidden="true" />
                     ) : (
-                      <Gift className="w-[15px] h-[15px]" aria-hidden="true" />
+                      <img src="/assets/icones3d/icone batata.png" alt="" aria-hidden="true" width={20} height={20} className="w-5 h-5 shrink-0 object-contain scale-[1.3]" />
                     )}
                     Resgatar Batata Grátis
                   </button>
@@ -402,10 +405,142 @@ export function RestaurantHeaderCard({
     </div>
   )
 
+  // ── Redesign B desktop (>= 1024px), fiel ao Figma "Desktop · Início" ──
+  const desktopStatValue = "font-b-display text-[30px] leading-[38px] tracking-[-0.3px]"
+  const desktopStatLabel = "text-sm leading-[19px] font-bold text-b-ink-secondary"
+  const desktopStats = (
+    <div className="flex flex-wrap items-start gap-x-10 gap-y-4 pt-5 font-b-body">
+      <div role="group" aria-label={`Loja ${isOpen ? "aberta" : "fechada"}${hoursHint ? `, ${hoursHint}` : ""}`} className="flex flex-col gap-0.5">
+        <p className={`${desktopStatValue} ${isOpen ? "text-b-green" : "text-b-red"}`}>{isOpen ? "Aberto" : "Fechado"}</p>
+        {hoursHint && <p className={desktopStatLabel}>{hoursHint}</p>}
+      </div>
+      {ratingLabel ? (
+        <button
+          type="button"
+          onClick={handleOpenReviewsModal}
+          aria-label={`Nota ${ratingLabel}, ${formatReviewsCount(realReviewsCount)}. Ver avaliações`}
+          className="flex flex-col gap-0.5 rounded-[8px] text-left cursor-pointer transition-opacity hover:opacity-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-b-red focus-visible:ring-offset-4 focus-visible:ring-offset-b-cream"
+        >
+          <span className={`${desktopStatValue} text-b-ink`}>{ratingLabel} ★</span>
+          <span className={`${desktopStatLabel} underline underline-offset-2`}>{formatReviewsCount(realReviewsCount)}</span>
+        </button>
+      ) : (
+        /* Sem amostra mínima para a nota: mantém o acesso às avaliações (como no HEAD) */
+        <button
+          type="button"
+          onClick={handleOpenReviewsModal}
+          className="flex flex-col gap-0.5 rounded-[8px] text-left cursor-pointer transition-opacity hover:opacity-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-b-red focus-visible:ring-offset-4 focus-visible:ring-offset-b-cream"
+        >
+          <span className={`${desktopStatValue} text-b-ink`} aria-hidden="true">★</span>
+          <span className={`${desktopStatLabel} underline underline-offset-2`}>Ver avaliações</span>
+        </button>
+      )}
+      <div role="group" aria-label={`Tempo de preparo de ${waitTimeMin} a ${waitTimeMax} minutos`} className="flex flex-col gap-0.5">
+        <p className={`${desktopStatValue} text-b-ink`}>{`${waitTimeMin}–${waitTimeMax}`}</p>
+        <p className={desktopStatLabel}>minutos</p>
+      </div>
+      <div role="group" aria-label={`Entrega ${deliveryValue}`} className="flex flex-col gap-0.5">
+        <p className={`${desktopStatValue} text-b-ink`}>{deliveryValue}</p>
+        <p className={desktopStatLabel}>entrega</p>
+      </div>
+    </div>
+  )
+  const desktopLoyalty = authLoading ? (
+    <div className="h-full min-h-[200px] w-full rounded-[32px] skeleton-shimmer" aria-hidden="true" />
+  ) : (
+    <section
+      aria-label="Programa de Fidelidade"
+      className={`flex h-full w-full flex-col justify-center gap-4 rounded-[32px] p-7 font-b-body shadow-[0_6px_9px_rgb(36_18_10/0.09)] ${
+        user?.id && hasRewardAvailable ? "bg-[#FFF1C2] border border-b-yellow" : "bg-white"
+      }`}
+    >
+      <div className="flex items-center gap-3.5">
+        <img
+          src="/assets/icones3d/icone batata.png"
+          alt=""
+          aria-hidden="true"
+          width={56}
+          height={56}
+          className="h-14 w-14 shrink-0 object-contain scale-[1.2]"
+        />
+        <div className="min-w-0 flex-1">
+          <h2 className="font-b-display text-2xl leading-[30px] text-b-ink">Programa de Fidelidade</h2>
+          <p className="text-[13px] leading-[18px] font-bold text-b-ink-secondary">Batata Top</p>
+        </div>
+        {user?.id && !hasRewardAvailable && (
+          <span className="shrink-0 text-[15px] leading-5 font-black text-b-red tabular-nums">
+            {ordersCount}/{targetOrders}
+          </span>
+        )}
+      </div>
+      {!user?.id ? (
+        <>
+          <p className="text-[15px] leading-5 font-bold text-b-ink-secondary">
+            Ganhe <span className="font-black text-b-red">1 Batata Grátis</span> a cada 10 pedidos.
+          </p>
+          <Link
+            href="/login"
+            className="inline-flex min-h-10 items-center self-start rounded-full bg-b-red px-5 text-sm leading-[18px] font-black text-white transition-transform hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-b-red focus-visible:ring-offset-2 motion-reduce:transition-none"
+          >
+            Entrar e participar
+          </Link>
+        </>
+      ) : hasRewardAvailable ? (
+        <>
+          <p className="text-[15px] leading-5 font-bold text-b-ink-secondary">
+            Parabéns! Você completou <strong className="font-black text-b-ink">10 pedidos</strong> e ganhou{" "}
+            <strong className="font-black text-b-red">1 Batata Grátis!</strong>
+          </p>
+          <button
+            type="button"
+            onClick={handleOpenRewardModal}
+            disabled={isRedeeming}
+            className="inline-flex min-h-10 items-center gap-1.5 self-start rounded-full bg-b-red px-5 text-sm leading-[18px] font-black text-white disabled:opacity-75 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-b-red focus-visible:ring-offset-2"
+          >
+            {isRedeeming ? (
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            ) : (
+              <img src="/assets/icones3d/icone batata.png" alt="" aria-hidden="true" width={20} height={20} className="w-5 h-5 shrink-0 object-contain scale-[1.3]" />
+            )}
+            Resgatar Batata Grátis
+          </button>
+        </>
+      ) : (
+        <>
+          <div
+            className="flex gap-1.5"
+            role="progressbar"
+            aria-label={`${ordersCount} de ${targetOrders} pedidos`}
+            aria-valuenow={ordersCount}
+            aria-valuemin={0}
+            aria-valuemax={targetOrders}
+          >
+            {loyaltySegments.map((on, i) => (
+              <span key={i} className={`h-3 flex-1 rounded-[6px] ${on ? "bg-b-yellow" : "bg-(--b-border)"}`} />
+            ))}
+          </div>
+          <p className="text-[15px] leading-5 font-bold text-b-ink-secondary">
+            Faltam{" "}
+            <span className="font-black text-b-ink">
+              {remainingOrders} {remainingOrders === 1 ? "pedido" : "pedidos"}
+            </span>{" "}
+            para você ganhar <span className="font-black text-b-red">1 Batata Grátis!</span>
+          </p>
+        </>
+      )}
+    </section>
+  )
+
   return (
     <>
-      {variant === "responsive" && <div className="lg:hidden">{bMarkup}</div>}
-      {variant === "b" ? bMarkup : (
+      {/* Com renderDesktopB só o ramo do breakpoint atual fica montado após a hidratação (sem textos duplicados no DOM). */}
+      {variant === "responsive" && !renderDesktopB && <div className="lg:hidden">{bMarkup}</div>}
+      {variant === "responsive" && renderDesktopB ? (
+        <ResponsiveBranch
+          mobile={<div className="lg:hidden">{bMarkup}</div>}
+          desktop={<div className="max-lg:hidden">{renderDesktopB({ stats: desktopStats, loyalty: desktopLoyalty })}</div>}
+        />
+      ) : variant === "b" ? bMarkup : (
       /* CARD FLUTUANTE BRANCO ESTILO IFOOD */
       <div className={`${variant === "responsive" ? "max-lg:hidden " : ""}relative -mt-4 sm:-mt-12 md:-mt-16 bg-white rounded-2xl sm:rounded-3xl p-3 sm:p-5 md:p-6 shadow-md border border-[#ECE7E0] mb-3 sm:mb-6 z-10 w-full transition-all`}>
         
@@ -609,30 +744,41 @@ export function RestaurantHeaderCard({
       {/* MODAL DE RESGATE DA BATATA GRÁTIS */}
       {showRewardModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-[#FCE8C3] relative text-center">
+          {/* Redesign B (Figma 88:3544): cartão branco, selo amarelo, batata 3D e título Fraunces com folga */}
+          <div className="relative flex w-full max-w-[380px] flex-col items-center gap-3.5 rounded-[28px] bg-white px-8 pt-8 pb-8 text-center font-b-body shadow-[0_12px_32px_rgb(43_26_15/0.18)]">
             <button
+              type="button"
               onClick={() => setShowRewardModal(false)}
-              className="absolute top-4 right-4 text-neutral-400 hover:text-neutral-700 p-1 rounded-full hover:bg-neutral-100"
+              aria-label="Fechar"
+              className="absolute top-4 right-4 flex h-[34px] w-[34px] items-center justify-center rounded-full bg-b-cream text-b-ink transition-colors hover:bg-b-cream-dark cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-b-red"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" strokeWidth={2.5} />
             </button>
 
-            <div className="w-16 h-16 bg-[#FEF8EC] border-2 border-[#E3A008] rounded-full flex items-center justify-center mx-auto mb-4 text-3xl">
-              🥔
-            </div>
-
-            <span className="inline-flex items-center gap-1 bg-[#FEF8EC] text-[#8A6100] border border-[#FCE8C3] text-xs font-bold px-3 py-1 rounded-full mb-2">
-              <Gift className="w-3.5 h-3.5 text-[#E3A008]" />
+            <span className="inline-flex items-center rounded-full bg-b-yellow px-[11px] py-[5px] text-[11.5px] leading-[normal] font-black text-b-ink">
               Fidelidade Batata Top 10/10
             </span>
 
-            <h3 className="text-xl sm:text-2xl font-black text-[#1F1B16] mb-2">
+            <img
+              src="/assets/icones3d/icone batata.png"
+              alt=""
+              aria-hidden="true"
+              width={96}
+              height={96}
+              className="h-24 w-24 shrink-0 object-contain"
+            />
+
+            <h3 className="w-full px-1 font-b-display text-[26px] leading-[32px] font-black text-b-ink text-balance">
               Você Ganhou 1 Batata Grátis!
             </h3>
 
-            <p className="text-xs sm:text-sm text-[#717171] mb-6 leading-relaxed">
+            <span className="inline-flex items-center rounded-full bg-[#e3f3e8] px-[11px] py-[5px] text-[11.5px] leading-[normal] font-black text-[#1f9d55]">
+              100% de desconto
+            </span>
+
+            <p className="w-full text-[13.5px] leading-[18px] font-semibold text-b-ink-secondary">
               Obrigado pela preferência! Disponibilizaremos um cupom de{" "}
-              <strong className="text-[#C1440E]">100% de desconto</strong> para usar no seu próximo
+              <strong className="font-black text-b-red">100% de desconto</strong> para usar no seu próximo
               pedido e seu ciclo de fidelidade reiniciará.
             </p>
 
@@ -640,9 +786,9 @@ export function RestaurantHeaderCard({
               type="button"
               onClick={handleRedeemReward}
               disabled={isRedeeming}
-              className="w-full py-3 bg-[#E3A008] hover:bg-[#C1440E] text-white font-extrabold text-sm rounded-xl shadow-md active:scale-95 transition-all flex items-center justify-center gap-2"
+              className="mt-0.5 flex w-full items-center justify-center gap-2 rounded-full bg-b-red px-6 py-[13px] text-sm font-extrabold text-white transition-all hover:bg-b-red-dark active:scale-95 disabled:opacity-75 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-b-red focus-visible:ring-offset-2"
             >
-              <CheckCircle2 className="w-4 h-4" />
+              {isRedeeming && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
               <span>{isRedeeming ? "Aplicando..." : "Confirmar e Resgatar Agora"}</span>
             </button>
           </div>

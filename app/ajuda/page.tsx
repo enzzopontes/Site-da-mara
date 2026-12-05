@@ -77,8 +77,8 @@ export default function AjudaPage() {
       title: "Telefone",
       value: "(14) 99736-1015",
       action: () => { window.location.href = "tel:+5514997361015" },
-      bgClass: "bg-[#E3A008]/10",
-      iconClass: "text-[#E3A008]",
+      bgClass: "bg-[#E3A008]/10 lg:bg-b-yellow/10",
+      iconClass: "text-[#E3A008] lg:text-b-red",
     },
   ]
 
@@ -87,20 +87,20 @@ export default function AjudaPage() {
       icon: Package,
       title: "Meus Pedidos",
       href: "/pedidos",
-      bgClass: "bg-[#E3A008]/10",
-      iconClass: "text-[#E3A008]",
+      bgClass: "bg-[#E3A008]/10 lg:bg-b-yellow/10",
+      iconClass: "text-[#E3A008] lg:text-b-red",
     },
     {
       icon: AlertCircle,
       title: "Problemas",
       href: "/contato",
-      bgClass: "bg-[#C1440E]/10",
-      iconClass: "text-[#C1440E]",
+      bgClass: "bg-[#C1440E]/10 lg:bg-b-red/10",
+      iconClass: "text-[#C1440E] lg:text-b-red",
     },
   ]
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F5F0] max-lg:bg-b-cream max-lg:font-b-body">
+    <div className="min-h-screen flex flex-col bg-[#F7F5F0] lg:bg-b-cream max-lg:bg-b-cream max-lg:font-b-body">
       {/* Redesign B (< 1024px): o topo vermelho substitui o header global; no desktop "contents" mantém o sticky */}
       <div className="max-lg:hidden lg:contents">
         <HeaderWrapper />
@@ -115,13 +115,18 @@ export default function AjudaPage() {
           </HelpHeaderIconButton>
         }
       />
-      <main className="flex-1 py-8 pb-24 lg:pb-8 max-lg:pt-1.5 max-lg:pb-28">
-        <div className="container mx-auto px-4 max-w-2xl max-lg:px-5">
-          <div className="flex items-center gap-4 mb-6 max-lg:hidden">
-            <Button variant="ghost" size="icon" onClick={() => router.back()} className="rounded-full active:scale-[0.98] transition-transform">
-              <ArrowLeft className="h-5 w-5" />
-            </Button>
-            <h1 className="text-2xl font-black text-gray-800">Ajuda</h1>
+      <main className="flex-1 py-8 pb-24 lg:pt-10 lg:pb-20 max-lg:pt-1.5 max-lg:pb-28">
+        <div className="container mx-auto px-4 max-w-2xl max-lg:px-5 lg:max-w-[1440px] lg:px-8 xl:px-16 lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_auto_auto_1fr] lg:items-start lg:gap-x-7 lg:font-b-body">
+          {/* Redesign B desktop (>= 1024px): voltar, título grande e subtítulo */}
+          <div className="flex flex-col items-start gap-5 mb-7 max-lg:hidden lg:col-span-2">
+            <button type="button" onClick={() => router.back()} className="inline-flex items-center gap-1 text-[13px] font-extrabold text-b-red hover:underline cursor-pointer">
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              Voltar
+            </button>
+            <div>
+              <h1 className="font-b-display text-5xl leading-[56px] tracking-[-0.5px] text-b-ink">Central de Ajuda</h1>
+              <p className="mt-1 text-sm font-semibold text-b-ink-secondary">Tire suas dúvidas ou entre em contato com nossa equipe.</p>
+            </div>
           </div>
 
           {/* Redesign B (< 1024px): banner do app + entrar para quem está deslogado */}
@@ -151,52 +156,52 @@ export default function AjudaPage() {
             </button>
           )}
 
-          <div className="grid grid-cols-2 gap-3 mb-6 max-lg:mb-5">
+          <div className="grid grid-cols-2 gap-3 mb-6 max-lg:mb-5 lg:col-start-1 lg:row-start-2 lg:gap-4">
             {quickLinks.map((link, index) => (
               <Link key={index} href={link.href} className="block active:scale-[0.98] max-lg:active:scale-[0.96] transition-transform">
-                <div className="bg-white rounded-xl p-4 border border-[#ECE7E0] flex items-center gap-3 max-lg:rounded-[20px] max-lg:border-0 max-lg:shadow-b-card max-lg:min-h-16 max-lg:px-3.5 max-lg:py-3">
-                  <div className={`h-10 w-10 rounded-full ${link.bgClass} max-lg:bg-[#FFE7A1] flex items-center justify-center shrink-0`}>
-                    <link.icon className={`h-5 w-5 ${link.iconClass} max-lg:text-b-red`} />
+                <div className="bg-white rounded-xl p-4 border border-[#ECE7E0] lg:border-0 lg:rounded-[22px] lg:shadow-b-card lg:p-5 lg:min-h-[84px] flex items-center gap-3 max-lg:rounded-[20px] max-lg:border-0 max-lg:shadow-b-card max-lg:min-h-16 max-lg:px-3.5 max-lg:py-3">
+                  <div className={`h-10 w-10 rounded-full ${link.bgClass} max-lg:bg-[#FFE7A1] lg:h-11 lg:w-11 lg:rounded-[14px] lg:bg-b-yellow flex items-center justify-center shrink-0`}>
+                    <link.icon className={`h-5 w-5 ${link.iconClass} max-lg:text-b-red lg:text-b-ink`} />
                   </div>
-                  <p className="text-sm font-bold text-gray-800 max-lg:font-extrabold max-lg:text-b-ink">{link.title}</p>
+                  <p className="text-sm font-bold text-gray-800 lg:text-b-ink lg:text-[15px] lg:font-extrabold max-lg:font-extrabold max-lg:text-b-ink">{link.title}</p>
                 </div>
               </Link>
             ))}
           </div>
 
-          <div className="space-y-3 mb-6 max-lg:mb-5">
+          <div className="space-y-3 mb-6 max-lg:mb-5 lg:col-start-2 lg:row-start-2 lg:row-span-2 lg:mb-5">
             {contactOptions.map((option, index) => (
-              <button key={index} onClick={option.action} className="w-full bg-white rounded-xl p-4 border border-[#ECE7E0] flex items-center justify-between active:scale-[0.98] transition-transform max-lg:rounded-[20px] max-lg:border-0 max-lg:shadow-b-card max-lg:px-4 max-lg:py-3 max-lg:active:scale-[0.96] cursor-pointer">
+              <button key={index} onClick={option.action} className={`w-full bg-white rounded-xl p-4 border border-[#ECE7E0] lg:border-0 lg:rounded-[22px] lg:shadow-b-card lg:p-5 flex items-center justify-between active:scale-[0.98] transition-transform max-lg:rounded-[20px] max-lg:border-0 max-lg:shadow-b-card max-lg:px-4 max-lg:py-3 max-lg:active:scale-[0.96] cursor-pointer${index === 0 ? " lg:bg-b-red lg:py-6" : ""}`}>
                 <div className="flex items-center gap-4 max-lg:gap-3">
-                  <div className={`h-12 w-12 rounded-full ${option.bgClass} max-lg:h-10 max-lg:w-10 max-lg:bg-[#FFE7A1] flex items-center justify-center`}>
-                    <option.icon className={`h-6 w-6 ${option.iconClass} max-lg:h-5 max-lg:w-5 max-lg:text-b-red`} />
+                  <div className={`h-12 w-12 rounded-full ${option.bgClass} lg:h-11 lg:w-11 lg:rounded-[14px] lg:bg-b-yellow max-lg:h-10 max-lg:w-10 max-lg:bg-[#FFE7A1] flex items-center justify-center`}>
+                    <option.icon className={`h-6 w-6 ${option.iconClass} lg:h-5 lg:w-5 lg:text-b-ink max-lg:h-5 max-lg:w-5 max-lg:text-b-red`} />
                   </div>
                   <div className="text-left">
-                    <p className="font-bold text-gray-800 max-lg:text-[15px] max-lg:font-extrabold max-lg:text-b-ink">{option.title}</p>
-                    <p className="text-sm font-bold text-[#E3A008] max-lg:text-[13px] max-lg:font-semibold max-lg:text-b-ink-secondary">{option.value}</p>
+                    <p className={`font-bold text-gray-800 lg:text-b-ink lg:font-extrabold max-lg:text-[15px] max-lg:font-extrabold max-lg:text-b-ink${index === 0 ? " lg:text-white lg:font-b-display lg:font-black lg:text-[22px]" : ""}`}>{option.title}</p>
+                    <p className={`text-sm font-bold text-[#E3A008] lg:text-b-red max-lg:text-[13px] max-lg:font-semibold max-lg:text-b-ink-secondary${index === 0 ? " lg:text-b-yellow" : ""}`}>{option.value}</p>
                   </div>
                 </div>
-                <ChevronRight className="h-5 w-5 text-gray-300 max-lg:text-b-ink-muted" />
+                <ChevronRight className={`h-5 w-5 text-gray-300 max-lg:text-b-ink-muted${index === 0 ? " lg:text-white" : ""}`} />
               </button>
             ))}
           </div>
 
-          <div className="bg-white rounded-2xl p-6 mb-6 border border-[#ECE7E0] max-lg:rounded-[20px] max-lg:border-0 max-lg:shadow-b-card max-lg:p-4 max-lg:mb-5">
-            <h3 className="font-black text-gray-800 mb-4 max-lg:mb-2 max-lg:font-b-display max-lg:text-lg max-lg:leading-[23px] max-lg:text-b-ink">Dúvidas Frequentes</h3>
+          <div className="bg-white rounded-2xl p-6 mb-6 border border-[#ECE7E0] lg:border-0 lg:col-start-1 lg:row-start-3 lg:row-span-2 lg:rounded-[28px] lg:shadow-b-card lg:p-7 lg:mb-0 max-lg:rounded-[20px] max-lg:border-0 max-lg:shadow-b-card max-lg:p-4 max-lg:mb-5">
+            <h3 className="font-black text-gray-800 lg:text-b-ink lg:font-b-display lg:font-normal lg:text-[26px] lg:leading-8 mb-4 max-lg:mb-2 max-lg:font-b-display max-lg:text-lg max-lg:leading-[23px] max-lg:text-b-ink">Dúvidas Frequentes</h3>
             <div className="space-y-3">
               {faqItems.map((item, index) => (
-                <div key={index} className="border-b border-[#ECE7E0] max-lg:border-(--b-border) last:border-0 pb-3 last:pb-0">
+                <div key={index} className="border-b border-[#ECE7E0] lg:border-(--b-border) max-lg:border-(--b-border) last:border-0 pb-3 last:pb-0">
                   <button onClick={() => setExpandedFaq(expandedFaq === index ? null : index)} className="w-full text-left flex items-center justify-between gap-3 py-2 active:scale-[0.98] transition-transform max-lg:min-h-11 max-lg:active:scale-100 cursor-pointer">
-                    <span className={`font-bold text-sm transition-colors max-lg:font-extrabold max-lg:text-[14px] max-lg:leading-5 ${expandedFaq === index ? 'text-[#C1440E] max-lg:text-b-red' : 'text-gray-800 max-lg:text-b-ink'}`}>{item.question}</span>
-                    <ChevronRight className={`h-4 w-4 shrink-0 transition-transform ${expandedFaq === index ? 'rotate-90 text-[#E3A008] max-lg:text-b-red' : 'text-gray-400 max-lg:text-b-ink-muted'}`} />
+                    <span className={`font-bold text-sm transition-colors max-lg:font-extrabold max-lg:text-[14px] max-lg:leading-5 ${expandedFaq === index ? 'text-[#C1440E] lg:text-b-red max-lg:text-b-red' : 'text-gray-800 lg:text-b-ink max-lg:text-b-ink'}`}>{item.question}</span>
+                    <ChevronRight className={`h-4 w-4 shrink-0 transition-transform ${expandedFaq === index ? 'rotate-90 text-[#E3A008] lg:text-b-red max-lg:text-b-red' : 'text-gray-400 lg:text-b-ink-muted max-lg:text-b-ink-muted'}`} />
                   </button>
                   {expandedFaq === index && (
                     <div className="animate-in fade-in slide-in-from-top-1">
-                      <p className="text-sm text-gray-600 leading-relaxed mt-2 max-lg:mt-1 max-lg:text-[13.5px] max-lg:leading-5 max-lg:font-semibold max-lg:text-b-ink-secondary">{item.answer}</p>
+                      <p className="text-sm text-gray-600 lg:text-b-ink-secondary leading-relaxed mt-2 max-lg:mt-1 max-lg:text-[13.5px] max-lg:leading-5 max-lg:font-semibold max-lg:text-b-ink-secondary">{item.answer}</p>
                       {item.link && (
                         <Link
                           href={item.link.href}
-                          className="inline-flex items-center gap-1 mt-3 text-sm font-bold text-[#C1440E] hover:text-[#E3A008] transition-colors max-lg:min-h-11 max-lg:mt-1 max-lg:font-extrabold max-lg:text-b-red max-lg:hover:text-b-red-dark"
+                          className="inline-flex items-center gap-1 mt-3 text-sm font-bold text-[#C1440E] lg:text-b-red hover:text-[#E3A008] lg:hover:text-b-red transition-colors max-lg:min-h-11 max-lg:mt-1 max-lg:font-extrabold max-lg:text-b-red max-lg:hover:text-b-red-dark"
                         >
                           {item.link.label}
                           <ChevronRight className="h-4 w-4" />
@@ -218,12 +223,12 @@ export default function AjudaPage() {
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl p-6 border border-[#ECE7E0] max-lg:rounded-[20px] max-lg:border-0 max-lg:shadow-b-card max-lg:p-4">
+          <div className="bg-white rounded-2xl p-6 border border-[#ECE7E0] lg:border-0 lg:col-start-2 lg:row-start-4 lg:rounded-[28px] lg:shadow-b-card max-lg:rounded-[20px] max-lg:border-0 max-lg:shadow-b-card max-lg:p-4">
             <div className="flex items-center gap-3 mb-4 max-lg:mb-2">
-              <Clock className="h-5 w-5 text-[#E3A008] max-lg:text-b-red" />
-              <p className="font-bold text-gray-800 max-lg:font-extrabold max-lg:text-b-ink">Horário</p>
+              <Clock className="h-5 w-5 text-[#E3A008] lg:text-b-red max-lg:text-b-red" />
+              <p className="font-bold text-gray-800 lg:text-b-ink lg:font-b-display lg:font-normal lg:text-[22px] max-lg:font-extrabold max-lg:text-b-ink">Horário</p>
             </div>
-            <p className="text-sm text-gray-600 max-lg:font-semibold max-lg:text-b-ink-secondary">Segunda a Segunda: 10:00 às 22:30</p>
+            <p className="text-sm text-gray-600 lg:text-b-ink-secondary max-lg:font-semibold max-lg:text-b-ink-secondary">Segunda a Segunda: 10:00 às 22:30</p>
           </div>
         </div>
       </main>

@@ -76,7 +76,7 @@ export function OfflineDetector({ children }: { children: React.ReactNode }) {
           aria-live="assertive"
           className={`fixed bottom-4 left-4 right-4 max-w-xl mx-auto z-[9999] bg-white border border-yellow-200 rounded-xl shadow-sm px-4 py-2.5 ${
             isStoreB
-              ? `max-lg:font-b-body max-lg:border-(--b-border) max-lg:rounded-[20px] max-lg:shadow-b-navbar max-lg:px-3.5 ${
+              ? `lg:font-b-body lg:max-w-[720px] lg:bottom-6 lg:border-0 lg:bg-b-ink lg:rounded-[18px] lg:shadow-b-card lg:pl-5 lg:pr-3 lg:py-3 max-lg:font-b-body max-lg:border-(--b-border) max-lg:rounded-[20px] max-lg:shadow-b-navbar max-lg:px-3.5 ${
                   isMainTab ? "max-lg:bottom-[calc(max(env(safe-area-inset-bottom),10px)+90px)]" : ""
                 }`
               : ""
@@ -86,12 +86,12 @@ export function OfflineDetector({ children }: { children: React.ReactNode }) {
             <div className="flex items-center gap-2.5 min-w-0">
               <div
                 className={`w-8 h-8 rounded-full bg-yellow-50 flex items-center justify-center flex-shrink-0 ${
-                  isStoreB ? "max-lg:bg-b-cream" : ""
+                  isStoreB ? "max-lg:bg-b-cream lg:bg-transparent lg:w-6 lg:h-6" : ""
                 }`}
               >
-                <WifiOff className={`w-4 h-4 text-yellow-600 ${isStoreB ? "max-lg:text-b-red" : ""}`} aria-hidden="true" />
+                <WifiOff className={`w-4 h-4 text-yellow-600 ${isStoreB ? "max-lg:text-b-red lg:text-b-yellow lg:w-5 lg:h-5" : ""}`} aria-hidden="true" />
               </div>
-              <p className={`text-sm font-medium text-gray-900 ${isStoreB ? "max-lg:font-bold max-lg:text-b-ink max-lg:text-[13px] max-lg:leading-[18px]" : ""}`}>
+              <p className={`text-sm font-medium text-gray-900 ${isStoreB ? "max-lg:font-bold max-lg:text-b-ink max-lg:text-[13px] max-lg:leading-[18px] lg:font-bold lg:text-white" : ""}`}>
                 {retryStatus === "still-offline"
                   ? "Ainda sem conexão. Verifique sua rede e tente novamente."
                   : "Sem conexão com a internet. Verifique sua rede e tente novamente."}
@@ -104,7 +104,7 @@ export function OfflineDetector({ children }: { children: React.ReactNode }) {
               variant="ghost"
               size="sm"
               className={`text-yellow-600 font-black hover:bg-yellow-50 flex-shrink-0 ${
-                isStoreB ? "max-lg:text-b-red max-lg:hover:bg-b-cream max-lg:rounded-full" : ""
+                isStoreB ? "max-lg:text-b-red max-lg:hover:bg-b-cream max-lg:rounded-full lg:rounded-full lg:bg-b-yellow lg:text-b-ink lg:hover:bg-[#F2B800] lg:px-5" : ""
               }`}
             >
               {retryStatus === "checking" ? "Verificando..." : "Tentar de novo"}

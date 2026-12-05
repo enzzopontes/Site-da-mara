@@ -89,7 +89,7 @@ export function PaymentCard({
     if (paymentMethod === "pix") {
       return (
         <div className="w-8 h-5 flex items-center justify-center">
-          <QrCode className="w-[18px] h-[18px] text-[#1A1A1A] max-lg:text-b-ink" />
+          <QrCode className="w-[18px] h-[18px] text-b-ink" />
         </div>
       )
     }
@@ -97,7 +97,7 @@ export function PaymentCard({
     if (paymentMethod === "dinheiro") {
       return (
         <div className="w-8 h-5 flex items-center justify-center">
-          <Banknote className="w-5 h-5 text-[#1A1A1A] max-lg:text-b-green" />
+          <Banknote className="w-5 h-5 text-b-green" />
         </div>
       )
     }
@@ -118,10 +118,10 @@ export function PaymentCard({
 
   return (
     <div>
-      <h3 className="text-[17px] font-semibold text-[#1A1A1A] mb-3 max-lg:font-b-display max-lg:font-black max-lg:text-xl max-lg:leading-[26px] max-lg:tracking-[-0.2px] max-lg:text-b-ink">{sectionTitle}</h3>
+      <h3 className="mb-3 font-b-display font-black text-xl leading-[26px] tracking-[-0.2px] text-b-ink">{sectionTitle}</h3>
 
       {/* Casca cinza externa */}
-      <div className="bg-[#F3F3F3] border border-[#E8E8E8] rounded-[22px] px-1 pb-1 max-lg:bg-b-cream max-lg:border-(--b-border) max-lg:rounded-[20px]">
+      <div className="border px-1 pb-1 bg-b-cream border-(--b-border) rounded-[20px]">
         {/* Cabeçalho */}
         <button
           type="button"
@@ -129,45 +129,57 @@ export function PaymentCard({
           className="w-full h-[46px] px-3 flex items-center hover:opacity-70 transition-opacity"
           aria-label="Mudar forma de pagamento"
         >
-          <div className="w-[78.4px] h-[30px] overflow-hidden relative">
+          <div className="w-[78.4px] h-[30px] overflow-hidden relative hidden">
             <img
               src="/assets/batatatopestendida.png"
               alt="Batata Top"
               className="w-[80.9px] h-[40.2px] -left-[2.5px] -top-[10.2px] max-w-none absolute select-none"
             />
           </div>
+          {/* Redesign B (mobile e desktop): logo redonda (a mesma do app), nunca a estendida recortada em caixa */}
+          <span className="flex items-center gap-2 min-w-0">
+            <img
+              src="/brand/logo.png"
+              alt=""
+              aria-hidden="true"
+              className="w-8 h-8 object-contain shrink-0 select-none"
+            />
+            <span className="truncate font-b-body text-[13px] leading-4 font-extrabold text-b-ink">
+              Batata Top · Iacanga
+            </span>
+          </span>
         </button>
 
         {/* Cartão branco interno */}
-        <div className="bg-white rounded-[18px] border border-[#EBEBEB] overflow-hidden max-lg:rounded-[14px] max-lg:border-(--b-border)">
+        <div className="bg-white border overflow-hidden rounded-[14px] border-(--b-border)">
           {/* Linha principal */}
           <button
             type="button"
             onClick={onOpenPaymentSelector}
-            className="w-full h-14 px-4 flex items-center justify-between hover:bg-gray-50/70 transition-colors text-left max-lg:hover:bg-b-cream/60"
+            className="w-full h-14 px-4 flex items-center justify-between transition-colors text-left hover:bg-b-cream/60"
           >
             <div className="flex items-center gap-3 min-w-0 mr-3">
               {renderLeadingIcon()}
-              <span className="text-[16px] font-normal text-[#1A1A1A] truncate max-lg:text-[15px] max-lg:font-extrabold max-lg:text-b-ink">
+              <span className="truncate text-[15px] font-extrabold text-b-ink">
                 {getLabel()}
               </span>
             </div>
-            <ChevronRight className="w-[18px] h-[18px] text-[#1A1A1A] shrink-0 max-lg:text-b-red" />
+            <ChevronRight className="w-[18px] h-[18px] shrink-0 text-b-red" />
           </button>
 
           {/* Linha de parcelamento para cartão de crédito */}
           {isCreditCard && (
             <>
-              <div className="border-t border-[#EEEEEE] max-lg:border-(--b-border)" />
+              <div className="border-t border-(--b-border)" />
               <button
                 type="button"
                 onClick={onOpenInstallments}
-                className="w-full h-11 px-4 flex items-center justify-between text-[13px] text-[#6B6B6B] hover:bg-gray-50/70 transition-colors text-left max-lg:font-bold max-lg:text-b-ink-secondary max-lg:hover:bg-b-cream/60"
+                className="w-full h-11 px-4 flex items-center justify-between text-[13px] transition-colors text-left font-bold text-b-ink-secondary hover:bg-b-cream/60"
               >
                 <span className="truncate mr-3">
                   {resolvedInstallmentLabel}
                 </span>
-                <ChevronRight className="h-3.5 w-3.5 text-[#6B6B6B] shrink-0 max-lg:text-b-ink-muted" />
+                <ChevronRight className="h-3.5 w-3.5 shrink-0 text-b-ink-muted" />
               </button>
             </>
           )}

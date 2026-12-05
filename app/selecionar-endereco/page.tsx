@@ -5,17 +5,23 @@ import { useSearchParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { AddressFlow } from "@/components/MapAddressPicker/AddressFlow";
 import { sanitizeReturnUrl } from "@/lib/security-auth";
+import { DesktopHeaderB, DesktopFooterB } from "@/components/desktop-b-chrome";
 
 function SelecionarEnderecoContent() {
   const searchParams = useSearchParams();
   const redirectTo = sanitizeReturnUrl(searchParams.get("redirect"), "/cardapio");
 
   return (
-    <div className="min-h-screen w-full bg-[#FAF8F5] flex justify-center max-lg:bg-b-cream">
-      <div className="w-full max-w-lg min-h-screen bg-white shadow-xl flex flex-col">
-        <AddressFlow redirectUrl={redirectTo} />
+    <>
+      <DesktopHeaderB />
+      {/* Desktop: fluxo dentro de um card central de 640px entre o header e o rodapé B. */}
+      <div className="min-h-screen w-full bg-[#FAF8F5] flex justify-center max-lg:bg-b-cream lg:min-h-0 lg:bg-b-cream lg:px-6 lg:py-14">
+        <div className="w-full max-w-lg min-h-screen bg-white shadow-xl flex flex-col lg:max-w-[640px] lg:min-h-0 lg:overflow-hidden lg:rounded-[28px] lg:shadow-b-card">
+          <AddressFlow redirectUrl={redirectTo} />
+        </div>
       </div>
-    </div>
+      <DesktopFooterB />
+    </>
   );
 }
 

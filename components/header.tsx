@@ -11,6 +11,7 @@ import {
   UtensilsCrossed,
   Package,
   MapPin,
+  ShoppingBag,
 } from "lucide-react"
 import { useCart } from "@/lib/cart-context"
 import { useAuth } from "@/lib/auth-context"
@@ -23,6 +24,7 @@ import { addressesManager } from "@/lib/addresses-manager"
 import { storeStatusManager } from "@/lib/store-status-manager"
 import { isAdmin as checkIsAdmin } from "@/lib/supabase/admin"
 import { MeltDrips } from "@/components/melt-drips"
+import { formatMoneyBR } from "@/lib/b-home"
 
 interface HeaderProps {
   variant?: "default" | "simple"
@@ -47,7 +49,7 @@ export function Header({ variant = "default" }: HeaderProps) {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
-  const { items } = useCart()
+  const { items, subtotal } = useCart()
   const { user, loading: authLoading, openAuthModal } = useAuth()
 
   const [mounted, setMounted] = useState(false)
@@ -56,6 +58,8 @@ export function Header({ variant = "default" }: HeaderProps) {
   const [defaultAddress, setDefaultAddress] = useState<string>("Iacanga - SP")
   const [addressLoading, setAddressLoading] = useState(true)
   const [isAddressModalOpen, setIsAddressModalOpen] = useState(false)
+  // Redesign B desktop: busca discreta no header (abre um campo sob o botão de lupa).
+  const [desktopSearchOpen, setDesktopSearchOpen] = useState(false)
   const [isOpen, setIsOpen] = useState(true)
   const [statusLoading, setStatusLoading] = useState(true)
   const [isAdmin, setIsAdmin] = useState(false)
@@ -250,6 +254,7 @@ export function Header({ variant = "default" }: HeaderProps) {
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
     if (searchTerm.trim()) {
+      setDesktopSearchOpen(false)
       router.push(`/cardapio?q=${encodeURIComponent(searchTerm.trim())}`)
     }
   }
@@ -273,7 +278,9 @@ export function Header({ variant = "default" }: HeaderProps) {
     }
   }, [hideHeader])
 
-  if (pathname === "/checkout" || pathname?.startsWith("/checkout") || pathname?.startsWith("/admin")) return null
+  // Checkout: o header só é montado no desktop (>= 1024px, via DesktopHeaderB); abaixo disso a tela tem o próprio topo.
+  const isCheckout = pathname === "/checkout" || pathname?.startsWith("/checkout")
+  if (pathname?.startsWith("/admin")) return null
 
   if (variant === "simple") {
     return (
@@ -300,7 +307,8 @@ export function Header({ variant = "default" }: HeaderProps) {
   const isCardapio = pathname === "/cardapio"
   // Redesign B (< 1024px): estas telas desenham o próprio topo vermelho.
   const hasOwnBTop =
-    pathname === "/pedidos" || pathname?.startsWith("/pedidos/") || pathname === "/notificacoes" || pathname === "/excluir-conta"
+    pathname === "/pedidos" || pathname?.startsWith("/pedidos/") || pathname === "/notificacoes" || pathname === "/excluir-conta" ||
+    pathname === "/cupons" || pathname === "/termos" || pathname === "/privacidade" || pathname === "/reembolso"
   const avatarInitial = firstName ? firstName.charAt(0) : null
 
   return (
@@ -385,11 +393,193 @@ export function Header({ variant = "default" }: HeaderProps) {
         </header>
       )}
 
+      {/* ── Header do redesign B no desktop (>= 1024px): faixa vermelha + queijo escorrendo ──
+          A faixa do queijo é transparente entre as gotas e não captura cliques. */}
+      <div className="max-lg:hidden sticky top-0 z-40 pointer-events-none font-b-body">
+        <header className="pointer-events-auto bg-b-red">
+          <div className="mx-auto flex h-[111px] w-full max-w-[1440px] items-center justify-between gap-4 px-8 pt-[18px] pb-[10px] xl:px-16">
+            <Link
+              href="/"
+              aria-label="Batata Top - Página Inicial"
+              className="relative block h-[66px] w-[175px] shrink-0 rounded-[14px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-b-yellow xl:h-[83px] xl:w-[220px]"
+            >
+              <Image
+                src="/images/batata-top-estendida.png"
+                alt="Batata Top Delivery"
+                fill
+                sizes="220px"
+                priority
+                className="pointer-events-none object-contain"
+              />
+            </Link>
+
+            <nav aria-label="Navegação principal" className="flex items-center gap-1.5">
+              {[
+                { href: "/", label: "Início" },
+                { href: "/cardapio", label: "Cardápio" },
+                { href: "/pedidos", label: "Pedidos" },
+                { href: "/ajuda", label: "Ajuda" },
+              ].map((link) => {
+                const active = isActive(link.href)
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    aria-current={active ? "page" : undefined}
+                    className={`rounded-full px-3 py-2.5 text-base leading-[22px] font-black transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-b-yellow focus-visible:ring-offset-2 focus-visible:ring-offset-b-red xl:px-5 ${
+                      active ? "bg-b-yellow text-b-ink" : "text-white hover:bg-white/14"
+                    }`}
+                  >
+                    {link.label}
+                  </Link>
+                )
+              })}
+              {isAdmin && (
+                <Link
+                  href="/admin"
+                  title="Painel Administrativo"
+                  aria-label="Painel Administrativo"
+                  className="ml-1 flex h-10 w-10 items-center justify-center rounded-full text-white transition-colors hover:bg-white/14 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-b-yellow"
+                >
+                  <ShieldAlert className="h-5 w-5" aria-hidden="true" />
+                </Link>
+              )}
+            </nav>
+
+            <div className="flex min-w-0 items-center gap-3">
+              {/* Status da loja (a Início já mostra o seu no topo da página) */}
+              {!isHome && !statusLoading && (
+                <span
+                  title={isOpen ? "Loja aberta" : "Loja fechada"}
+                  className="flex shrink-0 items-center gap-1.5 text-sm leading-[19px] font-extrabold text-white/90"
+                >
+                  <span aria-hidden="true" className={`h-2.5 w-2.5 rounded-full ${isOpen ? "bg-[#22C55E]" : "bg-b-yellow"}`} />
+                  <span className="max-xl:sr-only">{isOpen ? "Aberto" : "Fechado"}</span>
+                  <span className="xl:hidden sr-only">{isOpen ? "Loja aberta" : "Loja fechada"}</span>
+                </span>
+              )}
+
+              {/* Busca no cardápio: Início e Cardápio já têm o próprio campo */}
+              {!isHome && !isCardapio && (
+                <div className="relative shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setDesktopSearchOpen((v) => !v)}
+                    aria-label="Buscar no cardápio"
+                    aria-expanded={desktopSearchOpen}
+                    aria-controls="b-desktop-header-search"
+                    title="Buscar no cardápio"
+                    className="flex h-[42px] w-[42px] items-center justify-center rounded-full bg-white/14 text-white transition-colors hover:bg-white/20 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-b-yellow"
+                  >
+                    <Search className="h-[18px] w-[18px]" aria-hidden="true" />
+                  </button>
+                  {desktopSearchOpen && (
+                    <form
+                      id="b-desktop-header-search"
+                      role="search"
+                      onSubmit={handleSearch}
+                      onKeyDown={(e) => {
+                        if (e.key === "Escape") setDesktopSearchOpen(false)
+                      }}
+                      className="absolute right-0 top-[calc(100%+10px)] z-50 flex h-[52px] w-[320px] items-center gap-2 rounded-full border border-(--b-border) bg-white pr-1.5 pl-4 shadow-b-navbar focus-within:ring-2 focus-within:ring-b-yellow"
+                    >
+                      <Search className="h-[18px] w-[18px] shrink-0 text-b-ink-muted" aria-hidden="true" />
+                      <input
+                        type="search"
+                        autoFocus
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        placeholder="Buscar no cardápio..."
+                        aria-label="Buscar produtos"
+                        className="h-full min-w-0 flex-1 bg-transparent text-sm font-semibold text-b-ink placeholder:text-b-ink-muted outline-none [&::-webkit-search-cancel-button]:hidden"
+                      />
+                      <button
+                        type="submit"
+                        className="h-10 shrink-0 rounded-full bg-b-red px-4 text-sm font-extrabold text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-b-red focus-visible:ring-offset-2"
+                      >
+                        Buscar
+                      </button>
+                    </form>
+                  )}
+                </div>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setIsAddressModalOpen(true)}
+                title="Alterar endereço de entrega"
+                aria-label={`Endereço de entrega: ${defaultAddress}. Alterar`}
+                className="flex h-[42px] shrink-0 items-center gap-2 rounded-full bg-white/14 px-3.5 xl:px-4 text-white transition-colors hover:bg-white/20 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-b-yellow"
+              >
+                <MapPin className="h-[18px] w-[18px] shrink-0 text-b-yellow" aria-hidden="true" />
+                {isInitialLoading ? (
+                  <span className="block h-3.5 w-28 rounded bg-white/25 animate-pulse" />
+                ) : (
+                  <span className="max-w-[150px] truncate text-sm leading-[19px] font-extrabold xl:max-w-[220px]">
+                    {defaultAddress}
+                  </span>
+                )}
+                <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </button>
+
+              <Link
+                href="/checkout"
+                prefetch={false}
+                aria-label={
+                  totalItems > 0
+                    ? `Ver sacola: ${totalItems} ${totalItems === 1 ? "item" : "itens"}, ${formatMoneyBR(subtotal)}`
+                    : "Ver sacola"
+                }
+                aria-current={isCheckout ? "page" : undefined}
+                className={`flex h-11 shrink-0 items-center gap-2 rounded-full px-[18px] ${isCheckout ? "bg-white text-b-red" : "bg-b-yellow text-b-ink"} transition-transform hover:scale-[1.02] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-b-red motion-reduce:transition-none`}
+              >
+                <ShoppingBag className="h-[18px] w-[18px]" aria-hidden="true" />
+                <span className="text-sm leading-[19px] font-black tabular-nums whitespace-nowrap">
+                  {totalItems > 0
+                    ? `${totalItems} ${totalItems === 1 ? "item" : "itens"} · ${formatMoneyBR(subtotal)}`
+                    : "Sacola"}
+                </span>
+              </Link>
+
+              {user ? (
+                <Link
+                  href="/perfil"
+                  aria-label="Abrir perfil"
+                  aria-current={isActive("/perfil") ? "page" : undefined}
+                  className="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-full bg-b-yellow text-b-ink transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-b-red motion-reduce:transition-none"
+                >
+                  {avatarInitial ? (
+                    <span className="font-b-display text-xl leading-6">{avatarInitial}</span>
+                  ) : (
+                    <User className="h-5 w-5 fill-current" aria-hidden="true" />
+                  )}
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={openAuthModal}
+                  aria-label="Entrar ou cadastrar-se"
+                  title="Entrar ou cadastrar-se"
+                  className="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-full bg-b-yellow text-b-ink transition-transform hover:scale-105 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-b-red motion-reduce:transition-none"
+                >
+                  <User className="h-5 w-5 fill-current" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          </div>
+        </header>
+        <div
+          aria-hidden="true"
+          className="h-[46px] w-full bg-repeat-x"
+          style={{ backgroundImage: "url(/images/b-desktop/queijo-topo.svg)", backgroundSize: "1440px 46px", backgroundPosition: "center top" }}
+        />
+      </div>
+
       <div
         ref={headerWrapperRef}
         aria-hidden={hideHeader}
         inert={hideHeader}
-        className={`${isPerfil ? "hidden lg:block" : "block"} ${isHome || isCardapio || hasOwnBTop ? "max-lg:hidden" : ""} sticky top-0 z-40 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
+        className={`${isPerfil ? "hidden" : "lg:hidden"} ${isHome || isCardapio || hasOwnBTop ? "max-lg:hidden" : ""} sticky top-0 z-40 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
           hideHeader
             ? "-translate-y-full pointer-events-none"
             : "translate-y-0 opacity-100 pointer-events-auto"

@@ -481,3 +481,62 @@ export function CategoryBarB({ items = DEFAULT_HOME_BAR_ITEMS }: { items?: Categ
     </>
   )
 }
+
+/**
+ * Redesign B desktop (>= 1024px): faixa de chips da Início (Figma "Desktop · Início" > categorias).
+ * Usa as mesmas categorias do admin marcadas para a barra desktop, na ordem configurada.
+ */
+export function CategoryChipsDesktopB({ items = DEFAULT_HOME_BAR_ITEMS }: { items?: Category[] }) {
+  const list = items
+    .filter((c) => c.show_on_home_bar_desktop)
+    .sort((a, b) => a.home_bar_order - b.home_bar_order || a.name.localeCompare(b.name))
+
+  if (list.length === 0) return null
+
+  return (
+    <nav aria-label="Categorias" className="font-b-body">
+      <ul className="flex flex-wrap gap-3">
+        {list.map((cat, idx) => {
+          const primary = idx === 0
+          const badgeText = getBadgeText(cat)
+          return (
+            <li key={cat.id}>
+              <Link
+                href={getCategoryHref(cat)}
+                className={`group relative flex h-[60px] items-center gap-2.5 rounded-full py-2 pr-5 pl-2 transition-[transform,box-shadow] duration-150 hover:-translate-y-px hover:shadow-[0_6px_12px_rgb(36_18_10/0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-b-red focus-visible:ring-offset-2 focus-visible:ring-offset-b-cream motion-reduce:transition-none ${
+                  primary ? "bg-b-ink text-white" : "border border-(--b-border) bg-white text-b-ink"
+                }`}
+              >
+                <span
+                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${
+                    primary ? "bg-b-yellow" : "bg-b-cream"
+                  }`}
+                >
+                  <CategoryIcon
+                    iconUrl={cat.icon_url}
+                    iconType={cat.icon_type}
+                    iconScale={cat.icon_scale}
+                    fallbackIcon={cat.fallback_icon}
+                    accentColor={cat.accent_color}
+                    alt=""
+                    sizeClassName="w-[30px] h-[30px]"
+                    iconClassName="w-[70%] h-[70%]"
+                  />
+                </span>
+                <span className="text-[15px] leading-5 font-black whitespace-nowrap">{cat.name}</span>
+                {badgeText && (
+                  <span
+                    className="absolute -top-2 right-2 max-w-[90px] truncate rounded-full px-1.5 py-0.5 text-[9px] font-black uppercase tracking-[0.3px] text-white"
+                    style={{ backgroundColor: cat.badge_color || "var(--b-red)" }}
+                  >
+                    {badgeText}
+                  </span>
+                )}
+              </Link>
+            </li>
+          )
+        })}
+      </ul>
+    </nav>
+  )
+}

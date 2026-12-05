@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState, type ReactNode } from "react"
+import { Fragment, useEffect, useState, type ReactNode } from "react"
 
 // Mesmo breakpoint do Tailwind `lg` (redesign B < 1024px).
 const DESKTOP_QUERY = "(min-width: 1024px)"
@@ -30,8 +30,9 @@ export function ResponsiveBranch({ desktop, mobile }: ResponsiveBranchProps) {
 
   return (
     <>
-      {isDesktop !== false && desktop}
-      {isDesktop !== true && mobile}
+      {/* Fragments com key: React não acusa "unique key" ao alternar os ramos */}
+      {isDesktop !== false && <Fragment key="desktop">{desktop}</Fragment>}
+      {isDesktop !== true && <Fragment key="mobile">{mobile}</Fragment>}
     </>
   )
 }

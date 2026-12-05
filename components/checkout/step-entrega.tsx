@@ -133,31 +133,31 @@ export function StepEntrega({
   const activeAddress = addresses.find((a) => a.id === selectedAddressId)
 
   return (
-    <div className="space-y-6 pb-28 max-lg:space-y-3.5 max-lg:pb-32">
+    <div className="space-y-6 pb-28 max-lg:space-y-3.5 max-lg:pb-32 lg:space-y-5 lg:pb-0">
       {/* 1. Abas Segmentadas: Delivery vs Retirada */}
-      <div className="bg-[#F7F5F0] p-1.5 rounded-2xl border border-[#ECE7E0] grid grid-cols-2 gap-1.5 max-lg:p-1 max-lg:rounded-full max-lg:border-0 max-lg:bg-b-cream-dark">
+      <div className="p-1.5 border-[#ECE7E0] grid grid-cols-2 gap-1.5 max-lg:p-1 rounded-full border-0 bg-b-cream-dark">
         <button
           onClick={() => isDeliveryEnabled && setDeliveryType("delivery")}
           disabled={!isDeliveryEnabled}
-          className={`h-12 rounded-xl font-black text-sm flex items-center justify-center gap-2 transition-all cursor-pointer max-lg:h-11 max-lg:rounded-full max-lg:text-[14px] max-lg:font-extrabold ${
+          className={`h-12 flex items-center justify-center gap-2 transition-all cursor-pointer max-lg:h-11 rounded-full text-[14px] font-extrabold leading-[calc(1.25/0.875)] ${
             deliveryType === "delivery"
-              ? "bg-white text-[#1F1B16] shadow-sm max-lg:bg-b-red max-lg:text-white max-lg:shadow-b-card max-lg:[&_svg]:text-white"
-              : "text-[#6B6157] hover:text-[#1F1B16] max-lg:text-b-ink-secondary max-lg:hover:text-b-ink"
+              ? "bg-b-red text-white shadow-b-card [&_svg]:text-white"
+              : "text-b-ink-secondary hover:text-b-ink"
           } ${!isDeliveryEnabled ? "opacity-50 cursor-not-allowed" : ""}`}
         >
-          <Bike className="w-4 h-4 text-[#E3A008] max-lg:text-b-red" />
+          <Bike className="w-4 h-4 text-b-red" />
           <span>Entrega Delivery</span>
         </button>
 
         <button
           onClick={() => setDeliveryType("pickup")}
-          className={`h-12 rounded-xl font-black text-sm flex items-center justify-center gap-2 transition-all cursor-pointer max-lg:h-11 max-lg:rounded-full max-lg:text-[14px] max-lg:font-extrabold ${
+          className={`h-12 flex items-center justify-center gap-2 transition-all cursor-pointer max-lg:h-11 rounded-full text-[14px] font-extrabold leading-[calc(1.25/0.875)] ${
             deliveryType === "pickup"
-              ? "bg-white text-[#1F1B16] shadow-sm max-lg:bg-b-red max-lg:text-white max-lg:shadow-b-card max-lg:[&_svg]:text-white"
-              : "text-[#6B6157] hover:text-[#1F1B16] max-lg:text-b-ink-secondary max-lg:hover:text-b-ink"
+              ? "bg-b-red text-white shadow-b-card [&_svg]:text-white"
+              : "text-b-ink-secondary hover:text-b-ink"
           }`}
         >
-          <Home className="w-4 h-4 text-[#E3A008] max-lg:text-b-red" />
+          <Home className="w-4 h-4 text-b-red" />
           <span>Retirar na Casa</span>
         </button>
       </div>
@@ -167,20 +167,20 @@ export function StepEntrega({
         <div className="space-y-4">
           {/* Card de Endereço Ativo */}
           {!useNewAddress && activeAddress ? (
-            <div className="bg-white rounded-3xl p-5 border border-[#ECE7E0] shadow-xs space-y-4 max-lg:border-0 max-lg:rounded-[20px] max-lg:shadow-b-card max-lg:p-4">
+            <div className="bg-white p-5 border-[#ECE7E0] space-y-4 border-0 rounded-[20px] shadow-b-card max-lg:p-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-amber-50 text-[#E3A008] flex items-center justify-center flex-shrink-0 mt-0.5 max-lg:rounded-full max-lg:bg-[#FFE7A1] max-lg:text-b-red">
+                  <div className="w-10 h-10 flex items-center justify-center flex-shrink-0 mt-0.5 rounded-full bg-[#FFE7A1] text-b-red">
                     <MapPin className="w-5 h-5" />
                   </div>
                   <div>
-                    <span className="text-[11px] font-black text-[#8C827A] uppercase tracking-wider block max-lg:text-b-ink-muted max-lg:tracking-[0.6px]">
+                    <span className="text-[11px] font-black uppercase block text-b-ink-muted tracking-[0.6px]">
                       Endereço de Entrega
                     </span>
-                    <h3 className="text-base font-black text-[#1F1B16] max-lg:font-b-display max-lg:text-lg max-lg:leading-[23px] max-lg:text-b-ink">
+                    <h3 className="font-black font-b-display text-lg leading-[23px] text-b-ink">
                       {activeAddress.street}, {activeAddress.number}
                     </h3>
-                    <p className="text-xs text-[#6B6157] mt-0.5 max-lg:text-[13px] max-lg:font-semibold max-lg:text-b-ink-secondary">
+                    <p className="mt-0.5 text-[13px] font-semibold text-b-ink-secondary leading-[calc(1/0.75)]">
                       {activeAddress.complement ? `${activeAddress.complement} - ` : ""}
                       {activeAddress.neighborhood}, {activeAddress.city || "Iacanga"} - {activeAddress.state || "SP"}
                     </p>
@@ -189,29 +189,29 @@ export function StepEntrega({
 
                 <button
                   onClick={() => setShowAddressPicker(true)}
-                  className="text-xs font-bold text-[#E3A008] hover:text-[#C1440E] px-3 py-1.5 rounded-lg hover:bg-amber-50 transition-colors flex-shrink-0 max-lg:min-h-11 max-lg:px-2 max-lg:text-sm max-lg:font-extrabold max-lg:text-b-red max-lg:hover:text-b-red-dark max-lg:hover:bg-b-cream max-lg:rounded-full"
+                  className="px-3 py-1.5 transition-colors flex-shrink-0 max-lg:min-h-11 max-lg:px-2 text-sm font-extrabold text-b-red hover:text-b-red-dark hover:bg-b-cream rounded-full"
                 >
                   Trocar
                 </button>
               </div>
 
               {/* Informações de Estimativa e Frete */}
-              <div className="pt-3 border-t border-[#F3F0EB] flex items-center justify-between text-xs font-medium text-[#6B6157] max-lg:border-(--b-border) max-lg:text-[13px] max-lg:font-semibold max-lg:text-b-ink-secondary">
+              <div className="pt-3 border-t flex items-center justify-between border-(--b-border) text-[13px] font-semibold text-b-ink-secondary leading-[calc(1/0.75)]">
                 <div className="flex items-center gap-1.5">
-                  <Clock className="w-4 h-4 text-[#8C827A] max-lg:text-b-ink-muted" />
+                  <Clock className="w-4 h-4 text-b-ink-muted" />
                   <span>Previsão: <strong>30 - 45 min</strong></span>
                 </div>
                 <div>
                   <span>
                     Taxa:{" "}
                     {deliveryFee > 0 ? (
-                      <strong className="text-[#1F1B16] max-lg:text-b-ink">
+                      <strong className="text-b-ink">
                         R$ {deliveryFee.toFixed(2).replace(".", ",")}
                       </strong>
                     ) : (
                       <span className="inline-flex items-center gap-1">
-                        <span className="line-through text-stone-400 text-[11px] font-normal max-lg:text-b-ink-muted">R$ 3,00</span>
-                        <strong className="text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200 text-[11px] max-lg:text-b-green max-lg:bg-[#E3F3E8] max-lg:border-0 max-lg:rounded-full max-lg:px-2 max-lg:font-extrabold">
+                        <span className="line-through text-[11px] font-normal text-b-ink-muted">R$ 3,00</span>
+                        <strong className="px-1.5 py-0.5 border-emerald-200 text-[11px] text-b-green bg-[#E3F3E8] border-0 rounded-full max-lg:px-2 font-extrabold">
                           Grátis
                         </strong>
                       </span>
@@ -222,10 +222,10 @@ export function StepEntrega({
             </div>
           ) : (
             /* Formulário de Novo Endereço Inline */
-            <div className="bg-white rounded-3xl p-5 border border-[#ECE7E0] shadow-xs space-y-4 max-lg:border-0 max-lg:rounded-[20px] max-lg:shadow-b-card max-lg:p-4">
+            <div className="bg-white p-5 border-[#ECE7E0] space-y-4 border-0 rounded-[20px] shadow-b-card max-lg:p-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-black text-[#1F1B16] flex items-center gap-2 max-lg:font-b-display max-lg:text-xl max-lg:leading-[26px] max-lg:tracking-[-0.2px] max-lg:text-b-ink">
-                  <MapPin className="w-4 h-4 text-[#E3A008] max-lg:text-b-red" />
+                <h3 className="font-black flex items-center gap-2 font-b-display text-xl leading-[26px] tracking-[-0.2px] text-b-ink">
+                  <MapPin className="w-4 h-4 text-b-red" />
                   Cadastrar Endereço para Entrega
                 </h3>
                 {addresses.length > 0 && (
@@ -234,7 +234,7 @@ export function StepEntrega({
                       setUseNewAddress(false)
                       setShowAddressPicker(false)
                     }}
-                    className="text-xs font-bold text-[#6B6157] hover:text-[#1F1B16] max-lg:min-h-11 max-lg:px-1 max-lg:text-sm max-lg:font-extrabold max-lg:text-b-red max-lg:hover:text-b-red-dark"
+                    className="max-lg:min-h-11 max-lg:px-1 text-sm font-extrabold text-b-red hover:text-b-red-dark"
                   >
                     Usar salvo
                   </button>
@@ -248,7 +248,7 @@ export function StepEntrega({
                     type="button"
                     onClick={() => requestLocation()}
                     disabled={isLocating}
-                    className="w-full h-11 rounded-2xl border border-[#E3A008] bg-[#E3A008]/10 hover:bg-[#E3A008]/20 text-[#1F1B16] text-xs font-bold flex items-center justify-center gap-2 transition-transform active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer max-lg:h-12 max-lg:rounded-full max-lg:border-0 max-lg:bg-b-cream max-lg:hover:bg-b-cream-dark max-lg:text-b-ink max-lg:text-[13px] max-lg:font-extrabold"
+                    className="w-full h-11 border-[#E3A008] flex items-center justify-center gap-2 transition-transform active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer max-lg:h-12 rounded-full border-0 bg-b-cream hover:bg-b-cream-dark text-b-ink text-[13px] font-extrabold leading-[calc(1/0.75)]"
                   >
                     {isLocating ? (
                       <>
@@ -257,7 +257,7 @@ export function StepEntrega({
                       </>
                     ) : (
                       <>
-                        <LocateFixed className="w-4 h-4 text-[#E3A008] max-lg:text-b-red" />
+                        <LocateFixed className="w-4 h-4 text-b-red" />
                         <span>Usar minha localização</span>
                       </>
                     )}
@@ -267,9 +267,9 @@ export function StepEntrega({
                     <button
                       type="button"
                       onClick={onOpenAddressModal}
-                      className="w-full h-11 rounded-2xl border border-[#ECE7E0] bg-white hover:bg-[#F7F5F0] text-[#1F1B16] text-xs font-bold flex items-center justify-center gap-2 transition-transform active:scale-[0.98] cursor-pointer shadow-xs max-lg:h-12 max-lg:rounded-full max-lg:border-[#F2A7A3] max-lg:shadow-none max-lg:hover:bg-b-cream max-lg:text-b-red max-lg:text-[13px] max-lg:font-extrabold"
+                      className="w-full h-11 border bg-white flex items-center justify-center gap-2 transition-transform active:scale-[0.98] cursor-pointer max-lg:h-12 rounded-full border-[#F2A7A3] shadow-none hover:bg-b-cream text-b-red text-[13px] font-extrabold leading-[calc(1/0.75)]"
                     >
-                      <MapPin className="w-4 h-4 text-[#E3A008] max-lg:text-b-red" />
+                      <MapPin className="w-4 h-4 text-b-red" />
                       <span>Selecionar no mapa</span>
                     </button>
                   )}
@@ -277,7 +277,7 @@ export function StepEntrega({
 
                 {/* CEP com Busca ViaCEP */}
                 <div>
-                  <label className="text-xs font-bold text-[#6B6157] mb-1 block max-lg:text-[13px] max-lg:font-extrabold max-lg:text-b-ink-secondary">
+                  <label className="mb-1 block text-[13px] font-extrabold text-b-ink-secondary leading-[calc(1/0.75)]">
                     CEP em Iacanga - SP
                   </label>
                   <div className="relative">
@@ -287,10 +287,10 @@ export function StepEntrega({
                       value={cep}
                       onChange={(e) => handleCepChange(e.target.value)}
                       maxLength={9}
-                      className="w-full h-12 px-4 rounded-xl border border-[#ECE7E0] bg-[#F7F5F0] text-sm font-bold text-[#1F1B16] focus:outline-none focus:ring-2 focus:ring-[#E3A008] max-lg:rounded-[14px] max-lg:border-(--b-border) max-lg:bg-b-cream max-lg:text-[15px] max-lg:text-b-ink max-lg:placeholder:text-b-ink-muted max-lg:focus:ring-b-red"
+                      className="w-full h-12 px-4 border font-bold focus:outline-none focus:ring-2 rounded-[14px] border-(--b-border) bg-b-cream text-[15px] text-b-ink placeholder:text-b-ink-muted focus:ring-b-red leading-[calc(1.25/0.875)]"
                     />
                     {buscandoCep && (
-                      <div className="absolute right-3.5 top-3.5 text-[#E3A008] max-lg:text-b-red">
+                      <div className="absolute right-3.5 top-3.5 text-b-red">
                         <Loader2 className="w-5 h-5 animate-spin" />
                       </div>
                     )}
@@ -298,7 +298,7 @@ export function StepEntrega({
                 </div>
 
                 {enderecoError && (
-                  <div className="p-3 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2 text-xs font-bold text-red-600 max-lg:bg-[#FDE3E1] max-lg:border-[#F2A7A3] max-lg:rounded-[14px] max-lg:text-b-red-dark max-lg:text-[13px] max-lg:font-extrabold">
+                  <div className="p-3 border flex items-center gap-2 bg-[#FDE3E1] border-[#F2A7A3] rounded-[14px] text-b-red-dark text-[13px] font-extrabold leading-[calc(1/0.75)]">
                     <AlertCircle className="w-4 h-4 flex-shrink-0" />
                     <span>{enderecoError}</span>
                   </div>
@@ -306,7 +306,7 @@ export function StepEntrega({
 
                 <div className="grid grid-cols-3 gap-2">
                   <div className="col-span-2">
-                    <label className="text-xs font-bold text-[#6B6157] mb-1 block max-lg:text-[13px] max-lg:font-extrabold max-lg:text-b-ink-secondary">
+                    <label className="mb-1 block text-[13px] font-extrabold text-b-ink-secondary leading-[calc(1/0.75)]">
                       Rua / Logradouro
                     </label>
                     <input
@@ -314,11 +314,11 @@ export function StepEntrega({
                       placeholder="Nome da rua"
                       value={rua}
                       onChange={(e) => setRua(e.target.value)}
-                      className="w-full h-12 px-4 rounded-xl border border-[#ECE7E0] bg-[#F7F5F0] text-sm font-bold text-[#1F1B16] focus:outline-none focus:ring-2 focus:ring-[#E3A008] max-lg:rounded-[14px] max-lg:border-(--b-border) max-lg:bg-b-cream max-lg:text-[15px] max-lg:text-b-ink max-lg:placeholder:text-b-ink-muted max-lg:focus:ring-b-red"
+                      className="w-full h-12 px-4 border font-bold focus:outline-none focus:ring-2 rounded-[14px] border-(--b-border) bg-b-cream text-[15px] text-b-ink placeholder:text-b-ink-muted focus:ring-b-red leading-[calc(1.25/0.875)]"
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-bold text-[#6B6157] mb-1 block max-lg:text-[13px] max-lg:font-extrabold max-lg:text-b-ink-secondary">
+                    <label className="mb-1 block text-[13px] font-extrabold text-b-ink-secondary leading-[calc(1/0.75)]">
                       Número
                     </label>
                     <input
@@ -327,14 +327,14 @@ export function StepEntrega({
                       placeholder="123"
                       value={numero}
                       onChange={(e) => setNumero(e.target.value)}
-                      className="w-full h-12 px-4 rounded-xl border border-[#ECE7E0] bg-[#F7F5F0] text-sm font-bold text-[#1F1B16] focus:outline-none focus:ring-2 focus:ring-[#E3A008] max-lg:rounded-[14px] max-lg:border-(--b-border) max-lg:bg-b-cream max-lg:text-[15px] max-lg:text-b-ink max-lg:placeholder:text-b-ink-muted max-lg:focus:ring-b-red"
+                      className="w-full h-12 px-4 border font-bold focus:outline-none focus:ring-2 rounded-[14px] border-(--b-border) bg-b-cream text-[15px] text-b-ink placeholder:text-b-ink-muted focus:ring-b-red leading-[calc(1.25/0.875)]"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="text-xs font-bold text-[#6B6157] mb-1 block max-lg:text-[13px] max-lg:font-extrabold max-lg:text-b-ink-secondary">
+                    <label className="mb-1 block text-[13px] font-extrabold text-b-ink-secondary leading-[calc(1/0.75)]">
                       Bairro
                     </label>
                     <input
@@ -342,11 +342,11 @@ export function StepEntrega({
                       placeholder="Centro"
                       value={bairro}
                       onChange={(e) => setBairro(e.target.value)}
-                      className="w-full h-12 px-4 rounded-xl border border-[#ECE7E0] bg-[#F7F5F0] text-sm font-bold text-[#1F1B16] focus:outline-none focus:ring-2 focus:ring-[#E3A008] max-lg:rounded-[14px] max-lg:border-(--b-border) max-lg:bg-b-cream max-lg:text-[15px] max-lg:text-b-ink max-lg:placeholder:text-b-ink-muted max-lg:focus:ring-b-red"
+                      className="w-full h-12 px-4 border font-bold focus:outline-none focus:ring-2 rounded-[14px] border-(--b-border) bg-b-cream text-[15px] text-b-ink placeholder:text-b-ink-muted focus:ring-b-red leading-[calc(1.25/0.875)]"
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-bold text-[#6B6157] mb-1 block max-lg:text-[13px] max-lg:font-extrabold max-lg:text-b-ink-secondary">
+                    <label className="mb-1 block text-[13px] font-extrabold text-b-ink-secondary leading-[calc(1/0.75)]">
                       Complemento (opcional)
                     </label>
                     <input
@@ -354,7 +354,7 @@ export function StepEntrega({
                       placeholder="Apto, Casa..."
                       value={complemento}
                       onChange={(e) => setComplemento(e.target.value)}
-                      className="w-full h-12 px-4 rounded-xl border border-[#ECE7E0] bg-[#F7F5F0] text-sm font-bold text-[#1F1B16] focus:outline-none focus:ring-2 focus:ring-[#E3A008] max-lg:rounded-[14px] max-lg:border-(--b-border) max-lg:bg-b-cream max-lg:text-[15px] max-lg:text-b-ink max-lg:placeholder:text-b-ink-muted max-lg:focus:ring-b-red"
+                      className="w-full h-12 px-4 border font-bold focus:outline-none focus:ring-2 rounded-[14px] border-(--b-border) bg-b-cream text-[15px] text-b-ink placeholder:text-b-ink-muted focus:ring-b-red leading-[calc(1.25/0.875)]"
                     />
                   </div>
                 </div>
@@ -364,37 +364,37 @@ export function StepEntrega({
         </div>
       ) : (
         /* Card de Retirada na Casa */
-        <div className="bg-white rounded-3xl p-5 border border-[#ECE7E0] shadow-xs space-y-4 max-lg:border-0 max-lg:rounded-[20px] max-lg:shadow-b-card max-lg:p-4">
+        <div className="bg-white p-5 border-[#ECE7E0] space-y-4 border-0 rounded-[20px] shadow-b-card max-lg:p-4">
           <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-amber-50 text-[#E3A008] flex items-center justify-center flex-shrink-0 mt-0.5 max-lg:rounded-full max-lg:bg-[#FFE7A1] max-lg:text-b-red">
+            <div className="w-10 h-10 flex items-center justify-center flex-shrink-0 mt-0.5 rounded-full bg-[#FFE7A1] text-b-red">
               <Home className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-[11px] font-black text-[#8C827A] uppercase tracking-wider block max-lg:text-b-ink-muted max-lg:tracking-[0.6px]">
+              <span className="text-[11px] font-black uppercase block text-b-ink-muted tracking-[0.6px]">
                 Local de Retirada
               </span>
-              <h3 className="text-base font-black text-[#1F1B16] max-lg:font-b-display max-lg:text-lg max-lg:leading-[23px] max-lg:text-b-ink">
+              <h3 className="font-black font-b-display text-lg leading-[23px] text-b-ink">
                 Retirada na Casa (Batata Top)
               </h3>
-              <p className="text-xs text-[#6B6157] mt-0.5 leading-relaxed max-lg:text-[13px] max-lg:font-semibold max-lg:text-b-ink-secondary">
+              <p className="mt-0.5 leading-relaxed text-[13px] font-semibold text-b-ink-secondary">
                 Rua Carlos Roberto Crepaldi, 120 - Centro, Iacanga - SP
               </p>
-              <p className="text-xs text-[#6B6157] font-medium max-lg:font-semibold max-lg:text-b-ink-secondary">
+              <p className="text-xs font-semibold text-b-ink-secondary">
                 Portão de ferro preto
               </p>
-              <p className="text-[11px] text-[#8C827A] mt-1 font-medium max-lg:font-semibold max-lg:text-b-ink-muted">
+              <p className="text-[11px] mt-1 font-semibold text-b-ink-muted">
                 Retire seu pedido quentinho diretamente com a gente!
               </p>
             </div>
           </div>
 
-          <div className="pt-3 border-t border-[#F3F0EB] flex items-center justify-between text-xs font-medium text-[#6B6157] max-lg:border-(--b-border) max-lg:text-[13px] max-lg:font-semibold max-lg:text-b-ink-secondary">
+          <div className="pt-3 border-t flex items-center justify-between border-(--b-border) text-[13px] font-semibold text-b-ink-secondary leading-[calc(1/0.75)]">
             <div className="flex items-center gap-1.5">
-              <Clock className="w-4 h-4 text-[#8C827A] max-lg:text-b-ink-muted" />
+              <Clock className="w-4 h-4 text-b-ink-muted" />
               <span>Tempo de preparo: <strong>15 a 25 min</strong></span>
             </div>
             <div>
-              <span className="inline-block px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-md font-black max-lg:bg-[#E3F3E8] max-lg:text-b-green max-lg:rounded-full">
+              <span className="inline-block px-2 py-0.5 font-black bg-[#E3F3E8] text-b-green rounded-full">
                 Grátis (R$ 0,00)
               </span>
             </div>
@@ -403,15 +403,15 @@ export function StepEntrega({
       )}
 
       {/* 3. Identificação do Cliente */}
-      <div className="bg-white rounded-3xl p-5 border border-[#ECE7E0] shadow-xs space-y-4 max-lg:border-0 max-lg:rounded-[20px] max-lg:shadow-b-card max-lg:p-4">
-        <h3 className="text-sm font-black text-[#1F1B16] flex items-center gap-2 max-lg:font-b-display max-lg:text-xl max-lg:leading-[26px] max-lg:tracking-[-0.2px] max-lg:text-b-ink">
-          <User className="w-4 h-4 text-[#E3A008] max-lg:text-b-red" />
+      <div className="bg-white p-5 border-[#ECE7E0] space-y-4 border-0 rounded-[20px] shadow-b-card max-lg:p-4">
+        <h3 className="font-black flex items-center gap-2 font-b-display text-xl leading-[26px] tracking-[-0.2px] text-b-ink">
+          <User className="w-4 h-4 text-b-red" />
           Dados para Identificação
         </h3>
 
         <div className="space-y-3">
           <div>
-            <label className="text-xs font-bold text-[#6B6157] mb-1 block max-lg:text-[13px] max-lg:font-extrabold max-lg:text-b-ink-secondary">
+            <label className="mb-1 block text-[13px] font-extrabold text-b-ink-secondary leading-[calc(1/0.75)]">
               Nome Completo
             </label>
             <input
@@ -419,12 +419,12 @@ export function StepEntrega({
               placeholder="Digite seu nome completo"
               value={nome}
               onChange={(e) => setNome(e.target.value)}
-              className="w-full h-12 px-4 rounded-xl border border-[#ECE7E0] bg-[#F7F5F0] text-sm font-bold text-[#1F1B16] focus:outline-none focus:ring-2 focus:ring-[#E3A008] max-lg:rounded-[14px] max-lg:border-(--b-border) max-lg:bg-b-cream max-lg:text-[15px] max-lg:text-b-ink max-lg:placeholder:text-b-ink-muted max-lg:focus:ring-b-red"
+              className="w-full h-12 px-4 border font-bold focus:outline-none focus:ring-2 rounded-[14px] border-(--b-border) bg-b-cream text-[15px] text-b-ink placeholder:text-b-ink-muted focus:ring-b-red leading-[calc(1.25/0.875)]"
             />
           </div>
 
           <div>
-            <label className="text-xs font-bold text-[#6B6157] mb-1 block max-lg:text-[13px] max-lg:font-extrabold max-lg:text-b-ink-secondary">
+            <label className="mb-1 block text-[13px] font-extrabold text-b-ink-secondary leading-[calc(1/0.75)]">
               Telefone / WhatsApp (com DDD)
             </label>
             <input
@@ -433,7 +433,7 @@ export function StepEntrega({
               value={telefone}
               onChange={(e) => handleTelefoneChange(e.target.value)}
               maxLength={15}
-              className="w-full h-12 px-4 rounded-xl border border-[#ECE7E0] bg-[#F7F5F0] text-sm font-bold text-[#1F1B16] focus:outline-none focus:ring-2 focus:ring-[#E3A008] max-lg:rounded-[14px] max-lg:border-(--b-border) max-lg:bg-b-cream max-lg:text-[15px] max-lg:text-b-ink max-lg:placeholder:text-b-ink-muted max-lg:focus:ring-b-red"
+              className="w-full h-12 px-4 border font-bold focus:outline-none focus:ring-2 rounded-[14px] border-(--b-border) bg-b-cream text-[15px] text-b-ink placeholder:text-b-ink-muted focus:ring-b-red leading-[calc(1.25/0.875)]"
             />
           </div>
         </div>
@@ -446,17 +446,17 @@ export function StepEntrega({
           aria-modal="true"
           aria-label="Selecione um Endereço"
           onClick={() => setShowAddressPicker(false)}
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4 max-lg:bg-[rgba(36,18,10,0.5)] max-lg:font-b-body"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center backdrop-blur-xs p-0 sm:p-4 bg-[rgba(36,18,10,0.5)] font-b-body"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl space-y-4 animate-in slide-in-from-bottom duration-200 max-lg:rounded-t-[28px] max-lg:px-5"
+            className="bg-white w-full max-w-md sm:rounded-3xl p-6 shadow-2xl space-y-4 animate-in slide-in-from-bottom duration-200 rounded-t-[28px] max-lg:px-5"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-black text-[#1F1B16] max-lg:font-b-display max-lg:text-lg max-lg:leading-[23px] max-lg:text-b-ink">Selecione um Endereço</h3>
+              <h3 className="font-black font-b-display text-lg leading-[23px] text-b-ink">Selecione um Endereço</h3>
               <button
                 onClick={() => setShowAddressPicker(false)}
-                className="text-xs font-bold text-[#6B6157] hover:text-[#1F1B16] max-lg:min-h-11 max-lg:px-1 max-lg:text-sm max-lg:font-extrabold max-lg:text-b-red max-lg:hover:text-b-red-dark"
+                className="max-lg:min-h-11 max-lg:px-1 text-sm font-extrabold text-b-red hover:text-b-red-dark"
               >
                 Fechar
               </button>
@@ -471,21 +471,21 @@ export function StepEntrega({
                     setUseNewAddress(false)
                     setShowAddressPicker(false)
                   }}
-                  className={`p-3.5 rounded-2xl border text-left cursor-pointer transition-all ${
+                  className={`p-3.5 rounded-[14px] border text-left cursor-pointer transition-all ${
                     selectedAddressId === addr.id && !useNewAddress
-                      ? "border-[#E3A008] bg-amber-50/50 ring-1 ring-[#E3A008] max-lg:rounded-[14px] max-lg:border-b-red max-lg:ring-b-red max-lg:bg-white"
-                      : "border-[#ECE7E0] bg-[#F7F5F0] hover:bg-gray-100 max-lg:rounded-[14px] max-lg:border-(--b-border) max-lg:bg-b-cream max-lg:hover:bg-b-cream-dark"
+                      ? "ring-1 border-b-red ring-b-red bg-white"
+                      : "border-(--b-border) bg-b-cream hover:bg-b-cream-dark"
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-black text-[#1F1B16] max-lg:text-[15px] max-lg:font-extrabold max-lg:text-b-ink">
+                    <span className="text-[15px] font-extrabold text-b-ink leading-[calc(1.25/0.875)]">
                       {addr.street}, {addr.number}
                     </span>
                     {selectedAddressId === addr.id && !useNewAddress && (
-                      <Check className="w-4 h-4 text-[#E3A008] max-lg:text-b-red" />
+                      <Check className="w-4 h-4 text-b-red" />
                     )}
                   </div>
-                  <p className="text-xs text-[#6B6157] mt-0.5 max-lg:text-[13px] max-lg:font-semibold max-lg:text-b-ink-secondary">
+                  <p className="mt-0.5 text-[13px] font-semibold text-b-ink-secondary leading-[calc(1/0.75)]">
                     {addr.complement ? `${addr.complement} - ` : ""}
                     {addr.neighborhood}, {addr.city}/{addr.state}
                   </p>
@@ -499,7 +499,7 @@ export function StepEntrega({
                   setUseNewAddress(true)
                   setShowAddressPicker(false)
                 }}
-                className="w-full h-12 rounded-2xl border-2 border-dashed border-[#E3A008] text-[#E3A008] font-bold text-sm flex items-center justify-center gap-2 hover:bg-amber-50/50 transition-colors max-lg:rounded-full max-lg:border-0 max-lg:bg-b-cream max-lg:hover:bg-b-cream-dark max-lg:text-b-red max-lg:font-extrabold"
+                className="w-full h-12 border-dashed border-[#E3A008] text-sm flex items-center justify-center gap-2 transition-colors rounded-full border-0 bg-b-cream hover:bg-b-cream-dark text-b-red font-extrabold"
               >
                 <Plus className="w-4 h-4" />
                 Digitar Novo Endereço
@@ -512,7 +512,7 @@ export function StepEntrega({
                     setShowAddressPicker(false)
                     onOpenAddressModal()
                   }}
-                  className="w-full h-12 rounded-2xl bg-[#E3A008] hover:bg-[#C1440E] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer max-lg:h-[52px] max-lg:rounded-[26px] max-lg:bg-b-red max-lg:hover:bg-b-red-dark max-lg:font-extrabold max-lg:text-[15px] b-press"
+                  className="w-full h-12 text-white flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer max-lg:h-[52px] rounded-[26px] bg-b-red hover:bg-b-red-dark font-extrabold text-[15px] b-press leading-[calc(1.25/0.875)]"
                 >
                   <MapPin className="w-4 h-4 text-white" />
                   Buscar ou Selecionar no Mapa

@@ -32,10 +32,10 @@ function CustomRadio({ selected }: { selected: boolean }) {
   return (
     <div
       className={`w-[22px] h-[22px] rounded-full flex items-center justify-center transition-all shrink-0 ${
-        selected ? "bg-white border-2 border-[#E3A008] max-lg:border-b-red" : "bg-[#E5E7EB] max-lg:bg-transparent max-lg:border-2 max-lg:border-[#C9BBA9]"
+        selected ? "bg-white border-2 border-b-red" : "bg-transparent border-2 border-[#C9BBA9]"
       }`}
     >
-      {selected && <div className="w-3 h-3 rounded-full bg-[#E3A008] max-lg:bg-b-red" />}
+      {selected && <div className="w-3 h-3 rounded-full bg-b-red" />}
     </div>
   )
 }
@@ -95,14 +95,14 @@ export function PaymentModal({
       <ResponsiveModalContent
         showCloseButton={false}
         showHandle={true}
-        className="p-0 border-none sm:border sm:border-[#E4E4E7] bg-white flex flex-col sm:max-w-lg sm:rounded-3xl rounded-t-[28px] max-h-[90vh] px-4 pt-3 pb-6 max-lg:bg-b-cream max-lg:px-5 max-lg:font-b-body"
+        className="p-0 border-none sm:border sm:border-[#E4E4E7] flex flex-col sm:max-w-lg sm:rounded-3xl rounded-t-[28px] max-h-[90vh] px-4 pt-3 pb-6 bg-b-cream max-lg:px-5 font-b-body"
       >
         {/* Header: back button + logo centered */}
         <div className="flex items-center justify-between mb-3">
           <button
             type="button"
             onClick={onClose}
-            className="w-9 h-9 flex items-center justify-start rounded-full hover:bg-gray-100 transition-colors text-[#18181B] max-lg:w-11 max-lg:h-11 max-lg:justify-center max-lg:bg-white max-lg:shadow-b-card max-lg:text-b-ink max-lg:hover:bg-white"
+            className="w-9 h-9 flex items-center justify-start rounded-full transition-colors max-lg:w-11 max-lg:h-11 max-lg:justify-center bg-white shadow-b-card text-b-ink hover:bg-white"
             aria-label="Voltar"
           >
             <ChevronLeft className="w-6 h-6" />
@@ -118,12 +118,12 @@ export function PaymentModal({
         </div>
 
         {/* Tabs: Pagar pelo app | Pagar na entrega */}
-        <div className="flex border-b border-[#E4E4E7] mb-3 max-lg:border-b-0 max-lg:p-1 max-lg:gap-1 max-lg:rounded-full max-lg:bg-b-cream-dark">
+        <div className="flex border-[#E4E4E7] mb-3 border-b-0 max-lg:p-1 max-lg:gap-1 rounded-full bg-b-cream-dark">
           <button
             type="button"
             onClick={() => setTab("app")}
-            className={`flex-1 py-3 text-center text-[14px] relative transition-colors max-lg:py-0 max-lg:min-h-11 max-lg:rounded-full max-lg:font-extrabold ${
-              tab === "app" ? "font-bold text-[#18181B] max-lg:bg-b-red max-lg:text-white max-lg:shadow-b-card" : "font-medium text-[#71717A] max-lg:text-b-ink-secondary"
+            className={`flex-1 py-3 text-center text-[14px] relative transition-colors max-lg:py-0 max-lg:min-h-11 rounded-full font-extrabold ${
+              tab === "app" ? "bg-b-red text-white shadow-b-card" : "text-b-ink-secondary"
             }`}
           >
             Pagar pelo app
@@ -135,8 +135,8 @@ export function PaymentModal({
           <button
             type="button"
             onClick={() => setTab("entrega")}
-            className={`flex-1 py-3 text-center text-[14px] relative transition-colors max-lg:py-0 max-lg:min-h-11 max-lg:rounded-full max-lg:font-extrabold ${
-              tab === "entrega" ? "font-bold text-[#18181B] max-lg:bg-b-red max-lg:text-white max-lg:shadow-b-card" : "font-medium text-[#71717A] max-lg:text-b-ink-secondary"
+            className={`flex-1 py-3 text-center text-[14px] relative transition-colors max-lg:py-0 max-lg:min-h-11 rounded-full font-extrabold ${
+              tab === "entrega" ? "bg-b-red text-white shadow-b-card" : "text-b-ink-secondary"
             }`}
           >
             Pagar na entrega
@@ -161,21 +161,21 @@ export function PaymentModal({
                     key={card.id || `credit-${card.last_four}`}
                     type="button"
                     onClick={() => handleSelect("cartao_credito", card)}
-                    className={`w-full flex items-center justify-between p-3 bg-white border rounded-[14px] transition-all text-left max-lg:min-h-16 max-lg:px-4 max-lg:shadow-b-card ${
-                      selected ? "border-[#18181B] max-lg:border-b-red max-lg:border-2" : "border-[#E4E4E7] hover:border-gray-300 max-lg:border-transparent"
+                    className={`w-full flex items-center justify-between p-3 bg-white rounded-[14px] transition-all text-left max-lg:min-h-16 max-lg:px-4 shadow-b-card ${
+                      selected ? "border-b-red border-2" : "border hover:border-gray-300 border-transparent"
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0 flex-1">
                       <CardBrandBadge brand={card.payment_method_id || card.brand} size="md" />
                       <div className="min-w-0 flex-1">
-                        <div className="text-[14px] font-semibold text-[#18181B] truncate max-lg:text-[15px] max-lg:font-extrabold max-lg:text-b-ink">
+                        <div className="truncate text-[15px] font-extrabold text-b-ink">
                           Crédito • {cardName}
                         </div>
                         <div className="flex items-center gap-2 mt-[3px]">
-                          <span className="text-[12px] text-[#71717A] font-medium max-lg:font-semibold max-lg:text-b-ink-secondary">
+                          <span className="text-[12px] font-semibold text-b-ink-secondary">
                             •••• {card.last_four}
                           </span>
-                          <span className="bg-[#ECFDF5] text-[#059669] rounded-md px-1.5 py-0.5 text-[11px] font-semibold max-lg:bg-[#FFE7A1] max-lg:text-b-ink max-lg:rounded-full max-lg:px-2 max-lg:font-extrabold">
+                          <span className="px-1.5 py-0.5 text-[11px] bg-[#FFE7A1] text-b-ink rounded-full max-lg:px-2 font-extrabold">
                             Parcele seu pedido
                           </span>
                         </div>
@@ -197,17 +197,17 @@ export function PaymentModal({
                     key={card.id || `debit-${card.last_four}`}
                     type="button"
                     onClick={() => handleSelect("cartao_debito", card)}
-                    className={`w-full flex items-center justify-between p-3 bg-white border rounded-[14px] transition-all text-left max-lg:min-h-16 max-lg:px-4 max-lg:shadow-b-card ${
-                      selected ? "border-[#18181B] max-lg:border-b-red max-lg:border-2" : "border-[#E4E4E7] hover:border-gray-300 max-lg:border-transparent"
+                    className={`w-full flex items-center justify-between p-3 bg-white rounded-[14px] transition-all text-left max-lg:min-h-16 max-lg:px-4 shadow-b-card ${
+                      selected ? "border-b-red border-2" : "border hover:border-gray-300 border-transparent"
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0 flex-1">
                       <CardBrandBadge brand={card.payment_method_id || card.brand} size="md" />
                       <div className="min-w-0 flex-1">
-                        <div className="text-[14px] font-semibold text-[#18181B] truncate max-lg:text-[15px] max-lg:font-extrabold max-lg:text-b-ink">
+                        <div className="truncate text-[15px] font-extrabold text-b-ink">
                           Débito • {cardName}
                         </div>
-                        <span className="text-[12px] text-[#71717A] font-medium max-lg:font-semibold max-lg:text-b-ink-secondary">
+                        <span className="text-[12px] font-semibold text-b-ink-secondary">
                           •••• {card.last_four}
                         </span>
                       </div>
@@ -221,19 +221,19 @@ export function PaymentModal({
               <button
                 type="button"
                 onClick={() => handleSelect("pix")}
-                className={`w-full flex items-center justify-between p-3 bg-white border rounded-[14px] transition-all text-left max-lg:min-h-16 max-lg:px-4 max-lg:shadow-b-card ${
+                className={`w-full flex items-center justify-between p-3 bg-white rounded-[14px] transition-all text-left max-lg:min-h-16 max-lg:px-4 shadow-b-card ${
                   currentMethod === "pix"
-                    ? "border-[#18181B] max-lg:border-b-red max-lg:border-2"
-                    : "border-[#E4E4E7] hover:border-gray-300 max-lg:border-transparent"
+                    ? "border-b-red border-2"
+                    : "border hover:border-gray-300 border-transparent"
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0 flex-1">
-                  <div className="w-10 h-[26px] rounded-[4px] bg-[#F4F4F5] flex items-center justify-center shrink-0 max-lg:bg-b-cream">
+                  <div className="w-10 h-[26px] rounded-[4px] flex items-center justify-center shrink-0 bg-b-cream">
                     <QrCode className="w-5 h-5 text-[#00B494]" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="text-[14px] font-semibold text-[#18181B] max-lg:text-[15px] max-lg:font-extrabold max-lg:text-b-ink">Pix</div>
-                    <div className="text-[12px] text-[#71717A] mt-0.5 max-lg:font-semibold max-lg:text-b-green">Aprovação automática</div>
+                    <div className="text-[15px] font-extrabold text-b-ink">Pix</div>
+                    <div className="text-[12px] mt-0.5 font-semibold text-b-green">Aprovação automática</div>
                   </div>
                 </div>
                 <CustomRadio selected={currentMethod === "pix"} />
@@ -246,7 +246,7 @@ export function PaymentModal({
                   onClose()
                   onAddNewCard()
                 }}
-                className="w-full py-3 px-4 mt-2 text-center text-[14px] font-bold text-[#E3A008] hover:opacity-80 transition-opacity max-lg:min-h-12 max-lg:rounded-full max-lg:bg-white max-lg:text-b-red max-lg:font-extrabold max-lg:shadow-b-card"
+                className="w-full py-3 px-4 mt-2 text-center text-[14px] hover:opacity-80 transition-opacity max-lg:min-h-12 rounded-full bg-white text-b-red font-extrabold shadow-b-card"
               >
                 Adicionar novo cartão
               </button>
@@ -254,35 +254,35 @@ export function PaymentModal({
           ) : (
             <div>
               {/* Seção Dinheiro */}
-              <div className="text-[15px] font-bold text-[#18181B] mt-3 mb-2 max-lg:font-b-display max-lg:font-black max-lg:text-lg max-lg:leading-[23px] max-lg:text-b-ink">Dinheiro</div>
+              <div className="mt-3 mb-2 font-b-display font-black text-lg leading-[23px] text-b-ink">Dinheiro</div>
               <button
                 type="button"
                 onClick={() => handleSelect("dinheiro")}
                 aria-label="Pagar em dinheiro na entrega"
-                className="w-full flex items-center justify-between bg-white border border-[#E4E4E7] rounded-[14px] py-3.5 px-4 mb-1 transition-all text-left max-lg:min-h-14 max-lg:border-0 max-lg:shadow-b-card"
+                className="w-full flex items-center justify-between bg-white border-[#E4E4E7] rounded-[14px] py-3.5 px-4 mb-1 transition-all text-left max-lg:min-h-14 border-0 shadow-b-card"
               >
                 <div className="flex items-center gap-3.5">
                   <div className="w-8 flex items-center justify-center">
-                    <Banknote className="w-6 h-6 text-[#16A34A] max-lg:text-b-green" />
+                    <Banknote className="w-6 h-6 text-b-green" />
                   </div>
-                  <span className="text-[14px] font-semibold text-[#18181B] max-lg:text-[15px] max-lg:font-extrabold max-lg:text-b-ink">Dinheiro</span>
+                  <span className="text-[15px] font-extrabold text-b-ink">Dinheiro</span>
                 </div>
                 <CustomRadio selected={currentMethod === "dinheiro"} />
               </button>
 
               {/* Seção Crédito */}
-              <div className="text-[15px] font-bold text-[#18181B] mt-3 mb-2 max-lg:font-b-display max-lg:font-black max-lg:text-lg max-lg:leading-[23px] max-lg:text-b-ink">Crédito</div>
+              <div className="mt-3 mb-2 font-b-display font-black text-lg leading-[23px] text-b-ink">Crédito</div>
               <button
                 type="button"
                 onClick={() => handleSelect("cartao_credito_entrega")}
                 aria-label="Pagar com cartão de crédito na entrega"
-                className="w-full flex items-center justify-between bg-white border border-[#E4E4E7] rounded-[14px] py-3.5 px-4 mb-1 transition-all text-left max-lg:min-h-14 max-lg:border-0 max-lg:shadow-b-card"
+                className="w-full flex items-center justify-between bg-white border-[#E4E4E7] rounded-[14px] py-3.5 px-4 mb-1 transition-all text-left max-lg:min-h-14 border-0 shadow-b-card"
               >
                 <div className="flex items-center gap-3.5">
                   <div className="w-8 flex items-center justify-center">
-                    <CreditCard className="w-[22px] h-[22px] text-[#18181B] max-lg:text-b-red" />
+                    <CreditCard className="w-[22px] h-[22px] text-b-red" />
                   </div>
-                  <span className="text-[14px] font-semibold text-[#18181B] max-lg:text-[15px] max-lg:font-extrabold max-lg:text-b-ink">
+                  <span className="text-[15px] font-extrabold text-b-ink">
                     Cartão de Crédito
                   </span>
                 </div>
@@ -295,18 +295,18 @@ export function PaymentModal({
               </button>
 
               {/* Seção Débito */}
-              <div className="text-[15px] font-bold text-[#18181B] mt-3 mb-2 max-lg:font-b-display max-lg:font-black max-lg:text-lg max-lg:leading-[23px] max-lg:text-b-ink">Débito</div>
+              <div className="mt-3 mb-2 font-b-display font-black text-lg leading-[23px] text-b-ink">Débito</div>
               <button
                 type="button"
                 onClick={() => handleSelect("cartao_debito_entrega")}
                 aria-label="Pagar com cartão de débito na entrega"
-                className="w-full flex items-center justify-between bg-white border border-[#E4E4E7] rounded-[14px] py-3.5 px-4 mb-1 transition-all text-left max-lg:min-h-14 max-lg:border-0 max-lg:shadow-b-card"
+                className="w-full flex items-center justify-between bg-white border-[#E4E4E7] rounded-[14px] py-3.5 px-4 mb-1 transition-all text-left max-lg:min-h-14 border-0 shadow-b-card"
               >
                 <div className="flex items-center gap-3.5">
                   <div className="w-8 flex items-center justify-center">
-                    <CreditCard className="w-[22px] h-[22px] text-[#18181B] max-lg:text-b-red" />
+                    <CreditCard className="w-[22px] h-[22px] text-b-red" />
                   </div>
-                  <span className="text-[14px] font-semibold text-[#18181B] max-lg:text-[15px] max-lg:font-extrabold max-lg:text-b-ink">
+                  <span className="text-[15px] font-extrabold text-b-ink">
                     Cartão de Débito
                   </span>
                 </div>

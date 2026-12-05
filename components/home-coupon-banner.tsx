@@ -16,8 +16,8 @@ interface HomeCouponBannerProps {
   discountValue?: number
   discountType?: "percentage" | "fixed"
   minOrderValue?: number | null
-  /** "b" = redesign B (mobile < 1024px). */
-  variant?: "default" | "b"
+  /** "b" = redesign B (mobile < 1024px); "b-desktop" = redesign B no desktop (>= 1024px). */
+  variant?: "default" | "b" | "b-desktop"
 }
 
 export function HomeCouponBanner({
@@ -156,12 +156,12 @@ export function HomeCouponBanner({
   // Rotação automática suave a cada 5 segundos (mobile: >1 cupom; desktop: >2 cupons)
   const canAutoplay = totalItems > 2 || (isMobile && totalItems > 1)
   useEffect(() => {
-    if (isHovered || !canAutoplay || animPhase !== "idle") return
+    if (variant === "b-desktop" || isHovered || !canAutoplay || animPhase !== "idle") return
     const timer = setInterval(() => {
       handleNext()
     }, 5000)
     return () => clearInterval(timer)
-  }, [isHovered, canAutoplay, animPhase, handleNext])
+  }, [variant, isHovered, canAutoplay, animPhase, handleNext])
 
   // Touch Swipe
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -320,6 +320,104 @@ export function HomeCouponBanner({
         ]
 
   const currentTotal = typeof getTotalPrice === "function" ? getTotalPrice() : subtotal
+
+  // ── Redesign B desktop (>= 1024px): grade de 2 colunas com todos os cupons (Figma "Cupons disponíveis") ──
+  if (variant === "b-desktop") {
+    return (
+      <section id="cupons" aria-labelledby="cupons-desktop-title" className="flex flex-col gap-5 font-b-body">
+        <div className="flex items-center justify-between gap-4">
+          <h2 id="cupons-desktop-title" className="font-b-display text-[32px] leading-10 tracking-[-0.3px] text-b-ink">
+            Cupons disponíveis
+          </h2>
+          <Link
+            href="/cupons"
+            className="shrink-0 rounded text-[15px] leading-5 font-extrabold text-b-red hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-b-red"
+          >
+            Ver todos ({totalItems})
+          </Link>
+        </div>
+        <div className="grid grid-cols-2 gap-5">
+          {displayCoupons.map((c) => {
+            const isCopied = copiedCode === c.code
+            const missingAmount = c.minOrderVal > 0 ? Math.max(0, c.minOrderVal - currentTotal) : 0
+            const unavailable = !c.isExhausted && c.minOrderVal > 0 && missingAmount > 0
+            const progress = c.minOrderVal > 0 ? Math.max(0, Math.min(currentTotal / c.minOrderVal, 1)) : 1
+            const meta = [
+              c.minOrderVal > 0
+                ? `Pedido mínimo de R$ ${c.minOrderVal.toFixed(2).replace(".", ",")}`
+                : "Válido para todo o cardápio",
+              c.expiryLabel,
+            ]
+              .filter(Boolean)
+              .join(" · ")
+
+            return (
+              <article
+                key={c.id}
+                className={`relative flex flex-col justify-center gap-3 rounded-[24px] border-2 border-b-yellow bg-white px-[22px] py-[18px] transition-shadow hover:shadow-[0_8px_16px_rgb(36_18_10/0.1)] ${
+                  c.isExhausted ? "opacity-60" : ""
+                }`}
+              >
+                <Link
+                  href="/cupons"
+                  aria-label={`${c.discountLabel}. ${c.description}`}
+                  className="absolute inset-0 z-0 rounded-[22px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-b-red"
+                />
+                <div className="pointer-events-none relative flex items-center gap-[18px]">
+                  <img
+                    src="/assets/icones3d/icone cupom.png"
+                    alt=""
+                    aria-hidden="true"
+                    width={56}
+                    height={56}
+                    className={`h-14 w-14 shrink-0 object-contain ${c.isExhausted ? "grayscale" : ""}`}
+                  />
+                  <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
+                    <h3 className="truncate font-b-display text-[22px] leading-7 text-b-red">{c.discountLabel}</h3>
+                    <p className="truncate text-sm leading-[19px] font-bold text-b-ink-secondary">{meta}</p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={c.isExhausted}
+                    onClick={() => handleCopyCode(c)}
+                    aria-label={isCopied ? "Cupom copiado" : `Copiar cupom ${c.code}`}
+                    className="pointer-events-auto relative z-10 flex min-h-10 max-w-[45%] shrink-0 items-center gap-2 rounded-full bg-b-cream px-4 py-[11px] transition-colors hover:bg-b-cream-dark cursor-pointer disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-b-red"
+                  >
+                    <span
+                      className={`truncate text-[13px] leading-[18px] font-black ${
+                        c.isExhausted ? "text-b-ink-muted" : isCopied ? "text-[#27AE60]" : "text-b-red"
+                      }`}
+                    >
+                      {c.isExhausted ? "CUPOM ESGOTADO" : isCopied ? "CUPOM COPIADO!" : `Copiar ${c.code}`}
+                    </span>
+                    {isCopied ? (
+                      <Check className="h-[15px] w-[15px] shrink-0 text-[#27AE60]" aria-hidden="true" />
+                    ) : (
+                      <Copy className="h-[15px] w-[15px] shrink-0 text-b-red" aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
+
+                {unavailable && (
+                  <div className="pointer-events-none relative flex flex-col gap-[5px] pl-[74px]">
+                    <div className="flex items-center gap-1">
+                      <Lock className="h-3 w-3 shrink-0 text-b-ink-muted" aria-hidden="true" />
+                      <span className="truncate text-xs leading-4 font-bold text-b-ink-muted">
+                        Faltam R$ {missingAmount.toFixed(2).replace(".", ",")} para usar
+                      </span>
+                    </div>
+                    <div className="h-1 overflow-hidden rounded-sm bg-b-cream-dark">
+                      <div className="h-full rounded-sm bg-b-yellow" style={{ width: `${progress * 100}%` }} />
+                    </div>
+                  </div>
+                )}
+              </article>
+            )
+          })}
+        </div>
+      </section>
+    )
+  }
 
   // ── Redesign B (port de Batatop-app/components/HomeCouponCard.jsx) ──
   if (variant === "b") {

@@ -10,7 +10,10 @@ import {
   AlertTriangle,
   RefreshCw,
   UtensilsCrossed,
+  Search,
+  X,
 } from "lucide-react"
+import { CategoryIcon } from "@/components/category-icon"
 import { CardapioSkeleton } from "@/components/skeletons/cardapio-skeleton"
 import { MenuStickyNav, type MenuCategory } from "@/components/menu-sticky-nav"
 import type { Category } from "@/lib/categories-db"
@@ -395,7 +398,8 @@ export function CardapioContent({
       {
         // Linha de disparo logo abaixo do header sticky (80px no desktop slim / 110px no mobile)
         // Redesign B: no mobile o topo vermelho + busca + abas somam ~225px, por isso -232px.
-        rootMargin: isDesktop ? "-80px 0px -65% 0px" : "-232px 0px -65% 0px",
+        // Redesign B desktop: header vermelho (111px) + queijo (46px) somam ~160px, por isso -170px.
+        rootMargin: isDesktop ? "-170px 0px -65% 0px" : "-232px 0px -65% 0px",
         threshold: [0, 0.15],
       }
     )
@@ -511,10 +515,10 @@ export function CardapioContent({
     <div
       role="status"
       aria-live="polite"
-      className="max-lg:mx-5 max-lg:mt-2 max-lg:rounded-[14px] max-lg:border max-lg:border-(--b-border) max-lg:bg-white max-lg:text-b-ink-secondary max-lg:font-b-body max-lg:px-3 max-lg:py-2 lg:bg-[#FEF8EC] lg:border-b lg:border-[#FCE8C3] lg:text-[#8A6100] lg:px-4 lg:py-2.5"
+      className="max-lg:mx-5 max-lg:mt-2 max-lg:rounded-[14px] max-lg:border max-lg:border-(--b-border) max-lg:bg-white max-lg:text-b-ink-secondary max-lg:font-b-body max-lg:px-3 max-lg:py-2 lg:mx-auto lg:mt-4 lg:max-w-[1280px] lg:rounded-[14px] lg:border lg:border-(--b-border) lg:bg-white lg:font-b-body lg:text-b-ink-secondary lg:px-4 lg:py-2.5"
     >
       <div className="max-w-6xl mx-auto flex items-center max-lg:justify-start lg:justify-center gap-2 text-xs lg:text-sm font-semibold max-lg:leading-4 max-lg:text-left lg:text-center">
-        <WifiOff className="w-4 h-4 shrink-0 max-lg:text-b-red lg:text-[#C1440E]" />
+        <WifiOff className="w-4 h-4 shrink-0 text-b-red" />
         <span>
           Você está offline. Alguns itens e preços podem estar desatualizados até a conexão retornar.
         </span>
@@ -525,7 +529,7 @@ export function CardapioContent({
   // Estado Error (falha ao carregar o cardápio sem fallback disponível)
   if (loadError && sections.length === 0) {
     return (
-      <main className="flex-1 bg-gray-50 max-lg:bg-b-cream pb-24 min-h-screen">
+      <main className="flex-1 bg-b-cream pb-24 min-h-screen">
         {offlineBanner}
         <div className="max-w-lg mx-auto px-4 py-12 lg:py-24">
           <div
@@ -556,6 +560,225 @@ export function CardapioContent({
   }
 
   const isSearchActive = searchQuery.trim().length > 0
+
+  // ── Redesign B desktop (>= 1024px), fiel ao Figma "Desktop · Cardápio":
+  // lateral fixa (título, busca e categorias com contagem) + grade de produtos por seção.
+  if (isDesktop) {
+    const handleDesktopSearch = (val: string) => {
+      setSearchQuery(val)
+      window.dispatchEvent(new CustomEvent("catalog-search", { detail: { query: val } }))
+    }
+
+    return (
+      <main className="flex-1 bg-b-cream min-h-screen font-b-body">
+        {offlineBanner}
+        <div className="mx-auto flex w-full max-w-[1440px] items-start gap-10 px-8 pt-8 pb-[88px] xl:gap-12 xl:px-20">
+          <aside className="sticky top-[170px] flex max-h-[calc(100vh-186px)] w-[260px] shrink-0 flex-col gap-5 overflow-y-auto no-scrollbar pb-2 xl:w-[290px]">
+            <div className="flex flex-col gap-2.5">
+              <h1 className="font-b-display text-[52px] leading-[56px] tracking-[-1px] text-b-ink">Cardápio</h1>
+              <p className="text-[15px] leading-5 font-bold text-b-ink-secondary">
+                Batatas • Massas • Omeletes • Saladas • Bebidas
+              </p>
+            </div>
+
+            <div className="relative flex h-[52px] shrink-0 items-center rounded-full border border-(--b-border) bg-white pr-3 pl-4 focus-within:ring-2 focus-within:ring-b-red">
+              <Search className="h-5 w-5 shrink-0 text-b-ink-muted" aria-hidden="true" />
+              <input
+                ref={searchInputRef}
+                type="search"
+                value={searchQuery}
+                onChange={(e) => handleDesktopSearch(e.target.value)}
+                placeholder="Buscar no cardápio..."
+                aria-label="Buscar produtos"
+                className="h-full min-w-0 flex-1 bg-transparent pl-2.5 text-sm leading-[18px] font-semibold text-b-ink placeholder:text-b-ink-muted outline-none [&::-webkit-search-cancel-button]:hidden"
+              />
+              {isSearchActive && (
+                <button
+                  type="button"
+                  onClick={handleClearSearch}
+                  aria-label="Limpar busca"
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-b-cream text-b-ink-secondary hover:bg-b-cream-dark cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-b-red"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+
+            <nav aria-label="Categorias do cardápio" className="rounded-[26px] bg-white p-2.5 shadow-[0_6px_9px_rgb(36_18_10/0.09)]">
+              <ul className="flex flex-col gap-1.5">
+                {menuTabs.map((tab) => {
+                  const active = activeTab === tab.id
+                  return (
+                    <li key={tab.id}>
+                      <button
+                        type="button"
+                        onClick={() => handleSelectCategory(tab.id)}
+                        aria-current={active ? "true" : undefined}
+                        className={`flex h-14 w-full items-center gap-3 rounded-[18px] py-2 pr-3.5 pl-2 text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-b-red ${
+                          active ? "bg-b-yellow text-b-ink" : "text-b-ink hover:bg-b-cream"
+                        }`}
+                      >
+                        <span
+                          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
+                            active ? "bg-white" : "bg-b-cream"
+                          }`}
+                        >
+                          <CategoryIcon
+                            iconUrl={
+                              tab.category
+                                ? tab.category.icon_url || (tab.category.icon_type !== "lucide" ? tab.iconSrc : null)
+                                : tab.iconSrc
+                            }
+                            iconType={tab.category ? tab.category.icon_type : "preset_3d"}
+                            iconScale={tab.category ? tab.category.icon_scale : tab.iconScale}
+                            fallbackIcon={tab.category ? tab.category.fallback_icon : "LayoutGrid"}
+                            accentColor={tab.category ? tab.category.accent_color : "#E3A008"}
+                            alt=""
+                            sizeClassName="w-7 h-7"
+                            iconClassName="w-[70%] h-[70%]"
+                          />
+                        </span>
+                        <span className="min-w-0 flex-1 truncate text-base leading-[22px] font-black">{tab.label}</span>
+                        <span className="shrink-0 text-xs leading-4 font-bold text-b-ink-secondary tabular-nums">
+                          {tab.count} {tab.count === 1 ? "item" : "itens"}
+                        </span>
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+            </nav>
+          </aside>
+
+          <div className="flex min-w-0 flex-1 flex-col gap-12">
+            {filteredSections.length === 0 ? (
+              <div
+                role={isSearchActive ? "status" : undefined}
+                className="flex flex-col items-center justify-center gap-2 rounded-[26px] border border-dashed border-(--b-border) bg-white px-6 py-16 text-center"
+              >
+                {isSearchActive ? (
+                  <SearchX className="h-11 w-11 text-b-ink-muted" aria-hidden="true" />
+                ) : (
+                  <UtensilsCrossed className="h-11 w-11 text-b-ink-muted" aria-hidden="true" />
+                )}
+                <h2 className="font-b-display text-2xl leading-[30px] text-b-ink">
+                  {isSearchActive ? (
+                    <>Nenhum item encontrado para &ldquo;{searchQuery}&rdquo;</>
+                  ) : (
+                    "Cardápio temporariamente sem itens disponíveis"
+                  )}
+                </h2>
+                <p className="max-w-sm text-sm leading-5 font-semibold text-b-ink-secondary">
+                  {isSearchActive
+                    ? "Tente buscar por outro sabor, ingrediente ou limpe a busca para ver o cardápio completo."
+                    : "Estamos atualizando nossos produtos. Volte em instantes para conferir as novidades."}
+                </p>
+                {isSearchActive && (
+                  <button
+                    type="button"
+                    onClick={handleClearSearch}
+                    className="mt-2 h-10 rounded-full bg-b-red px-5 text-sm font-extrabold text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-b-red focus-visible:ring-offset-2"
+                  >
+                    Limpar busca
+                  </button>
+                )}
+              </div>
+            ) : (
+              (useSplitDesktopLayout ? mainSections : filteredSections).map((sec) => (
+                <section
+                  key={sec.category.id}
+                  id={sec.category.slug}
+                  className="flex w-full flex-col gap-[18px] scroll-mt-[180px]"
+                  aria-labelledby={`heading-${sec.category.slug}`}
+                >
+                  <ScrollReveal className="flex flex-wrap items-baseline gap-x-3.5 gap-y-1">
+                    <h2
+                      id={`heading-${sec.category.slug}`}
+                      className="font-b-display text-4xl leading-[42px] tracking-[-0.5px] text-b-ink"
+                    >
+                      {sec.category.name}
+                    </h2>
+                    {sec.category.badge_text && (
+                      <span
+                        style={{ backgroundColor: sec.category.badge_color || "var(--b-red)" }}
+                        className="self-center rounded-full px-2 py-0.5 text-[11px] font-black uppercase tracking-[0.3px] text-white"
+                      >
+                        {sec.category.badge_text}
+                      </span>
+                    )}
+                    {sec.category.description && (
+                      <p className="text-[15px] leading-5 font-bold text-b-ink-secondary">{sec.category.description}</p>
+                    )}
+                  </ScrollReveal>
+
+                  <div className={`grid gap-5 ${useSplitDesktopLayout ? "grid-cols-1 xl:grid-cols-2" : "grid-cols-2 xl:grid-cols-3"}`}>
+                    {sec.products.map((product, idx) => (
+                      <ScrollReveal key={product.id} className="grid">
+                        <ProductCard
+                          product={product}
+                          layout="b-desk-menu"
+                          rank={sec.category.show_ranking && idx < 3 ? ((idx + 1) as 1 | 2 | 3) : null}
+                          categoryRules={{
+                            allowsAddons: sec.category.allows_addons,
+                            allowsNotes: sec.category.allows_notes,
+                          }}
+                        />
+                      </ScrollReveal>
+                    ))}
+                  </div>
+                </section>
+              ))
+            )}
+          </div>
+
+          {/* Zona lateral configurável (menu_layout_zone = "sidebar_right"), no visual B */}
+          {useSplitDesktopLayout && filteredSections.length > 0 && (
+            <aside className="sticky top-[170px] flex max-h-[calc(100vh-186px)] w-[300px] shrink-0 flex-col gap-5 overflow-y-auto no-scrollbar pb-2 xl:w-[340px]">
+              {sidebarSections.map((sec) => (
+                <section
+                  key={sec.category.id}
+                  id={sec.category.slug}
+                  className="flex flex-col gap-3 rounded-[26px] bg-white p-4 shadow-[0_6px_9px_rgb(36_18_10/0.09)] scroll-mt-[180px]"
+                  aria-labelledby={`heading-${sec.category.slug}`}
+                >
+                  <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+                    <h2 id={`heading-${sec.category.slug}`} className="font-b-display text-2xl leading-[30px] text-b-ink">
+                      {sec.category.name}
+                    </h2>
+                    {sec.category.badge_text && (
+                      <span
+                        style={{ backgroundColor: sec.category.badge_color || "var(--b-red)" }}
+                        className="self-center rounded-full px-2 py-0.5 text-[11px] font-black uppercase tracking-[0.3px] text-white"
+                      >
+                        {sec.category.badge_text}
+                      </span>
+                    )}
+                    {sec.category.description && (
+                      <p className="w-full text-[13px] leading-[18px] font-bold text-b-ink-secondary">{sec.category.description}</p>
+                    )}
+                  </div>
+                  <div className="flex flex-col gap-3">
+                    {sec.products.map((product, idx) => (
+                      <ProductCard
+                        key={product.id}
+                        product={product}
+                        layout="horizontal"
+                        rank={sec.category.show_ranking && idx < 3 ? ((idx + 1) as 1 | 2 | 3) : null}
+                        categoryRules={{
+                          allowsAddons: sec.category.allows_addons,
+                          allowsNotes: sec.category.allows_notes,
+                        }}
+                      />
+                    ))}
+                  </div>
+                </section>
+              ))}
+            </aside>
+          )}
+        </div>
+      </main>
+    )
+  }
 
   return (
     <main className="flex-1 bg-gray-50 max-lg:bg-b-cream pb-6 lg:pb-24 min-h-screen">

@@ -6,6 +6,7 @@ import Image from "next/image"
 import { useAuth } from "@/lib/auth-context"
 import { appToast } from "@/lib/app-toast"
 import { BAccountHeader } from "@/components/b-account-header"
+import { DesktopHeaderB, DesktopFooterB } from "@/components/desktop-b-chrome"
 import { 
   Trash2, 
   FileText, 
@@ -117,26 +118,28 @@ export default function ExcluirContaPage() {
   }
 
   return (
-    <div className="min-h-screen max-lg:bg-b-cream max-lg:font-b-body max-lg:text-b-ink lg:bg-[#F7F4EF] lg:text-[#1F1B16] flex flex-col justify-between max-lg:pt-0 py-3 pb-44 lg:py-8 max-lg:px-0 px-4 lg:px-8 antialiased selection:bg-[#E3A008] selection:text-white">
+    <div className="min-h-screen max-lg:bg-b-cream max-lg:font-b-body max-lg:text-b-ink lg:bg-b-cream lg:text-b-ink flex flex-col justify-between max-lg:pt-0 py-3 pb-44 lg:p-0 lg:font-b-body max-lg:px-0 px-4 antialiased selection:bg-[#E3A008] lg:selection:bg-b-yellow selection:text-white">
       {/* Redesign B (< 1024px): topo vermelho com queijo (port de Batatop-app/app/profile/excluir-conta.js) */}
       <BAccountHeader title="Excluir conta" backHref="/" backLabel="Voltar para o Início" asHeading={false} />
+      {/* Redesign B desktop (>= 1024px): header "queijo derretido" */}
+      <DesktopHeaderB />
       {/* Botão de Retorno */}
-      <div className="max-lg:hidden max-w-xl w-full mx-auto mb-2 sm:mb-4">
+      <div className="max-lg:hidden max-w-xl w-full mx-auto mb-2 sm:mb-4 lg:max-w-[880px] lg:mt-10 lg:mb-5">
         <Link 
           href="/" 
-          className="inline-flex items-center gap-2 text-sm font-bold max-lg:text-b-ink-secondary lg:text-[#6B635B] hover:text-[#1F1B16] transition-colors"
+          className="inline-flex items-center gap-1 text-[13px] font-extrabold lg:text-b-red hover:text-[#1F1B16] lg:hover:underline transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           Voltar para o Início
         </Link>
       </div>
 
-      <main className="w-full max-w-xl mx-auto my-auto max-lg:px-5 max-lg:pt-2">
-        <div className="bg-white max-lg:rounded-[20px] max-lg:shadow-b-card max-lg:border-(--b-border) lg:rounded-2xl lg:shadow-lg border lg:border-[#E8E2D9] p-4 lg:p-10 transition-all">
+      <main className="w-full max-w-xl mx-auto my-auto max-lg:px-5 max-lg:pt-2 lg:max-w-[880px] lg:mb-20">
+        <div className="bg-white max-lg:rounded-[20px] max-lg:shadow-b-card max-lg:border-(--b-border) lg:rounded-none lg:bg-transparent lg:shadow-none border lg:border-0 p-4 lg:p-0 transition-all">
           
           {/* 1. Cabeçalho */}
-          <header className="text-center mb-4 lg:mb-8">
-            <Link href="/" className="inline-block relative w-11 h-11 sm:w-20 sm:h-20 mx-auto mb-1.5 sm:mb-3">
+          <header className="text-center mb-4 lg:mb-6 lg:grid lg:grid-cols-[44px_minmax(0,1fr)] lg:items-center lg:gap-x-3 lg:text-left">
+            <Link href="/" className="inline-block relative w-11 h-11 sm:w-20 sm:h-20 mx-auto mb-1.5 sm:mb-3 lg:row-span-2 lg:mx-0 lg:mb-0 lg:h-11 lg:w-11">
               <Image
                 src="/brand/logo.png"
                 alt="Batata Top Delivery"
@@ -145,43 +148,43 @@ export default function ExcluirContaPage() {
                 priority
               />
             </Link>
-            <h1 className="max-lg:font-b-display max-lg:text-[22px] max-lg:font-black max-lg:text-b-ink text-xl lg:text-3xl lg:font-extrabold lg:text-[#1F1B16] tracking-tight">
+            <h1 className="max-lg:font-b-display max-lg:text-[22px] max-lg:font-black max-lg:text-b-ink text-xl lg:font-b-display lg:text-lg lg:leading-6 lg:font-black lg:text-b-ink lg:self-end tracking-tight">
               Batata Top
             </h1>
-            <p className="text-xs font-bold max-lg:text-b-red lg:text-[#E3A008] uppercase tracking-wider mt-0.5 sm:mt-1">
+            <p className="text-xs font-bold max-lg:text-b-red lg:text-b-ink-secondary lg:normal-case lg:tracking-normal lg:font-semibold lg:mt-0 lg:self-start uppercase tracking-wider mt-0.5 sm:mt-1">
               Iacanga - SP
             </p>
-            <p className="text-xs sm:text-base max-lg:text-b-ink-secondary lg:text-[#6B635B] mt-1 sm:mt-2 font-medium">
+            <p className="text-xs sm:text-base max-lg:text-b-ink-secondary lg:col-span-2 lg:mt-5 lg:font-b-display lg:text-[40px] lg:leading-[48px] lg:font-black lg:tracking-[-0.5px] lg:text-b-ink mt-1 sm:mt-2 font-medium">
               Central de Privacidade e Exclusão de Dados
             </p>
           </header>
 
           {/* 2. Explicação Transparente (LGPD / Google Play) */}
-          <section className="space-y-2 sm:space-y-3 mb-4 lg:mb-8">
-            <div className="p-3 sm:p-4 max-lg:rounded-[14px] lg:rounded-xl max-lg:bg-b-cream lg:bg-[#FAFAF8] border max-lg:border-(--b-border) lg:border-[#E8E2D9] text-xs sm:text-sm leading-snug sm:leading-relaxed space-y-2 sm:space-y-3">
+          <section className="space-y-2 sm:space-y-3 mb-4 lg:mb-5">
+            <div className="p-3 sm:p-4 lg:p-5 max-lg:rounded-[14px] lg:rounded-[24px] max-lg:bg-b-cream lg:bg-[#FFF7E3] border max-lg:border-(--b-border) lg:border-(--b-border) text-xs sm:text-sm leading-snug sm:leading-relaxed space-y-2 sm:space-y-3">
               <div className="flex items-start gap-2.5 sm:gap-3">
-                <div className="p-1.5 max-lg:bg-[#FDE3E1] max-lg:text-b-red max-lg:rounded-full lg:bg-red-50 lg:text-red-600 lg:rounded-lg shrink-0 mt-0.5">
+                <div className="p-1.5 max-lg:bg-[#FDE3E1] max-lg:text-b-red max-lg:rounded-full lg:bg-red-50 lg:text-b-red lg:rounded-lg shrink-0 mt-0.5">
                   <Trash2 className="w-4 h-4" />
                 </div>
                 <div>
-                  <strong className="font-bold max-lg:text-b-ink lg:text-[#1F1B16] block">
+                  <strong className="font-bold max-lg:text-b-ink lg:text-b-ink block">
                     O que será permanentemente excluído:
                   </strong>
-                  <p className="max-lg:text-b-ink-secondary lg:text-[#6B635B] mt-0.5">
+                  <p className="max-lg:text-b-ink-secondary lg:text-b-ink-secondary mt-0.5">
                     Seus dados de perfil (nome, e-mail, telefone), histórico de endereços cadastrados, preferências de entrega e tokens de pagamento salvos.
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-start gap-2.5 sm:gap-3 pt-2 sm:pt-3 border-t border-[#E8E2D9]">
-                <div className="p-1.5 max-lg:bg-[#FFE7A1] max-lg:text-b-red max-lg:rounded-full lg:bg-amber-50 lg:text-[#C1440E] lg:rounded-lg shrink-0 mt-0.5">
+              <div className="flex items-start gap-2.5 sm:gap-3 pt-2 sm:pt-3 border-t border-[#E8E2D9] lg:border-(--b-border)">
+                <div className="p-1.5 max-lg:bg-[#FFE7A1] max-lg:text-b-red max-lg:rounded-full lg:bg-amber-50 lg:text-b-red lg:rounded-lg shrink-0 mt-0.5">
                   <FileText className="w-4 h-4" />
                 </div>
                 <div>
-                  <strong className="font-bold max-lg:text-b-ink lg:text-[#1F1B16] block">
+                  <strong className="font-bold max-lg:text-b-ink lg:text-b-ink block">
                     Retenção obrigatória por lei:
                   </strong>
-                  <p className="max-lg:text-b-ink-secondary lg:text-[#6B635B] mt-0.5">
+                  <p className="max-lg:text-b-ink-secondary lg:text-b-ink-secondary mt-0.5">
                     Registros fiscais e histórico de pedidos faturados serão arquivados pelo prazo legal de 5 anos (Marco Civil da Internet Art. 15 e Código Tributário Nacional).
                   </p>
                 </div>
@@ -204,37 +207,37 @@ export default function ExcluirContaPage() {
               </p>
             </div>
           ) : authLoading ? (
-            <div className="mb-4 sm:mb-8 p-4 sm:p-6 max-lg:rounded-[14px] lg:rounded-xl max-lg:bg-b-cream lg:bg-[#FAFAF8] border max-lg:border-(--b-border) lg:border-[#E8E2D9] flex items-center justify-center gap-2.5 text-sm font-medium max-lg:text-b-ink-secondary lg:text-[#6B635B]">
-              <Loader2 className="w-5 h-5 animate-spin max-lg:text-b-red lg:text-[#E3A008]" />
+            <div className="mb-4 sm:mb-8 p-4 sm:p-6 max-lg:rounded-[14px] lg:rounded-xl max-lg:bg-b-cream lg:bg-b-cream border max-lg:border-(--b-border) lg:border-(--b-border) flex items-center justify-center gap-2.5 text-sm font-medium max-lg:text-b-ink-secondary lg:text-b-ink-secondary">
+              <Loader2 className="w-5 h-5 animate-spin max-lg:text-b-red lg:text-b-red" />
               <span>Verificando sua sessão...</span>
             </div>
           ) : !user ? (
             <div className="mb-4 sm:mb-8 p-4 sm:p-6 max-lg:rounded-[14px] lg:rounded-xl max-lg:bg-[#FFF0C2] lg:bg-[#FFF7E8] border max-lg:border-transparent lg:border-[#F3D8A8] space-y-3 sm:space-y-4">
               <div className="flex items-start gap-3">
-                <div className="p-2 bg-white max-lg:text-b-red max-lg:rounded-full max-lg:border-transparent lg:text-[#C1440E] lg:rounded-lg border lg:border-[#F3D8A8] shrink-0 mt-0.5">
+                <div className="p-2 bg-white max-lg:text-b-red max-lg:rounded-full max-lg:border-transparent lg:text-b-red lg:rounded-lg border lg:border-[#F3D8A8] shrink-0 mt-0.5">
                   <ShieldAlert className="w-5 h-5" />
                 </div>
                 <div className="space-y-1">
-                  <h2 className="max-lg:font-b-display max-lg:text-[17px] max-lg:font-black max-lg:text-b-ink text-sm lg:text-base lg:font-extrabold lg:text-[#1F1B16]">
+                  <h2 className="max-lg:font-b-display max-lg:text-[17px] max-lg:font-black max-lg:text-b-ink text-sm lg:text-base lg:font-extrabold lg:text-b-ink">
                     Confirmação de identidade obrigatória
                   </h2>
-                  <p className="text-xs sm:text-sm max-lg:text-b-ink-secondary lg:text-[#6B635B] leading-relaxed">
+                  <p className="text-xs sm:text-sm max-lg:text-b-ink-secondary lg:text-b-ink-secondary leading-relaxed">
                     Por segurança e conformidade com a LGPD, você precisa estar conectado à sua conta para confirmar sua identidade antes de solicitar a exclusão e anonimização dos dados.
                   </p>
                 </div>
               </div>
               <Link
                 href="/login?returnUrl=/excluir-conta"
-                className="w-full max-lg:min-h-[52px] py-3.5 px-6 max-lg:rounded-b-pill max-lg:bg-b-red max-lg:shadow-b-card lg:rounded-xl lg:bg-[#E3A008] lg:hover:bg-[#C1440E] text-white font-extrabold text-sm sm:text-base lg:shadow-md transition-all duration-200 flex items-center justify-center gap-2 active:scale-[0.99]"
+                className="w-full max-lg:min-h-[52px] py-3.5 px-6 max-lg:rounded-b-pill max-lg:bg-b-red max-lg:shadow-b-card lg:rounded-full lg:bg-b-red lg:hover:bg-b-red-dark text-white font-extrabold text-sm sm:text-base lg:shadow-md transition-all duration-200 flex items-center justify-center gap-2 active:scale-[0.99]"
               >
                 <LogIn className="w-4 h-4" />
                 <span>Entrar na minha conta</span>
               </Link>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-4 mb-8">
+            <form onSubmit={handleSubmit} className="space-y-4 mb-8 lg:mb-5 lg:rounded-[28px] lg:bg-white lg:p-7 lg:shadow-b-card">
               <div>
-                <label htmlFor="identifier" className="block text-xs sm:text-sm font-bold max-lg:text-b-ink lg:text-[#1F1B16] mb-1.5">
+                <label htmlFor="identifier" className="block text-xs sm:text-sm font-bold max-lg:text-b-ink lg:text-b-ink mb-1.5">
                   E-mail ou WhatsApp cadastrado na conta
                 </label>
                 <input
@@ -244,14 +247,14 @@ export default function ExcluirContaPage() {
                   onChange={(e) => setIdentifier(e.target.value)}
                   required
                   placeholder="exemplo@email.com ou (14) 99999-9999"
-                  className="w-full px-4 py-3 max-lg:min-h-12 max-lg:rounded-[14px] max-lg:border-(--b-border) max-lg:text-b-ink max-lg:focus:ring-b-red/40 lg:rounded-xl border lg:border-[#E8E2D9] lg:text-[#1F1B16] bg-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#E3A008] focus:border-transparent transition-all text-sm font-medium"
+                  className="w-full px-4 py-3 max-lg:min-h-12 max-lg:rounded-[14px] max-lg:border-(--b-border) max-lg:text-b-ink max-lg:focus:ring-b-red/40 lg:rounded-xl border lg:border-(--b-border) lg:text-b-ink bg-white placeholder:text-gray-400 lg:placeholder:text-b-ink-muted focus:outline-none focus:ring-2 focus:ring-[#E3A008] lg:focus:ring-b-yellow focus:border-transparent transition-all text-sm font-medium"
                 />
               </div>
 
               {/* Custom Select Bonito e Moderno */}
               <div className="relative" ref={selectRef}>
-                <label className="block text-xs sm:text-sm font-bold max-lg:text-b-ink lg:text-[#1F1B16] mb-1.5">
-                  Motivo da solicitação <span className="font-normal max-lg:text-b-ink-secondary lg:text-[#6B635B]">(opcional)</span>
+                <label className="block text-xs sm:text-sm font-bold max-lg:text-b-ink lg:text-b-ink mb-1.5">
+                  Motivo da solicitação <span className="font-normal max-lg:text-b-ink-secondary lg:text-b-ink-secondary">(opcional)</span>
                 </label>
                 
                 <button
@@ -259,19 +262,19 @@ export default function ExcluirContaPage() {
                   onClick={() => setIsOpenSelect(!isOpenSelect)}
                   className={`w-full px-4 py-3 max-lg:min-h-12 max-lg:rounded-[14px] lg:rounded-xl border bg-white text-left text-sm font-medium flex items-center justify-between transition-all cursor-pointer ${
                     isOpenSelect 
-                      ? "max-lg:border-b-red max-lg:ring-b-red/15 lg:border-[#E3A008] ring-2 lg:ring-[#E3A008]/20 shadow-sm" 
-                      : "max-lg:border-(--b-border) lg:border-[#E8E2D9] lg:hover:border-gray-300"
+                      ? "max-lg:border-b-red max-lg:ring-b-red/15 lg:border-b-yellow ring-2 lg:ring-b-yellow/20 shadow-sm" 
+                      : "max-lg:border-(--b-border) lg:border-(--b-border) lg:hover:border-gray-300"
                   }`}
                 >
-                  <span className={selectedReasonObj ? "max-lg:text-b-ink lg:text-[#1F1B16] font-semibold" : "text-gray-400"}>
+                  <span className={selectedReasonObj ? "max-lg:text-b-ink lg:text-b-ink font-semibold" : "text-gray-400 lg:text-b-ink-muted"}>
                     {selectedReasonObj ? selectedReasonObj.label : "Selecione um motivo..."}
                   </span>
-                  <ChevronDown className={`w-4 h-4 max-lg:text-b-ink-secondary lg:text-[#6B635B] transition-transform duration-200 ${isOpenSelect ? "rotate-180 max-lg:text-b-red lg:text-[#E3A008]" : ""}`} />
+                  <ChevronDown className={`w-4 h-4 max-lg:text-b-ink-secondary lg:text-b-ink-secondary transition-transform duration-200 ${isOpenSelect ? "rotate-180 max-lg:text-b-red lg:text-b-red" : ""}`} />
                 </button>
 
                 {/* Dropdown Menu Estilizado */}
                 {isOpenSelect && (
-                  <div className="absolute z-30 left-0 right-0 mt-2 bg-white border max-lg:border-(--b-border) lg:border-[#E8E2D9] max-lg:rounded-[20px] lg:rounded-2xl shadow-xl overflow-hidden py-1.5 animate-in fade-in zoom-in-95 duration-150">
+                  <div className="absolute z-30 left-0 right-0 mt-2 bg-white border max-lg:border-(--b-border) lg:border-(--b-border) max-lg:rounded-[20px] lg:rounded-2xl shadow-xl overflow-hidden py-1.5 animate-in fade-in zoom-in-95 duration-150">
                     {REASON_OPTIONS.map((opt) => {
                       const isSelected = reason === opt.value
                       return (
@@ -284,12 +287,12 @@ export default function ExcluirContaPage() {
                           }}
                           className={`w-full px-4 py-2.5 text-left text-xs sm:text-sm flex items-center justify-between transition-colors cursor-pointer ${
                             isSelected 
-                              ? "max-lg:bg-[#FFF0C2] max-lg:text-b-red max-lg:font-extrabold lg:bg-[#FFF7E8] lg:text-[#C1440E] lg:font-bold" 
-                              : "max-lg:text-b-ink lg:text-[#1F1B16] lg:hover:bg-[#F7F4EF]"
+                              ? "max-lg:bg-[#FFF0C2] max-lg:text-b-red max-lg:font-extrabold lg:bg-[#FFF7E8] lg:text-b-red lg:font-bold" 
+                              : "max-lg:text-b-ink lg:text-b-ink lg:hover:bg-b-cream"
                           }`}
                         >
                           <span>{opt.label}</span>
-                          {isSelected && <Check className="w-4 h-4 max-lg:text-b-red lg:text-[#C1440E] shrink-0" />}
+                          {isSelected && <Check className="w-4 h-4 max-lg:text-b-red lg:text-b-red shrink-0" />}
                         </button>
                       )
                     })}
@@ -298,8 +301,8 @@ export default function ExcluirContaPage() {
               </div>
 
               <div>
-                <label htmlFor="confirm-delete" className="block text-xs sm:text-sm font-bold max-lg:text-b-ink lg:text-[#1F1B16] mb-1.5">
-                  Digite <span className="max-lg:text-b-red lg:text-red-600 font-black">EXCLUIR</span> para confirmar
+                <label htmlFor="confirm-delete" className="block text-xs sm:text-sm font-bold max-lg:text-b-ink lg:text-b-ink mb-1.5">
+                  Digite <span className="max-lg:text-b-red lg:text-b-red font-black">EXCLUIR</span> para confirmar
                 </label>
                 <input
                   type="text"
@@ -309,12 +312,12 @@ export default function ExcluirContaPage() {
                   required
                   placeholder="EXCLUIR"
                   autoComplete="off"
-                  className="w-full px-4 py-3 max-lg:min-h-12 max-lg:rounded-[14px] max-lg:border-(--b-border) max-lg:text-b-ink max-lg:focus:ring-b-red/40 lg:rounded-xl border lg:border-[#E8E2D9] lg:text-[#1F1B16] bg-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#E3A008] focus:border-transparent transition-all text-sm font-bold uppercase tracking-wider"
+                  className="w-full px-4 py-3 max-lg:min-h-12 max-lg:rounded-[14px] max-lg:border-(--b-border) max-lg:text-b-ink max-lg:focus:ring-b-red/40 lg:rounded-xl border lg:border-(--b-border) lg:text-b-ink bg-white placeholder:text-gray-400 lg:placeholder:text-b-ink-muted focus:outline-none focus:ring-2 focus:ring-[#E3A008] lg:focus:ring-b-yellow focus:border-transparent transition-all text-sm font-bold uppercase tracking-wider"
                 />
               </div>
 
               <div>
-                <label htmlFor="confirm-password" className="block text-xs sm:text-sm font-medium max-lg:text-b-ink-secondary lg:text-[#6B635B] mb-1.5">
+                <label htmlFor="confirm-password" className="block text-xs sm:text-sm font-medium max-lg:text-b-ink-secondary lg:text-b-ink-secondary mb-1.5">
                   Tem senha cadastrada? Digite para confirmar <span className="font-normal">(opcional)</span>
                 </label>
                 <input
@@ -323,7 +326,7 @@ export default function ExcluirContaPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   autoComplete="current-password"
-                  className="w-full px-4 py-3 min-h-11 max-lg:min-h-12 max-lg:rounded-[14px] max-lg:border-(--b-border) max-lg:text-b-ink max-lg:focus:ring-b-red/40 lg:rounded-xl border lg:border-[#E8E2D9] lg:text-[#1F1B16] bg-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#E3A008] focus:border-transparent transition-all text-sm font-medium"
+                  className="w-full px-4 py-3 min-h-11 max-lg:min-h-12 max-lg:rounded-[14px] max-lg:border-(--b-border) max-lg:text-b-ink max-lg:focus:ring-b-red/40 lg:rounded-xl border lg:border-(--b-border) lg:text-b-ink bg-white placeholder:text-gray-400 lg:placeholder:text-b-ink-muted focus:outline-none focus:ring-2 focus:ring-[#E3A008] lg:focus:ring-b-yellow focus:border-transparent transition-all text-sm font-medium"
                 />
               </div>
 
@@ -335,7 +338,7 @@ export default function ExcluirContaPage() {
                       type="button"
                       onClick={handleReauth}
                       disabled={reauthLoading}
-                      className="w-full min-h-11 py-2.5 px-4 max-lg:rounded-b-pill lg:rounded-xl bg-white border max-lg:border-[1.5px] max-lg:border-b-red/40 max-lg:text-b-red lg:border-red-300 lg:text-red-800 font-extrabold text-sm flex items-center justify-center gap-2 disabled:opacity-60 active:scale-[0.99]"
+                      className="w-full min-h-11 py-2.5 px-4 max-lg:rounded-b-pill lg:rounded-full bg-white border max-lg:border-[1.5px] max-lg:border-b-red/40 max-lg:text-b-red lg:border-red-300 lg:text-red-800 font-extrabold text-sm flex items-center justify-center gap-2 disabled:opacity-60 active:scale-[0.99]"
                     >
                       {reauthLoading ? (
                         <>
@@ -356,7 +359,7 @@ export default function ExcluirContaPage() {
               <button
                 type="submit"
                 disabled={loading || !isConfirmed || !identifier.trim()}
-                className="w-full max-lg:min-h-[52px] py-3.5 px-6 max-lg:rounded-b-pill max-lg:bg-b-red max-lg:shadow-b-card lg:rounded-xl lg:bg-[#E3A008] lg:hover:bg-[#C1440E] text-white font-extrabold text-sm sm:text-base lg:shadow-md transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.99] mt-2"
+                className="w-full max-lg:min-h-[52px] py-3.5 px-6 max-lg:rounded-b-pill max-lg:bg-b-red max-lg:shadow-b-card lg:rounded-full lg:bg-b-red lg:hover:bg-b-red-dark text-white font-extrabold text-sm sm:text-base lg:shadow-md transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.99] mt-2"
               >
                 {loading ? (
                   <>
@@ -371,24 +374,24 @@ export default function ExcluirContaPage() {
           )}
 
           {/* 4. Instruções Alternativas / Suporte */}
-          <section className="border-t max-lg:border-(--b-border) lg:border-[#E8E2D9] pt-6">
-            <h2 className="text-[11px] font-bold uppercase tracking-wider max-lg:text-b-ink-secondary lg:text-[#6B635B] mb-3">
+          <section className="border-t max-lg:border-(--b-border) lg:border-0 lg:rounded-[24px] lg:bg-b-yellow lg:p-6 pt-6">
+            <h2 className="text-[11px] font-bold uppercase tracking-wider max-lg:text-b-ink-secondary lg:text-sm lg:normal-case lg:tracking-normal lg:font-extrabold lg:text-b-ink mb-3">
               Outras formas de solicitar a exclusão
             </h2>
-            <div className="space-y-2.5 text-xs sm:text-sm max-lg:text-b-ink-secondary lg:text-[#6B635B]">
+            <div className="space-y-2.5 text-xs sm:text-sm max-lg:text-b-ink-secondary lg:text-b-ink">
               <div className="flex items-center gap-2.5">
-                <Smartphone className="w-4 h-4 max-lg:text-b-red lg:text-[#E3A008] shrink-0" />
+                <Smartphone className="w-4 h-4 max-lg:text-b-red lg:text-b-red shrink-0" />
                 <span>
                   Diretamente no app: Menu <strong>Perfil &gt; Segurança &gt; Excluir Conta</strong>
                 </span>
               </div>
               <div className="flex items-center gap-2.5">
-                <Mail className="w-4 h-4 max-lg:text-b-red lg:text-[#E3A008] shrink-0" />
+                <Mail className="w-4 h-4 max-lg:text-b-red lg:text-b-red shrink-0" />
                 <span>
                   Via e-mail de suporte:{" "}
                   <a 
                     href="mailto:maraysis9010@gmail.com" 
-                    className="max-lg:text-b-ink lg:text-[#1F1B16] font-bold underline lg:hover:text-[#C1440E] transition-colors"
+                    className="max-lg:text-b-ink lg:text-b-ink font-bold underline lg:hover:text-b-red transition-colors"
                   >
                     maraysis9010@gmail.com
                   </a>
@@ -400,19 +403,22 @@ export default function ExcluirContaPage() {
         </div>
       </main>
 
+      {/* Redesign B desktop (>= 1024px): rodapé "queijo derretido" (mesmos links legais) */}
+      <DesktopFooterB />
+
       {/* 5. Rodapé */}
-      <footer className="text-center text-xs max-lg:font-semibold max-lg:text-b-ink-secondary lg:text-[#6B635B] py-6 max-lg:px-5 space-y-2 max-w-xl mx-auto w-full">
+      <footer className="text-center text-xs max-lg:font-semibold max-lg:text-b-ink-secondary lg:text-b-ink-secondary py-6 max-lg:px-5 space-y-2 max-w-xl mx-auto w-full lg:hidden">
         <div className="flex justify-center items-center gap-4 font-semibold">
-          <Link href="/privacidade" className="hover:text-[#1F1B16] transition-colors">
+          <Link href="/privacidade" className="hover:text-[#1F1B16] lg:hover:text-b-ink transition-colors">
             Política de Privacidade
           </Link>
           <span>•</span>
-          <Link href="/termos" className="hover:text-[#1F1B16] transition-colors">
+          <Link href="/termos" className="hover:text-[#1F1B16] lg:hover:text-b-ink transition-colors">
             Termos de Uso
           </Link>
         </div>
         <p>© {new Date().getFullYear()} Batata Top • Delivery de Batata Recheada • Iacanga - SP.</p>
-        <p className="text-[10px] max-lg:text-b-ink-muted lg:text-gray-400">Todos os direitos reservados.</p>
+        <p className="text-[10px] max-lg:text-b-ink-muted lg:text-b-ink-muted">Todos os direitos reservados.</p>
       </footer>
     </div>
   )

@@ -28,6 +28,7 @@ import { StepEntrega } from "@/components/checkout/step-entrega"
 import { StepPagamento, type InstallmentOption } from "@/components/checkout/step-pagamento"
 import { CheckoutSkeleton } from "@/components/skeletons/checkout-skeleton"
 import { AddressModal } from "@/components/address-modal"
+import { DesktopHeaderB, DesktopFooterB } from "@/components/desktop-b-chrome"
 import { AddToCartDialog } from "@/components/add-to-cart-dialog"
 
 const MIN_ORDER_VALUE = 20.0
@@ -1297,8 +1298,13 @@ export default function CheckoutPage() {
   // ─── Sacola Vazia (Copiado do App) ──────────────────────────────────────────
   if (items.length === 0) {
     return (
-      <div className="min-h-screen flex flex-col bg-[#F7F4EF] max-lg:bg-b-cream max-lg:font-b-body">
-        <main className="flex-1 flex flex-col items-center justify-center p-6 text-center max-w-md mx-auto">
+      <div className="min-h-screen flex flex-col bg-b-cream font-b-body">
+        <DesktopHeaderB />
+        {/* Redesign B desktop (>= 1024px): título da página + card branco centralizado */}
+        <p aria-hidden="true" className="hidden lg:block w-full max-w-[880px] mx-auto pt-10 font-b-display text-[52px] leading-[60px] tracking-[-0.5px] text-b-ink">
+          Sacola
+        </p>
+        <main className="flex-1 flex flex-col items-center justify-center p-6 text-center max-w-md mx-auto lg:flex-none lg:w-full lg:max-w-[880px] lg:mt-6 lg:mb-24 lg:py-14 lg:rounded-[32px] lg:bg-white lg:shadow-[0_6px_14px_rgb(36_18_10/0.08)]">
           <div className="relative w-[200px] h-[200px] mb-4">
             <Image
               src="/assets/pedidos.png"
@@ -1309,16 +1315,17 @@ export default function CheckoutPage() {
               priority
             />
           </div>
-          <h2 className="text-[18px] font-bold text-[#1F1B16] mb-2 max-lg:font-b-display max-lg:font-black max-lg:text-2xl max-lg:leading-[30px] max-lg:text-b-ink">Sua sacola está vazia</h2>
-          <p className="text-[14px] text-[#6B6157] text-center leading-5 mb-6 max-w-xs max-lg:font-semibold max-lg:text-b-ink-secondary">
+          <h2 className="mb-2 font-b-display font-black text-2xl leading-[30px] text-b-ink">Sua sacola está vazia</h2>
+          <p className="text-[14px] text-center leading-5 mb-6 max-w-xs font-semibold text-b-ink-secondary">
             Que tal adicionar algumas deliciosas batatas recheadas para começar?
           </p>
           <Link href="/cardapio">
-            <button className="bg-[#E3A008] hover:bg-[#B5860A] active:scale-[0.98] text-[#1F1B16] font-bold text-[15px] px-6 py-3 rounded-lg shadow-sm transition-all cursor-pointer max-lg:min-h-[52px] max-lg:px-8 max-lg:rounded-[26px] max-lg:bg-b-red max-lg:hover:bg-b-red-dark max-lg:text-white max-lg:font-extrabold max-lg:shadow-b-card b-press">
+            <button className="active:scale-[0.98] text-[15px] px-6 py-3 transition-all cursor-pointer max-lg:min-h-[52px] max-lg:px-8 rounded-[26px] bg-b-red hover:bg-b-red-dark text-white font-extrabold shadow-b-card b-press lg:min-h-[54px] lg:px-7 lg:text-base lg:font-black lg:bg-b-yellow lg:hover:bg-[#F2B800] lg:text-b-ink">
               Ver Cardápio
             </button>
           </Link>
         </main>
+        <DesktopFooterB />
       </div>
     )
   }
@@ -1329,7 +1336,9 @@ export default function CheckoutPage() {
     : ""
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F4EF] text-[#1F1B16] max-lg:bg-b-cream max-lg:text-b-ink max-lg:font-b-body">
+    <div className="min-h-screen flex flex-col bg-b-cream text-b-ink font-b-body">
+      {/* Redesign B desktop (>= 1024px): header global com queijo; no mobile não monta */}
+      <DesktopHeaderB />
       {/* 1. Stepper e Cabeçalho do Checkout */}
       <CartHeader
         step={step}
@@ -1339,10 +1348,12 @@ export default function CheckoutPage() {
       />
 
       {/* 2. Conteúdo Centralizado Mobile-First */}
-      <main className="flex-1 max-w-xl w-full mx-auto px-4 py-5 max-lg:px-5 max-lg:pt-[68px]">
+      {/* Redesign B desktop (>= 1024px): duas colunas, conteúdo da etapa + card de resumo à direita */}
+      <main className="flex-1 max-w-xl w-full mx-auto px-4 py-5 max-lg:px-5 max-lg:pt-[68px] lg:max-w-[1440px] lg:px-8 lg:pt-0 lg:pb-24 xl:px-20 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-7 xl:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="lg:min-w-0">
         {/* Banner de Erro Global se houver */}
         {errorMessage && (
-          <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-2xl flex items-center gap-3 text-xs lg:text-sm font-bold text-red-600 animate-in fade-in max-lg:bg-[#FDE3E1] max-lg:border-[#F2A7A3] max-lg:rounded-[14px] max-lg:text-b-red-dark max-lg:text-[13px] max-lg:font-extrabold">
+          <div className="mb-4 p-4 border flex items-center gap-3 lg:text-sm animate-in fade-in bg-[#FDE3E1] border-[#F2A7A3] rounded-[14px] text-b-red-dark text-[13px] font-extrabold leading-[calc(1/0.75)]">
             <AlertCircle className="w-5 h-5 flex-shrink-0" />
             <span>{errorMessage}</span>
           </div>
@@ -1453,18 +1464,23 @@ export default function CheckoutPage() {
             appliedCoupon={appliedCoupon}
           />
         )}
+        </div>
+
+        {/* 3. Barra Inferior Fixa de Ação (< 1024px) / card de resumo na coluna direita (>= 1024px) */}
+        <CartFooter
+          step={step}
+          total={finalTotal}
+          itemCount={totalItemCount}
+          deliveryType={deliveryType}
+          deliveryFee={currentDeliveryFee}
+          isSubmitting={isSubmitting}
+          onContinue={handleNextStep}
+          subtotal={subtotal}
+          discountAmount={discountAmount}
+        />
       </main>
 
-      {/* 3. Barra Inferior Fixa de Ação */}
-      <CartFooter
-        step={step}
-        total={finalTotal}
-        itemCount={totalItemCount}
-        deliveryType={deliveryType}
-        deliveryFee={currentDeliveryFee}
-        isSubmitting={isSubmitting}
-        onContinue={handleNextStep}
-      />
+      <DesktopFooterB />
 
       {/* 4. Trava de Pedido Mínimo */}
       <MinOrderSheet

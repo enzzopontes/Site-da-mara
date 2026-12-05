@@ -35,8 +35,18 @@ export interface ProductCardProps {
   product: ProductCardItem
   rank?: 1 | 2 | 3 | null
   isMostRequested?: boolean
-  /** "b-mini", "b-row" e "b-menu" = redesign B (mobile < 1024px), mesmas regras de preço e diálogo. */
-  layout?: "vertical" | "horizontal" | "b-mini" | "b-row" | "b-menu"
+  /** "b-mini", "b-row" e "b-menu" = redesign B (mobile < 1024px), mesmas regras de preço e diálogo.
+   *  "b-desk-*" = redesign B no desktop (>= 1024px): tile (Destaques), menu (Cardápio), row (listas) e float (foto da Início). */
+  layout?:
+    | "vertical"
+    | "horizontal"
+    | "b-mini"
+    | "b-row"
+    | "b-menu"
+    | "b-desk-tile"
+    | "b-desk-menu"
+    | "b-desk-row"
+    | "b-desk-float"
   className?: string
   categoryRules?: { allowsAddons?: boolean; allowsNotes?: boolean }
 }
@@ -300,6 +310,165 @@ export function ProductCard({
                 <Plus className="h-[22px] w-[22px]" />
               </span>
             </>
+          )}
+        </button>
+        {addDialog}
+      </>
+    )
+  }
+
+  // =========================================================================
+  // REDESIGN B · DESKTOP (>= 1024px), fiel ao Figma "Site desktop · B".
+  // Mesmas regras de preço, promoção e diálogo dos outros layouts.
+  // =========================================================================
+  if (layout === "b-desk-tile" || layout === "b-desk-menu" || layout === "b-desk-row" || layout === "b-desk-float") {
+    const description = product.description?.trim() ?? ""
+    const photo = (sizeClass: string) =>
+      imageUrl ? (
+        <>
+          {!imageLoaded && !imageError && <Skeleton className="absolute inset-0 h-full w-full rounded-none" />}
+          <img
+            src={imageUrl}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            onLoad={() => setImageLoaded(true)}
+            onError={() => setImageError(true)}
+            className={`${sizeClass} object-cover ${!imageLoaded ? "opacity-0" : "opacity-100 transition-opacity duration-300"}`}
+          />
+        </>
+      ) : (
+        <img src="/ui/placeholder.jpg" alt="" className={`${sizeClass} object-cover`} />
+      )
+    const plusButton = (size: "sm" | "md" | "lg") => (
+      <span
+        aria-hidden="true"
+        className={`flex shrink-0 items-center justify-center rounded-full bg-b-red text-white transition-transform duration-150 group-hover:scale-105 motion-reduce:transition-none ${
+          size === "sm" ? "h-10 w-10" : size === "md" ? "h-[42px] w-[42px]" : "h-11 w-11"
+        }`}
+      >
+        <Plus className={size === "lg" ? "h-[22px] w-[22px]" : size === "md" ? "h-[21px] w-[21px]" : "h-5 w-5"} strokeWidth={2.5} />
+      </span>
+    )
+    const priceBlock = (sizeClass: string) => (
+      <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+        <span className={`${sizeClass} font-black text-b-red`}>{formatBRL(currentPrice)}</span>
+        {hasDiscount && (
+          <span className="text-[13px] leading-4 font-bold text-b-ink-muted line-through">
+            {formatBRL(effectiveOriginalPrice)}
+          </span>
+        )}
+        {hasDiscount && discountPercentage && discountPercentage > 0 ? (
+          <span className="self-center rounded-full bg-b-green px-1.5 py-0.5 text-[11px] leading-[13px] font-black text-white">
+            -{discountPercentage}%
+          </span>
+        ) : null}
+      </span>
+    )
+    const badge = badgeLabel ? (
+      <span className="absolute top-3 left-3 z-[1] inline-flex items-center gap-1 rounded-full bg-b-yellow px-2.5 py-1 text-[11px] leading-[13px] font-black text-b-ink shadow-b-card">
+        {badgeLabel === "Mais pedido" || rank === 1 ? (
+          <Flame className="h-3 w-3 fill-current" aria-hidden="true" />
+        ) : (
+          <Sparkles className="h-3 w-3" aria-hidden="true" />
+        )}
+        {badgeLabel}
+      </span>
+    ) : null
+    const cardBase = `group relative w-full text-left font-b-body cursor-pointer bg-white shadow-[0_6px_9px_rgb(36_18_10/0.09)] transition-shadow duration-200 hover:shadow-[0_12px_22px_rgb(36_18_10/0.14)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-b-red focus-visible:ring-offset-2 focus-visible:ring-offset-b-cream motion-reduce:transition-none`
+
+    if (layout === "b-desk-float") {
+      // Cartão flutuante sobre a foto em destaque da Início (nome, preço e "+").
+      return (
+        <>
+          <button
+            type="button"
+            onClick={handleAddClick}
+            aria-label={`Adicionar ${product.name}, ${formatBRL(currentPrice)}`}
+            className={`${cardBase} flex w-auto max-w-[300px] items-center gap-3.5 rounded-[22px] py-3 pl-4 pr-3 shadow-[0_18px_24px_rgb(36_18_10/0.22)] hover:shadow-[0_22px_30px_rgb(36_18_10/0.26)] ${className}`}
+          >
+            <span className="flex min-w-0 flex-col gap-0.5">
+              <span className="truncate font-b-display text-lg leading-[22px] text-b-ink">{product.name}</span>
+              {priceBlock("text-base leading-5")}
+            </span>
+            {plusButton("sm")}
+          </button>
+          {addDialog}
+        </>
+      )
+    }
+
+    if (layout === "b-desk-row") {
+      // Linha das listas "mais pedidos" da Início: foto 104px, nome, descrição e preço.
+      return (
+        <>
+          <button
+            type="button"
+            onClick={handleAddClick}
+            aria-label={`${product.name}, ${formatBRL(currentPrice)}`}
+            className={`${cardBase} flex items-center gap-[18px] rounded-[24px] p-3.5 ${className}`}
+          >
+            <span className="relative block h-[104px] w-[104px] shrink-0 overflow-hidden rounded-[18px] bg-b-cream-dark">
+              {photo("h-full w-full")}
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col gap-[5px]">
+              {badgeLabel && (
+                <span className="inline-flex w-fit items-center gap-1 rounded-full bg-b-yellow px-2 py-0.5 text-[11px] leading-[13px] font-black text-b-ink">
+                  {badgeLabel}
+                </span>
+              )}
+              <span className="truncate font-b-display text-xl leading-6 text-b-ink">{product.name}</span>
+              {description ? (
+                <span className="truncate text-sm leading-[19px] font-semibold text-b-ink-secondary">{description}</span>
+              ) : null}
+              {priceBlock("text-[17px] leading-[23px]")}
+            </span>
+            {plusButton("lg")}
+          </button>
+          {addDialog}
+        </>
+      )
+    }
+
+    const isMenu = layout === "b-desk-menu"
+    // Tile dos Destaques (Início) e card do Cardápio: foto em cima, texto e "+" embaixo.
+    return (
+      <>
+        <button
+          type="button"
+          onClick={handleAddClick}
+          aria-label={`${product.name}, ${formatBRL(currentPrice)}`}
+          className={`${cardBase} flex h-full flex-col rounded-[26px] px-3 pt-3 ${isMenu ? "gap-3 pb-4" : "gap-3.5 pb-[18px]"} ${className}`}
+        >
+          <span
+            className={`relative block w-full shrink-0 overflow-hidden rounded-[18px] bg-b-cream-dark ${
+              isMenu ? "h-[180px]" : "h-[190px]"
+            }`}
+          >
+            {badge}
+            {photo("h-full w-full transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100")}
+          </span>
+          {isMenu ? (
+            <>
+              <span className="flex min-w-0 flex-col gap-1 px-1.5">
+                <span className="line-clamp-2 font-b-display text-xl leading-[25px] text-b-ink">{product.name}</span>
+                {description ? (
+                  <span className="line-clamp-2 text-sm leading-[19px] font-semibold text-b-ink-secondary">{description}</span>
+                ) : null}
+              </span>
+              <span className="mt-auto flex items-center justify-between gap-3 pl-1.5 pr-1.5">
+                {priceBlock("text-lg leading-[25px]")}
+                {plusButton("md")}
+              </span>
+            </>
+          ) : (
+            <span className="mt-auto flex items-center justify-between gap-3 px-1.5">
+              <span className="flex min-w-0 flex-col gap-1">
+                <span className="truncate font-b-display text-[19px] leading-6 text-b-ink">{product.name}</span>
+                {priceBlock("text-base leading-[22px]")}
+              </span>
+              {plusButton("md")}
+            </span>
           )}
         </button>
         {addDialog}

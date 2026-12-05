@@ -27,8 +27,8 @@ export interface FeaturedProductsProps {
   topBatatasNames?: string[]
   topMacarraoNames?: string[]
   afterFeaturedSlot?: ReactNode
-  /** "b" = redesign B (mobile < 1024px). */
-  variant?: "default" | "b"
+  /** "b" = redesign B (mobile < 1024px); "b-desktop" = redesign B no desktop (>= 1024px). */
+  variant?: "default" | "b" | "b-desktop"
   className?: string
 }
 
@@ -148,6 +148,151 @@ export function FeaturedProducts({
   const isEmpty = allAvailableProducts.length === 0 && !loadError
   const hasTopBlocks = isLoadErrorEmpty || isEmpty || displayFeatured.length > 0
   const hasBottomBlocks = displayPromos.length > 0 || effectiveSections.length > 0 || !isLoadErrorEmpty
+
+  // ── Redesign B desktop (>= 1024px), fiel ao Figma "Desktop · Início" ──
+  if (variant === "b-desktop") {
+    const sectionTitle = (title: string, href?: string, actionLabel = "Ver todos", badgeText?: string | null, badgeColor?: string | null, desc?: string | null) => (
+      <div className="flex flex-col gap-1">
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <h2 className="min-w-0 font-b-display text-[32px] leading-10 tracking-[-0.3px] text-b-ink">{title}</h2>
+            {badgeText ? (
+              <span
+                className="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-black uppercase tracking-[0.3px] text-white"
+                style={{ backgroundColor: badgeColor || "var(--b-red)" }}
+              >
+                {badgeText}
+              </span>
+            ) : null}
+          </div>
+          {href ? (
+            <Link
+              href={href}
+              className="shrink-0 rounded text-[15px] leading-5 font-extrabold text-b-red hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-b-red"
+            >
+              {actionLabel}
+            </Link>
+          ) : null}
+        </div>
+        {desc ? <p className="text-[15px] leading-5 font-bold text-b-ink-secondary">{desc}</p> : null}
+      </div>
+    )
+
+    return (
+      <div className={`mx-auto flex w-full max-w-[1440px] flex-col gap-16 px-8 pt-16 pb-[88px] font-b-body xl:px-20 ${className}`.trim()}>
+        {(isLoadErrorEmpty || isEmpty || displayFeatured.length > 0) && (
+          <ScrollReveal as="section" className="flex flex-col gap-5">
+            {sectionTitle("Destaques", "/cardapio")}
+            {isLoadErrorEmpty || isEmpty ? (
+              <div
+                role={isLoadErrorEmpty ? "alert" : undefined}
+                className="flex flex-col items-center gap-2 rounded-[26px] border border-(--b-border) bg-white p-8 text-center"
+              >
+                {isLoadErrorEmpty ? (
+                  <AlertCircle className="h-8 w-8 text-b-red" aria-hidden="true" />
+                ) : (
+                  <UtensilsCrossed className="h-8 w-8 text-b-cardboard" aria-hidden="true" />
+                )}
+                <p className="text-base leading-5 font-extrabold text-b-ink">
+                  {isLoadErrorEmpty ? "Não foi possível carregar o cardápio agora" : "Cardápio em atualização"}
+                </p>
+                <p className="text-sm leading-5 font-semibold text-b-ink-secondary">
+                  {isLoadErrorEmpty
+                    ? "Tente novamente em alguns instantes para ver nossos produtos."
+                    : "Em breve novos pratos disponíveis."}
+                </p>
+                {isLoadErrorEmpty && (
+                  <button
+                    type="button"
+                    onClick={() => window.location.reload()}
+                    className="mt-1 inline-flex min-h-10 items-center gap-1.5 rounded-full bg-b-red px-5 text-sm leading-5 font-extrabold text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-b-red focus-visible:ring-offset-2"
+                  >
+                    <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                    Tentar novamente
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="grid grid-cols-3 gap-5 xl:grid-cols-4">
+                {displayFeatured.map((product) => (
+                  <ProductCard
+                    key={`bd-feat-${product.id}`}
+                    product={product}
+                    layout="b-desk-tile"
+                    isMostRequested={Boolean(mostRequestedProductId && product.id === mostRequestedProductId)}
+                    categoryRules={categoryRulesBySlug?.[normalizeLegacyCategorySlug(product.category)]}
+                  />
+                ))}
+              </div>
+            )}
+          </ScrollReveal>
+        )}
+
+        {afterFeaturedSlot}
+
+        {displayPromos.length > 0 && (
+          <section className="flex flex-col gap-4">
+            <ScrollReveal>{sectionTitle("Promoções Imperdíveis", "/cardapio", "Aproveitar ofertas")}</ScrollReveal>
+            <div className="grid grid-cols-2 gap-x-10 gap-y-4">
+              {displayPromos.map((product) => (
+                <ScrollReveal key={`bd-promo-${product.id}`} className="grid">
+                  <ProductCard
+                    product={product}
+                    layout="b-desk-row"
+                    categoryRules={categoryRulesBySlug?.[normalizeLegacyCategorySlug(product.category)]}
+                  />
+                </ScrollReveal>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {effectiveSections.length > 0 && (
+          <div className="grid grid-cols-2 items-start gap-x-10 gap-y-16">
+            {effectiveSections.map((section) => {
+              const cat = section.category
+              const slugNorm = normalizeLegacyCategorySlug(cat.slug)
+              const title =
+                slugNorm === "batata"
+                  ? "Batatas Recheadas Mais Pedidas"
+                  : slugNorm === "macarrao"
+                  ? "Massas e Macarrão Mais Pedidos"
+                  : section.showRanking
+                  ? `${cat.name} Mais Pedidos`
+                  : cat.name
+              return (
+                <section
+                  key={`bd-${cat.id}`}
+                  className="flex min-w-0 flex-col gap-4 scroll-mt-[180px]"
+                >
+                  <ScrollReveal>
+                    {sectionTitle(
+                      title,
+                      `/cardapio?category=${encodeURIComponent(cat.slug)}`,
+                      "Ver todos",
+                      cat.badge_text,
+                      cat.badge_color,
+                      cat.description,
+                    )}
+                  </ScrollReveal>
+                  {section.products.map((product) => (
+                    <ScrollReveal key={`bd-${cat.id}-${product.id}`}>
+                      <ProductCard
+                        product={product}
+                        layout="b-desk-row"
+                        isMostRequested={Boolean(mostRequestedProductId && product.id === mostRequestedProductId)}
+                        categoryRules={{ allowsAddons: cat.allows_addons, allowsNotes: cat.allows_notes }}
+                      />
+                    </ScrollReveal>
+                  ))}
+                </section>
+              )
+            })}
+          </div>
+        )}
+      </div>
+    )
+  }
 
   // ── Redesign B (port de Batatop-app/app/index.js) ──
   if (variant === "b") {

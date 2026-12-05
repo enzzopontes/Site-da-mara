@@ -332,6 +332,8 @@ export function CartBar() {
         </Link>
       </div>
     </aside>
+    {/* Desktop: espaço no fim da página do tamanho da barra fixa, para ela não cobrir os links jurídicos do rodapé */}
+    <div aria-hidden="true" className="max-lg:hidden h-[73px] bg-b-red" />
     </>
   )
 }

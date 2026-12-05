@@ -1,11 +1,15 @@
 "use client"
 
 import { useState } from "react"
-import { ChevronLeft, Trash2 } from "lucide-react"
+import { Check, ChevronLeft, Trash2 } from "lucide-react"
 import { ClearCartDialog } from "@/components/checkout/clear-cart-dialog"
 import { MeltDrips } from "@/components/melt-drips"
 
 export type CheckoutStep = "itens" | "entrega" | "pagamento"
+
+// Redesign B desktop: nomes das etapas (título grande + pílulas)
+const STEP_ORDER: CheckoutStep[] = ["itens", "entrega", "pagamento"]
+const STEP_LABELS: Record<CheckoutStep, string> = { itens: "Sacola", entrega: "Entrega", pagamento: "Pagamento" }
 
 interface CartHeaderProps {
   step: CheckoutStep
@@ -37,20 +41,20 @@ export function CartHeader({ step, onBack, onClear, canClear = true }: CartHeade
 
   return (
     <>
-      <header className="sticky top-0 z-30 bg-white border-b border-[#ECE7E0] shadow-xs max-lg:bg-b-red max-lg:border-b-0 max-lg:shadow-none max-lg:font-b-body">
+      <header className="sticky top-0 z-30 border-[#ECE7E0] bg-b-red border-b-0 shadow-none font-b-body lg:static lg:z-auto lg:bg-transparent">
         {/* Barra de Progresso Horizontal Amarela */}
-        <div className="w-full bg-[#F3F0EB] h-1.5 overflow-hidden max-lg:bg-white/20 max-lg:h-1">
+        <div className="w-full h-1.5 overflow-hidden bg-white/20 max-lg:h-1 lg:hidden">
           <div
-            className="bg-[#E3A008] max-lg:bg-b-yellow h-full transition-all duration-300 ease-out"
+            className="bg-b-yellow h-full transition-all duration-300 ease-out"
             style={{ width: progressPercent }}
           />
         </div>
 
         {/* Barra de Ações Superior */}
-        <div className="max-w-xl mx-auto px-4 h-14 flex items-center justify-between max-lg:px-5 max-lg:h-16 max-lg:gap-3">
+        <div className="max-w-xl mx-auto px-4 h-14 flex items-center justify-between max-lg:px-5 max-lg:h-16 max-lg:gap-3 lg:max-w-[1440px] lg:h-auto lg:justify-start lg:gap-4 lg:px-8 lg:pt-6 lg:pb-8 xl:px-20">
           <button
             onClick={onBack}
-            className="w-10 h-10 rounded-full bg-[#F7F5F0] hover:bg-[#ECE7E0] text-[#1F1B16] flex items-center justify-center transition-colors active:scale-95 max-lg:shrink-0 max-lg:w-11 max-lg:h-11 max-lg:bg-white/16 max-lg:hover:bg-white/25 max-lg:text-white max-lg:focus-visible:outline-none max-lg:focus-visible:ring-2 max-lg:focus-visible:ring-white/70"
+            className="w-10 h-10 rounded-full flex items-center justify-center transition-colors active:scale-95 max-lg:shrink-0 max-lg:w-11 max-lg:h-11 bg-white/16 hover:bg-white/25 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 lg:shrink-0 lg:bg-white lg:text-b-ink lg:shadow-b-card lg:hover:bg-b-cream-dark lg:focus-visible:ring-b-red"
             aria-label="Voltar etapa anterior"
           >
             <ChevronLeft className="w-5 h-5 max-lg:w-[22px] max-lg:h-[22px]" />
@@ -62,22 +66,52 @@ export function CartHeader({ step, onBack, onClear, canClear = true }: CartHeade
             <p className="lg:hidden truncate font-b-display text-2xl leading-[30px] tracking-[0.4px] text-white">
               SACOLA
             </p>
-            <h1 className="text-sm font-bold text-[#1F1B16] tracking-tight text-center max-lg:truncate max-lg:text-left max-lg:text-[12.5px] max-lg:leading-4 max-lg:font-extrabold max-lg:tracking-normal max-lg:text-white/90">
+            <h1 className="text-center max-lg:truncate max-lg:text-left text-[12.5px] leading-4 font-extrabold tracking-normal text-white/90 lg:sr-only">
               {getStepTitle()}
             </h1>
+            {/* Redesign B (>= 1024px): título grande da etapa, como no Figma desktop */}
+            <p aria-hidden="true" className="hidden lg:block font-b-display text-[52px] leading-[60px] tracking-[-0.5px] text-b-ink">
+              {STEP_LABELS[step]}
+            </p>
           </div>
 
           {step === "itens" && canClear ? (
             <button
               onClick={() => setShowClearConfirm(true)}
-              className="text-xs lg:text-sm font-bold text-[#C1440E] hover:text-[#9c3609] px-2 py-1.5 rounded-lg hover:bg-orange-50 transition-colors max-lg:shrink-0 max-lg:min-h-11 max-lg:inline-flex max-lg:items-center max-lg:gap-1.5 max-lg:px-1.5 max-lg:text-sm max-lg:font-extrabold max-lg:text-white max-lg:hover:text-white max-lg:hover:bg-white/10 max-lg:rounded-full"
+              className="lg:text-sm px-2 py-1.5 transition-colors max-lg:shrink-0 max-lg:min-h-11 max-lg:inline-flex max-lg:items-center max-lg:gap-1.5 max-lg:px-1.5 text-sm font-extrabold text-white hover:text-white hover:bg-white/10 rounded-full lg:inline-flex lg:items-center lg:gap-1.5 lg:min-h-9 lg:px-3.5 lg:text-[13px] lg:text-b-red lg:bg-white lg:border lg:border-(--b-border) lg:hover:text-b-red-dark lg:hover:bg-white lg:cursor-pointer lg:focus-visible:outline-none lg:focus-visible:ring-2 lg:focus-visible:ring-b-red"
             >
-              <Trash2 className="lg:hidden w-[18px] h-[18px]" aria-hidden="true" />
+              <Trash2 className="w-[18px] h-[18px] lg:w-3.5 lg:h-3.5" aria-hidden="true" />
               Limpar
             </button>
           ) : (
-            <div className="w-10 h-10 max-lg:w-11 max-lg:shrink-0" />
+            <div className="w-10 h-10 max-lg:w-11 max-lg:shrink-0 lg:hidden" />
           )}
+
+          {/* Redesign B (>= 1024px): etapas em pílulas (só indicação visual, sem navegação) */}
+          <ol aria-hidden="true" className="hidden lg:flex ml-auto items-center gap-3">
+            {STEP_ORDER.map((s, i) => {
+              const current = STEP_ORDER.indexOf(step)
+              const done = i < current
+              const active = i === current
+              return (
+                <li key={s} className="flex items-center gap-3">
+                  {i > 0 && <span className={`h-[3px] w-8 rounded-full ${done || active ? "bg-b-yellow" : "bg-(--b-border)"}`} />}
+                  <span
+                    className={`inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[13px] leading-4 font-black ${
+                      active
+                        ? "bg-b-red text-white shadow-b-card"
+                        : done
+                        ? "bg-b-yellow text-b-ink"
+                        : "bg-white text-b-ink border border-(--b-border)"
+                    }`}
+                  >
+                    {done && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
+                    {i + 1}. {STEP_LABELS[s]}
+                  </span>
+                </li>
+              )
+            })}
+          </ol>
         </div>
 
         {/* Redesign B: queijo escorrendo abaixo da faixa vermelha (sobrepõe o topo do conteúdo) */}
